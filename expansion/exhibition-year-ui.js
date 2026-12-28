@@ -17,11 +17,12 @@
     !root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}
  }
  function ready(){return years.every((y,i)=>y===2026||!!pack(i));}
+ function seasonText(y){return y==='all-time'?'ALL-TIME':y===2026?'2026 (CURRENT)':String(y);}
  function refresh(){
   if(!panel)return;
   summary.textContent='ROSTER ERA • '+years.map(y=>y==='all-time'?'ALL-TIME':y).join(' / ');
   sync();notice.textContent='Away: '+label(0)+' · Home: '+label(1)+(ready()?' — ready to play. Historical and all-time ratings are editorial estimates.':' — choose a supported season/team or 2026.');
-  selects.forEach((s,i)=>{s.value=String(years[i]);});
+  selects.forEach((s,i)=>{for(const option of s.options){const y=option.value==='all-time'?'all-time':Number(option.value);const available=y===2026||(root.RBUHistoricalPacks||[]).some(p=>p.teamUid===uid(i)&&p.year===y);option.textContent=seasonText(y)+(available?'':' — unavailable');option.disabled=!available&&y!==years[i];}s.value=String(years[i]);});
  }
  function mount(){
   panel=root.document.createElement('details');
