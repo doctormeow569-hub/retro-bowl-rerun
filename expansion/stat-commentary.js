@@ -11,7 +11,7 @@
  function rotateCall(key,lines){const i=callRotation[key]||0;callRotation[key]=i+1;return lines[i%lines.length];}
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
  function reset(c){nativeDriven=false;pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
- function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}speechPriority=0;}
+ function interrupt(){if(speaking){try{if(speaking.audio){speaking.audio.pause();}else root.speechSynthesis.cancel();}catch(_){}speaking=null;}speechPriority=0;}
  function team(c,side){
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
   return side===0?'The visiting team':'The home team';
@@ -25,6 +25,17 @@
  function recordingFor(profile,line){return recordings.get(profile+'\n'+line)||null;}
  function speak(line,S,now,overrideProfile=null,pregame=false,live=false,priority=false,callPriority=0){
   if(!line||(!priority&&(line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)))return false;
+  const recordingProfile=overrideProfile||root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
+  const clip=recordingFor(recordingProfile,line);
+  if(clip&&typeof root.Audio==='function'){
+   try{
+    const audio=new root.Audio(clip);audio.volume=.85;
+    const token={audio};speaking=token;speechPriority=callPriority;lastText=line;lastAt=now;
+    const fallback=()=>{if(speaking!==token)return;speaking=null;speechPriority=0;recordings.delete(recordingProfile+'\n'+line);speak(line,S,root.performance.now(),overrideProfile,pregame,live,true,callPriority);};
+    audio.onended=()=>{if(speaking===token){speaking=null;speechPriority=0;}};
+    audio.onerror=fallback;Promise.resolve(audio.play()).catch(fallback);return true;
+   }catch(_){speaking=null;speechPriority=0;}
+  }
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
    const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
