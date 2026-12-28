@@ -27,6 +27,7 @@
    const voices=root.speechSynthesis.getVoices().filter(x=>/^en(?:-|$)/i.test(x.lang)&&/\b(male|alex|fred|daniel|aaron|gordon|lee|oliver|tom|ralph|reed|rocko|eddy|albert|bruce|david|mark|guy|ryan|christopher|eric|roger|brian|andrew|steffan|davis|jason|tony|jacob|george|james)\b/i.test(x.name)&&!/\bfemale\b/i.test(x.name));
    // Some browsers expose only generic voice names or load voices asynchronously.
    if(!voices.length)voices.push(...root.speechSynthesis.getVoices().filter(x=>/^en(?:-|$)/i.test(x.lang)));
+   if(!voices.length)return false;
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const choices=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
    // Select a stable distinct booth partner for analysis when another voice is installed.
