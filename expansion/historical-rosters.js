@@ -1854,5 +1854,747 @@
       }
     }
   ]
+},
+{
+  "version": 1,
+  "year": 2018,
+  "teamUid": 33,
+  "teamName": "Clemson",
+  "coverage": "historical",
+  "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+  "ratingsMethod": "Editorial game ratings and approximate ages; selected lineup with position adaptations.",
+  "players": [
+    {
+      "id": "33-2018-0",
+      "pos": "QB",
+      "first": "Trevor",
+      "last": "Lawrence",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-1",
+      "pos": "RB",
+      "first": "Travis",
+      "last": "Etienne",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-2",
+      "pos": "WR",
+      "first": "Tee",
+      "last": "Higgins",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-3",
+      "pos": "WR",
+      "first": "Justyn",
+      "last": "Ross",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "33-2018-4",
+      "pos": "WR",
+      "first": "Hunter",
+      "last": "Renfrow",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 6,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-5",
+      "pos": "TE",
+      "first": "Milan",
+      "last": "Richard",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 6,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "33-2018-6",
+      "pos": "OL",
+      "first": "Mitch",
+      "last": "Hyatt",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-7",
+      "pos": "OL",
+      "first": "John",
+      "last": "Simpson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-8",
+      "pos": "OL",
+      "first": "Justin",
+      "last": "Falcinelli",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-9",
+      "pos": "OL",
+      "first": "Sean",
+      "last": "Pollard",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-10",
+      "pos": "OL",
+      "first": "Tremayne",
+      "last": "Anchrum",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-11",
+      "pos": "DL",
+      "first": "Clelin",
+      "last": "Ferrell",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-12",
+      "pos": "DL",
+      "first": "Dexter",
+      "last": "Lawrence",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-13",
+      "pos": "DL",
+      "first": "Christian",
+      "last": "Wilkins",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "33-2018-14",
+      "pos": "DL",
+      "first": "Austin",
+      "last": "Bryant",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-15",
+      "pos": "OLB",
+      "first": "Isaiah",
+      "last": "Simmons",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-16",
+      "pos": "OLB",
+      "first": "Kendall",
+      "last": "Joseph",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-17",
+      "pos": "MLB",
+      "first": "Tre",
+      "last": "Lamar",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-18",
+      "pos": "DB",
+      "first": "Trayvon",
+      "last": "Mullen",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-19",
+      "pos": "DB",
+      "first": "A.J.",
+      "last": "Terrell",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-20",
+      "pos": "S",
+      "first": "Tanner",
+      "last": "Muse",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-21",
+      "pos": "S",
+      "first": "K'Von",
+      "last": "Wallace",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "33-2018-22",
+      "pos": "K",
+      "first": "Greg",
+      "last": "Huegel",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "33-2018-23",
+      "pos": "P",
+      "first": "Will",
+      "last": "Spiers",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://clemsontigers.com/sports/football/roster/season/2018",
+      "ratings": {
+        "speed": 3,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    }
+  ]
+},
+{
+  "version": 1,
+  "year": 2020,
+  "teamUid": 138,
+  "teamName": "Alabama",
+  "coverage": "historical",
+  "source": "https://rolltide.com/sports/football/roster/2020",
+  "ratingsMethod": "Editorial game ratings and approximate ages; selected lineup with position adaptations.",
+  "players": [
+    {
+      "id": "138-2020-0",
+      "pos": "QB",
+      "first": "Mac",
+      "last": "Jones",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 6,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "138-2020-1",
+      "pos": "RB",
+      "first": "Najee",
+      "last": "Harris",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "138-2020-2",
+      "pos": "WR",
+      "first": "DeVonta",
+      "last": "Smith",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 10,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "138-2020-3",
+      "pos": "WR",
+      "first": "Jaylen",
+      "last": "Waddle",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 10,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "138-2020-4",
+      "pos": "WR",
+      "first": "John",
+      "last": "Metchie III",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-5",
+      "pos": "TE",
+      "first": "Miller",
+      "last": "Forristall",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 7,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-6",
+      "pos": "OL",
+      "first": "Alex",
+      "last": "Leatherwood",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-7",
+      "pos": "OL",
+      "first": "Deonte",
+      "last": "Brown",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 4,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-8",
+      "pos": "OL",
+      "first": "Landon",
+      "last": "Dickerson",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-9",
+      "pos": "OL",
+      "first": "Emil",
+      "last": "Ekiyor Jr.",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-10",
+      "pos": "OL",
+      "first": "Evan",
+      "last": "Neal",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-11",
+      "pos": "DL",
+      "first": "Christian",
+      "last": "Barmore",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-12",
+      "pos": "DL",
+      "first": "Phidarian",
+      "last": "Mathis",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 6,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-13",
+      "pos": "DL",
+      "first": "DJ",
+      "last": "Dale",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "138-2020-14",
+      "pos": "DL",
+      "first": "LaBryan",
+      "last": "Ray",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 7,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "138-2020-15",
+      "pos": "OLB",
+      "first": "Will",
+      "last": "Anderson Jr.",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-16",
+      "pos": "OLB",
+      "first": "Christopher",
+      "last": "Allen",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-17",
+      "pos": "MLB",
+      "first": "Dylan",
+      "last": "Moses",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-18",
+      "pos": "DB",
+      "first": "Patrick",
+      "last": "Surtain II",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "138-2020-19",
+      "pos": "DB",
+      "first": "Josh",
+      "last": "Jobe",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-20",
+      "pos": "S",
+      "first": "Jordan",
+      "last": "Battle",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-21",
+      "pos": "S",
+      "first": "Daniel",
+      "last": "Wright",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-22",
+      "pos": "K",
+      "first": "Will",
+      "last": "Reichard",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "138-2020-23",
+      "pos": "P",
+      "first": "Charlie",
+      "last": "Scott",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://rolltide.com/sports/football/roster/2020",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 8,
+        "stamina": 8
+      }
+    }
+  ]
 }
 ];})(window);
