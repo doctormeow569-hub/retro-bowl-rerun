@@ -119,13 +119,13 @@
    return {name:teamName(t),era,stats,record:exhibit?null:recordText(stats)||records(t),color:teamColor(color)};
   });
   const matchup=teams.map(t=>(t.era==='all-time'?'the all-time ':t.era?t.era+' ':'')+t.name+(t.record?' ('+t.record+')':'')).join(' versus ');
-  frames=[{label:'PREGAME',match:teams,speech:'Welcome to game day. '+matchup+'.'}];
+  frames=[{label:'LIVE FROM THE GRIDIRON',match:teams,speech:'Welcome to game day. '+matchup+'.'}];
   if(!exhibit){
    const human=Number(c.gmlhuman_team),side=[0,1].includes(human)?human:0;
    const own=roster(c.gmlteam_roster?.[side]);const players=own.length?own:roster(m.gmlroster);
    const l=leader(players),d=defense(players);const t=c.gmlteam[side];const colors={primary:teamColor(read(t,'colshirt')),helmet:teamColor(read(t,'colhelmet')),pants:teamColor(read(t,'colpants')),secondary:teamColor(read(t,'coltertiary'))};
-   if(l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,colors,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
-   if(d){const f=teams[side].stats;const avg=f?(f.pointsAgainst/f.played).toFixed(1):null;frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,colors,speech:(avg!==null?teams[side].name+' has allowed '+avg+' points per game. ':'')+d.speech});}
+   if(teams[side].stats?.played&&l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,colors,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
+   if(teams[side].stats?.played&&d){const f=teams[side].stats;const avg=f?(f.pointsAgainst/f.played).toFixed(1):null;frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,colors,speech:(avg!==null?teams[side].name+' has allowed '+avg+' points per game. ':'')+d.speech});}
   }
   started=root.performance.now();frameIndex=-1;
  }
@@ -139,7 +139,7 @@
    // Never cover live play; the intro is skippable and does not freeze the engine.
    const ball=root.RBDefense?.ball?.(); const ballState=Number(ball?.gmlstate); const inPlay=Number(c.gmlstate)===2&&ball&&![0,1,18].includes(ballState);
    if(inPlay||Number(c.gmlquarter)!==1||Number(c.gmlteam_score[0])+Number(c.gmlteam_score[1])>0){close();return;}
-   const index=Math.floor((root.performance.now()-started)/5400);
+   const index=Math.floor((root.performance.now()-started)/3200);
    if(index>=frames.length){close();return;}
    if(index!==frameIndex){frameIndex=index;render(frames[index],info(c));}
   }catch(e){close();}
