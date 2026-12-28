@@ -11,6 +11,8 @@ replace('var loud=hype(keys);','root.RBUStatCommentary?.interrupt();\n  var loud
 replace('function stop(){\n  var c=S.cur;','function stop(){\n  root.RBUStatCommentary?.interrupt();\n  var c=S.cur;');
 replace('setInterval(function(){ try{ watch(); }catch(e){ S.err=\'watch \'+(e&&e.stack||e); } },60);','setInterval(function(){ try{ watch(); root.RBUStatCommentary?.observe(match(),ball(),S,enabled()); }catch(e){ S.err=\'watch \'+(e&&e.stack||e); } },60);');
 replace("var chance=0.12, m=match();","var chance=0.12, m=match(); if(m&&m.gmlteam_score&&Math.abs(num(m.gmlteam_score[0])-num(m.gmlteam_score[1]))>=28)return false;");
-replace("if(st!==S.state) result(st);","if(st!==S.state){root.RBUStatCommentary?.nativeEvent?.(m,b,st,S.state,carrier(b),S); result(st);}");
-replace("if(!enabled()) return;\n  var a=ctx();","if(!enabled()) return;\n  if(root.RBUStatCommentary?.nativeCall?.(keys,match(),ball(),carrier(ball()),S,stop))return;\n  var a=ctx();");
+// Capture independently of commentary sound settings, for presentation as well.
+replace('  if(!enabled()){ if(S.cur) stop();',"  var observedBall=ball(); if(observedBall) root.RBUStatCommentary?.nativeEvent?.(m,observedBall,num(observedBall.gmlstate),S.state,carrier(observedBall),S);\n  if(!enabled()){ if(S.cur) stop();");
+replace("if(!enabled()) return;\n  var a=ctx();","if(!enabled()) return;\n  if(root.RBUStatCommentary?.nativeCall?.(keys,match(),ball(),carrier(ball()),S,stop,pri))return;\n  var a=ctx();");
 writeFileSync(path,s);
+

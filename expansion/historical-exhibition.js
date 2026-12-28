@@ -35,8 +35,35 @@
    return x;
   }catch(_){return null;}
  }
+ // Confirm the native loader actually materialized the selected 24-player
+ // roster; a nonempty list alone can be a stale/current-year fallback.
+ function verifyLoaded(side,list){
+  const expected=selected[side];
+  try{
+   if(!expected){
+    if(!root.ds_exists(list,2)||root.ds_list_size(list)<=0)return {ok:false,reason:'Current roster missing'};
+    for(let i=0;i<root.ds_list_size(list);i++)if(Number(root.ds_map_find_value(root.ds_list_find_value(list,i),'rb_expansion_historical_key'))>0)return {ok:false,reason:'Stale historical roster remains'};
+    return {ok:true,reason:'current'};
+   }
+   if(!root.ds_exists(list,2)||root.ds_list_size(list)!==expected.players.length)return {ok:false,reason:'Roster size mismatch'};
+   for(let i=0;i<expected.players.length;i++){
+    const map=root.ds_list_find_value(list,i),p=expected.players[i];
+    const get=k=>root.ds_map_find_value(map,k);
+    if(!root.ds_exists(map,1)||Number(get('rb_expansion_historical_key'))!==expected.key||
+       Number(get('rb_community_exhibition_uid'))!==expected.teamUid||get('fname')!==p.rb_community_first||
+       get('lname')!==p.rb_community_last||get('rb_depth_pos')!==p.pos)
+      return {ok:false,reason:'Player '+(i+1)+' did not match the selected roster'};
+    for(const stat of stats){
+     const key='rb'+stat[0].toUpperCase()+stat.slice(1);
+     if(Number(get(stat))!==p[key])return {ok:false,reason:'Player '+(i+1)+' rating mismatch'};
+    }
+   }
+   return {ok:true,reason:'verified',count:expected.players.length};
+  }catch(_){return {ok:false,reason:'Could not read native lineup'};}
+ }
  function signature(){return selected.map(x=>x?.key||0).join(':');}
- const api={validate,select,clear,summary,entry,signature,slots:Object.freeze(slots.slice())};
+ const api={validate,select,clear,summary,entry,verifyLoaded,signature,slots:Object.freeze(slots.slice())};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.RBUHistoricalExhibition=api;
 })(typeof window!=='undefined'?window:null);
+

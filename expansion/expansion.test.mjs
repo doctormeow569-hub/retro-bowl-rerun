@@ -76,7 +76,17 @@ test('historical roster imports have complete unique 24-player lineups',()=>{
  const root={};runInNewContext(readFileSync(new URL('./historical-rosters.js',import.meta.url),'utf8'),{window:root});
  runInNewContext(readFileSync(new URL('./historical-exhibition.js',import.meta.url),'utf8'),{window:root});
  const api=root.RBUHistoricalExhibition,packs=root.RBUHistoricalPacks;
- assert.equal(packs.length,7);for(const pack of packs){const x=api.validate(pack);assert.equal(x.players.length,24);assert.equal(new Set(x.players.map(p=>p.id)).size,24);}
+ // Keep the known catalog as a minimum, not a fixed total: adding verified
+ // season packs should not break deployment, but removing existing packs must.
+ const required=['141:2008','144:2019','142:2021','38:2001','142:all-time','33:2018','138:2020','142:2022'];
+ const keys=packs.map(p=>p.teamUid+':'+p.year);
+ assert.equal(new Set(keys).size,keys.length,'Duplicate team/year roster packs');
+ for(const key of required)assert.ok(keys.includes(key),'Missing roster pack '+key);
+ for(const pack of packs){
+  const x=api.validate(pack);
+  assert.equal(x.players.length,24);
+  assert.equal(new Set(x.players.map(p=>p.id)).size,24);
+ }
  api.select(0,packs[0]);api.select(1,packs[1]);assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
  assert.ok(packs.some(p=>p.year===2018&&p.teamName==='Clemson'));assert.ok(packs.some(p=>p.year===2020&&p.teamName==='Alabama'));
  const legends=packs.find(p=>p.year==='all-time');assert.equal(api.select(0,legends).year,'all-time');assert.ok(api.validate(legends).players.some(p=>p.name==='Herschel Walker'));api.clear(0);
@@ -112,4 +122,80 @@ test('pregame historical era labels and native team color normalization',()=>{
  assert.equal(a.teamColor('$ba0c2f'),'#ba0c2f');
  assert.equal(a.teamColor(0x2f0cba),'#ba0c2f');
  assert.equal(a.teamColor('#0021a5'),'#0021a5');
+});
+
+
+test('dynamic result calls protect named interceptions from routine native audio',()=>{
+ const calls=[];
+ const root={
+  speechSynthesis:{getVoices:()=>[{name:'Test voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
+  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+  performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],addEventListener(){}
+ };
+ runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUStatCommentary;
+ const c={gmlpossession:0,gmldown:2,gmlkicking:0,gmlteam:[{name:'Giants'},{name:'Dallas'}],gmlteam_score:[7,7],gmlquarter:4,gmlx_scrim:100,gmldrivedir:1};
+ const b={x:500,gmlstate:9},holder={gmlpmap:{fname:'Test',lname:'Defender'},gmloffense:false},S={};
+ const stop=()=>api.interrupt();
+ assert.equal(api.nativeCall(['intercepted'],c,b,holder,S,stop,3),true);
+ assert.match(calls[0].text,/Intercepted by Test Defender/);
+ assert.equal(api.nativeCall(['backtothrow'],c,b,holder,S,stop,1),true);
+ assert.equal(api.nativeCall(['lead'],c,b,holder,S,stop,3),true);
+ assert.equal(calls.length,1);
+ calls[0].onend();
+ assert.equal(api.nativeCall(['lead'],c,b,holder,S,stop,3),false);
+ assert.equal(api.nativeCall(['backtothrow'],c,b,holder,{cur:{pri:3}},stop,1),false);
+ root.speechSynthesis.getVoices=()=>[];
+ assert.equal(api.nativeCall(['intercepted'],c,b,holder,S,stop,3),false);
+});
+
+
+test('scoring snapshots carry actual names, kick distance, and two point results independently of audio',()=>{
+ const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUStatCommentary;
+ const qb={gmlpmap:{fname:'Gunner',lname:'Stockton'},gmloffense:1,gmlposition:1};
+ const te={gmlpmap:{fname:'Lawson',lname:'Luckie'},gmloffense:1,gmlposition:3};
+ const kicker={fname:'Peyton',lname:'Woodring',position:10};
+ const c={gmlpossession:0,gmldown:2,gmlkicking:0,gmlx_scrim:2240,gmldrivedir:1,gmlteam_roster:[[kicker],[]]};
+ const ev=(state,holder,x)=>api.nativeEvent(c,{gmlstate:state,x},state,-1,holder,{});
+ ev(0,null,2240);ev(5,qb,2160);ev(3,null,2180);ev(5,te,2290);ev(6,null,2300);
+ assert.equal(api.scoringPlay(c,0).name,'Lawson Luckie');assert.equal(api.scoringPlay(c,0).yards,3);assert.equal(api.scoringPlay(c,0).kind,'catch');assert.equal(api.scoringPlay(c,1),null);
+ c.gmldown=6;ev(0,null,2260);ev(5,te,2280);ev(6,null,2300);assert.equal(api.scoringPlay(c,0).kind,'conversion');
+ c.gmldown=4;c.gmlkicking=1;c.gmlscrimmage=16;ev(0,null,1620);ev(2,null,1540);ev(3,null,1540);ev(14,null,2500);
+ assert.equal(api.scoringPlay(c,0).name,'Peyton Woodring');assert.equal(api.scoringPlay(c,0).yards,48);assert.equal(api.scoringPlay(c,0).kind,'field-goal');
+ assert.equal(api.scoringPlay({},0),null);
+});
+
+test('broadcast graphics distinguish real scoring results and avoid inventing a conversion or kicker',()=>{
+ const root={setInterval:()=>1,clearInterval(){},addEventListener(){},ds_exists:x=>!!x,ds_list_size:x=>x.length,ds_list_find_value:(x,i)=>x[i],ds_map_exists:(x,k)=>Object.hasOwn(x,k),ds_map_find_value:(x,k)=>x[k]};
+ runInNewContext(readFileSync(new URL('./broadcast-presentation.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUBroadcastPresentation,g={away:{name:'Georgia',code:'UGA',color:'#ba0c2f'},home:{name:'BYU',code:'BYU',color:'#002255'},awayScore:10,homeScore:0};
+ const play={side:0,name:'Peyton Woodring',kind:'field-goal',yards:48};
+ assert.equal(a.scoreEvent([7,0],[10,0],play).kind,'field-goal');
+ assert.equal(a.message('field-goal',g,0,play).detail,'48-YARD FIELD GOAL');
+ assert.equal(a.message('field-goal',g,0,play).name,'Peyton Woodring');
+ assert.equal(a.message('field-goal',g,1,play).name,'BYU');
+ assert.equal(a.scoreEvent([0,0],[2,0],null),null);
+ assert.equal(a.scoreEvent([6,0],[8,0],{side:0,kind:'conversion'}).kind,'conversion');
+ assert.equal(a.scoreEvent([0,0],[6,0],null).kind,'td');
+ assert.equal(a.scoreEvent([7,0],[8,0],null),null);
+ assert.equal(new Set(['nbc','fox','espn','classic-1990s'].map(a.family)).size,4);
+ const p={fname:'Actual',lname:'Player',condition:90},c={gmlteam_roster:[[p],[]]},known=new Map();
+ assert.equal(a.scanInjuries(c,known),null);p.condition=-2;
+ assert.equal(a.scanInjuries(c,known).name,'Actual Player');assert.equal(a.scanInjuries(c,known),null);
+ assert.equal(a.message('injury',g,0,{side:0,kind:'injury',name:'Actual Player'}).name,'Actual Player');
+});
+
+test('year picker resolves the real team UID and shows only available historical roster choices',()=>{
+ const team={uid:142,name:'Georgia'},away=[],home=[];
+ const g={gmlexh_fix:{away_team:12,home_team:19},gmlexh_roster_p0:away,gmlexh_roster_p1:home,gmlexhibition:1,rbCollegeExhibition:1};
+ const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},ds_exists:(v,t)=>t===2?Array.isArray(v):!!v&&!Array.isArray(v),ds_map_find_value:(m,k)=>m?.[k],ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],gml_Script_s_get_team_by_id:(_a,_b,id)=>id===12?team:{uid:44,name:'BYU'},setInterval:()=>1,rb_college_exh_rosters(){away.push({fname:'Current'});home.push({fname:'Current'});}};
+ for(const file of ['historical-rosters.js','historical-exhibition.js','exhibition-year-ui.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ const ui=root.RBUExhibitionYearUI;
+ assert.deepEqual(Array.from(ui.available(0),p=>p.year),[2022,2021,'all-time']);
+ assert.equal(ui.available(1).length,0);assert.equal(ui.ready(),true);
+ assert.equal(ui.loadSelected().ok,true);
+ // A leftover historical map from a previous choice cannot be silently called current.
+ away[0].rb_expansion_historical_key=123;assert.equal(ui.loadSelected().ok,false);
 });
