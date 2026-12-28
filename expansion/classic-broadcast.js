@@ -1,7 +1,7 @@
 /* Experimental original scorebug layouts. Offline only; native gameplay untouched. */
 (function(root){
  'use strict';
- const styles=['native','classic-1990s','classic-2000s','classic-2010s'];
+ const styles=['native','classic-1990s','classic-2000s','classic-2010s','sec-style','big-ten-style','acc-style'];
  let style='native', panel=null, hidden=null, previousOpacity='', last='';
  const restore=()=>{if(hidden){hidden.style.opacity=previousOpacity;hidden=null;}if(panel)panel.hidden=true;last='';};
  const setStyle=value=>{if(!styles.includes(value))return false;restore();style=value;return true;};
@@ -29,6 +29,9 @@
    if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
    if(!panel)panel=create();
    const theme=style==='classic-1990s'?{bg:'#101010',edge:'#d6d6d6',accent:'#e6bb55',radius:'0px'}:style==='classic-2000s'?{bg:'linear-gradient(#53616d,#111d28 48%,#09121c)',edge:'#99afbf',accent:'#dce7f0',radius:'4px'}:{bg:'#151b27',edge:'#555e70',accent:'#f2c84b',radius:'3px'};
+   if(style==='sec-style')Object.assign(theme,{bg:'linear-gradient(#234d88,#102c50)',edge:'#ffcf47',accent:'#ffcf47',radius:'0px'});
+   if(style==='big-ten-style')Object.assign(theme,{bg:'linear-gradient(#176c99,#042c45)',edge:'#87deff',accent:'#87deff',radius:'0px'});
+   if(style==='acc-style')Object.assign(theme,{bg:'linear-gradient(#415a80,#1d315a)',edge:'#d7e4ff',accent:'#fff',radius:'5px'});
    const width=Math.min(rect.width,Math.max(220,root.innerWidth-12),style==='classic-1990s'?480:650);
    const height=Math.max(24,Math.min(44,rect.height*.72));
    const left=Math.max(2,Math.min(rect.left+(rect.width-width)/2,root.innerWidth-width-2));
