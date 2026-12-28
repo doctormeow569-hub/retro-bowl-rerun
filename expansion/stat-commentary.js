@@ -13,8 +13,8 @@
   return side===0?'The visiting team':'The home team';
  }
  function intensity(c){const score=c?.gmlteam_score||[0,0],margin=Math.abs(Number(score[0])-Number(score[1])),q=Number(c?.gmlquarter),down=Number(c?.gmldown);return margin>=28?.2:q>=4&&margin<=8?1:down===4&&margin<=14?.85:.5;}
- function speak(line,S,now,overrideProfile=null,pregame=false,live=false){
-  if(!line||line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)return false;
+ function speak(line,S,now,overrideProfile=null,pregame=false,live=false,priority=false){
+  if(!line||(!priority&&(line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)))return false;
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
    const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
@@ -42,6 +42,7 @@
   const now=root.performance.now(),state=Number(b.gmlstate),down=Number(c.gmldown),q=Number(c.gmlquarter),side=Number(c.gmlpossession),yards=Number(c.gmlyards);
   if(![0,1].includes(side))return;
   const live=Number(c.gmlstate)===2,ordinary=down>=1&&down<=4&&!Number(c.gmlkicking);
+  if(play&&!play.finished&&state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true,true);finish(play,state,b,c);pendingCatch=null;return;}
   if(!live||!ordinary){
    if(play&&state===6&&play.side===side&&!play.finished){if(S.passed)play.passed=true;if(S.caught)play.caught=true;finish(play,state,b,c);}
    return;
