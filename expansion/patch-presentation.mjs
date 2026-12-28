@@ -28,7 +28,44 @@ function patchMenu(s){
  replace("function appScreen(view) {","function appScreen(view) {\n    if (view === \"community\") {\n      const invites = [\"https://discord.gg/bRfevfuxy\",\"https://discord.gg/Yx886jf2B\",\"https://discord.gg/bPWed2eAg\",\"https://discord.gg/6ksV93CME\"];\n      return '<h1 style=\"' + UI.at(0, 10, 480) + '\">OFFICIAL EXPANSION DISCORDS</h1>' +\n        '<p style=\"' + UI.at(0, 34, 480) + '\">CHOOSE A COMMUNITY</p>' +\n        invites.map((url, i) => '<a class=\"rbc-ui-btn rbm-big\" href=\"' + url + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"' + UI.at(22 + (i % 2) * 224, 62 + Math.floor(i / 2) * 70, 212, 58) + '\"><b>DISCORD ' + (i + 1) + '</b><small>JOIN SERVER</small></a>').join(\"\") +\n        btn(\"BACK\", [22, 220, 90, 30], { \"data-app\": \"close\" });\n    }");
  return s;
 }
-function patchNotice(s){if(!s.includes('new URL("taz-network.png"'))throw Error('Notice anchor missing');return s.replace('new URL("taz-network.png"','new URL("icons/expansion-mark.svg"');}
+function patchNotice(s,links){
+ const replace=(old,value)=>{if(!s.includes(old))throw Error("Notice anchor missing: "+old);s=s.replace(old,value)};
+ replace('new URL("taz-network.png"','new URL("icons/expansion-mark.svg"');
+ replace('var OFFICIAL_URL = "https://rbmod.tech/retro-bowl-ultimate/";','var RELATED_SITES = '+JSON.stringify(links)+';');
+ replace('UNOFFICIAL SITE. PLAY THE OFFICIAL ONE:','UNOFFICIAL SITE. OTHER FOOTBALL SITES:');
+ const begin=s.indexOf('    var link = document.createElement("a");');
+ const end=s.indexOf('    var close = document.createElement("button");',begin);
+ if(begin<0||end<0)throw Error('Notice links anchor missing');
+ s=s.slice(0,begin)+`    text.appendChild(line);
+    RELATED_SITES.forEach(function(site) {
+      var link = document.createElement("a");
+      link.href = site.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = site.label;
+      link.style.display = "block";
+      text.appendChild(link);
+    });
+`+s.slice(end);
+ return s;
+}
+const preferredSites=[{"label":"VITRILX","url":"https://vitrilx.github.io/"},{"label":"RBC REMAKE","url":"https://rbcremake.pages.dev/"}];
+const officialFallback={"label":"OFFICIAL RETRO BOWL COLLEGE","url":"https://www.newstargames.com/retro-bowl-college"};
+async function checkSite(site){
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const response=await fetch(site.url,{redirect:'follow',signal:AbortSignal.timeout(8000),headers:{'User-Agent':'RetroBowlExpansion-LinkCheck/1.0'}});
+   const status=response.status;
+   if(response.body)await response.body.cancel().catch(()=>{});
+   if(response.ok||status===401||status===403||status===429)return true;
+  }catch(e){console.warn('Link check:',site.label,e.message);}
+ }
+ return false;
+}
+const linkResults=await Promise.all(preferredSites.map(checkSite));
+const availableSites=preferredSites.filter((site,i)=>linkResults[i]);
+const noticeSites=availableSites.length?availableSites:[officialFallback];
+console.log('Notice links:',noticeSites.map(site=>site.url).join(', '));
 const base=process.argv[2];if(!base)throw Error('Game folder required');
-for(const [path,patch] of [['index.html',patchSplash],['js/menu.js',patchMenu],['host.js',patchNotice]]){const full=join(base,path),out=patch(readFileSync(full,'utf8'));if(/\b(?:taz|tfm)\b/i.test(out))throw Error('Remaining promotional branding: '+path);writeFileSync(full,out);}
+for(const [path,patch] of [['index.html',patchSplash],['js/menu.js',patchMenu],['host.js',s=>patchNotice(s,noticeSites)]]){const full=join(base,path),out=patch(readFileSync(full,'utf8'));if(/\b(?:taz|tfm)\b/i.test(out))throw Error('Remaining promotional branding: '+path);writeFileSync(full,out);}
 mkdirSync(join(base,'icons'),{recursive:true});writeFileSync(join(base,'icons/expansion-mark.svg'),"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path fill=\"#0a1726\" stroke=\"#d8edff\" stroke-width=\"3\" d=\"M10 8H110V74L60 113 10 74Z\"/><path fill=\"#173a46\" d=\"M17 15H103V70L60 104 17 70Z\"/><path fill=\"none\" stroke=\"#8be0bd\" stroke-width=\"2\" d=\"M22 26H98M22 49H98M22 72H98M35 19V79M85 19V79\"/><path fill=\"#f6d67c\" stroke=\"#081521\" stroke-width=\"4\" d=\"M36 78C22 63 37 34 83 28 98 45 82 75 36 78Z\"/><path fill=\"none\" stroke=\"#081521\" stroke-width=\"3\" d=\"M43 70L76 36M49 51L59 61M55 45L65 55M61 39L71 49\"/><path fill=\"#d8edff\" d=\"M54 86H66V96H54Z\"/></svg>");writeFileSync(join(base,'expansion-menu.css'),"/* Original menu presentation retained; custom logo only. */\n#rbu-boot img{object-fit:contain!important;border-radius:0!important}\n#rbm .rbc-ui-btn:focus-visible{outline:2px solid #e8c86a;outline-offset:2px}\n");
