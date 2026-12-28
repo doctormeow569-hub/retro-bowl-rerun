@@ -6,16 +6,21 @@
  const R=root.RBC27;
  if(!R||typeof R.hook!=='function'||root.RBUExhibitionYearUI)return;
  const years=[2026,2026];
- let panel=null,notice=null,summary=null,selects=[],wasSetup=false;
+ let panel=null,notice=null,summary=null,selects=[],wasSetup=false,last='';
+ const api=root.RBUHistoricalExhibition;
+ const uid=i=>{try{return Number(root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team'));}catch(_){return -1;}};
+ const pack=i=>(root.RBUHistoricalPacks||[]).find(p=>p.year===years[i]&&p.teamUid===uid(i));
+ function sync(){for(let i=0;i<2;i++){const p=years[i]===2026?null:pack(i),old=api?.summary(i);if(p){if(old?.year!==p.year||old?.teamUid!==p.teamUid)api?.select(i,p);}else if(old)api?.clear(i);}}
+ function label(i){return years[i]===2026?'Current':pack(i)?pack(i).teamName+' '+years[i]+' (24-player lineup)':'Not available for selected team';}
  function setup(){
   try{return !R.online()&&!!root.global?.gmlexhibition&&!!root.global?.rbCollegeExhibition&&
     !root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}
  }
- function ready(){return years.every(y=>y===2026);}
+ function ready(){return years.every((y,i)=>y===2026||!!pack(i));}
  function refresh(){
   if(!panel)return;
   summary.textContent='CHOOSE YEAR • '+years.join(' / ');
-  notice.textContent=ready()?'Current rosters.':'Historical roster packs are not installed yet. Choose 2026 on both sides to play.';
+  sync();notice.textContent='Away: '+label(0)+' · Home: '+label(1)+(ready()?' — ready to play. Ratings and ages are estimates for historical lineups.':' — choose a supported season/team or 2026.');
   selects.forEach((s,i)=>{s.value=String(years[i]);});
  }
  function mount(){
@@ -38,13 +43,14 @@
   root.document.body.appendChild(panel);refresh();
  }
  R.hook('btn_click_Exhibition_Play','expansion/exhibition-year',function(native){return function(){
-  if(setup()&&!ready()){if(panel){panel.open=true;refresh();}return;}
+  if(setup()){sync();if(!ready()){if(panel){panel.open=true;refresh();}return;}try{const g=root.global,m=R.master();if(g&&m){g.rbCollegeExhibitionRosterDirty=true;const a=root.gml_Script_s_get_team_by_id(m,m,uid(0)),h=root.gml_Script_s_get_team_by_id(m,m,uid(1));if(root.ds_exists(a,1)&&root.ds_exists(h,1))root.rb_college_exh_rosters(m,m,a,h);}}catch(e){if(years.some(y=>y!==2026)){if(panel){panel.open=true;notice.textContent='Historical roster could not be loaded. Reset to current or retry.';}return;}}}
   return native.apply(this,arguments);
  };});
  function tick(){
   const active=setup();
   if(active&&!wasSetup){years[0]=years[1]=2026;if(!panel)mount();panel.open=false;refresh();}
   if(panel)panel.style.display=active?'block':'none';
+  if(active){const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}}
   wasSetup=active;
  }
  root.RBUExhibitionYearUI={years:()=>years.slice(),ready};
