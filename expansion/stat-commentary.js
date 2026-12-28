@@ -125,7 +125,7 @@
    line=rotateCall('kick-flight',[kicker?kicker+' sends it toward the uprights!':'The kick is on its way!', 'Here comes the field goal attempt!', 'The ball is in the air!', kicker?kicker+' gets the kick away!':'The kick is away!']);
   }
   else if(!ordinary)return false;
-  else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
+  else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line=rotateCall('interception',['Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.'),defensiveName?defensiveName+' picks it off!':'Picked off! The defense has it!',defensiveName?'A turnover! '+defensiveName+' comes away with the ball!':'A turnover! The pass is picked off!']);
   else if(/\b(td[123]|t_a|t_in|t_six|t_house|t_end|t_scores|t_what)\b/.test(k)){
    const scorer=defensiveName||(['catch','run'].includes(snapshot?.kind)?snapshot.name:'')||runner;
    line=defensiveName?defensiveName+' takes it in for a defensive touchdown!':(scorer?scorer+', ':'')+'touchdown, '+offense+'!'+(gain>0&&gain<=100?' From '+gain+' yards out.':'');
