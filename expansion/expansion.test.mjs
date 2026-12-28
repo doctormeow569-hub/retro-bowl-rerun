@@ -101,3 +101,15 @@ test('pregame record derives completed games and ignores future fixtures',()=>{
  const f=root.RBUPregame.fixtures({gmlteamlist:teams,gmlschedule:schedule},teams[0]);
  assert.equal(root.RBUPregame.recordText(f),'11-0');assert.equal(f.pointsAgainst/f.played,10);assert.equal(f.played,11);
 });
+
+test('pregame historical era labels and native team color normalization',()=>{
+ const root={RBC27:{},setInterval:()=>1,clearInterval(){},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./pregame.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUPregame;
+ assert.equal(a.eraLabel({era:'all-time'}),'ALL-TIME');
+ assert.equal(a.eraLabel({era:2018}),'2018');
+ assert.equal(a.eraLabel({era:null}),'');
+ assert.equal(a.teamColor('$ba0c2f'),'#ba0c2f');
+ assert.equal(a.teamColor(0x2f0cba),'#ba0c2f');
+ assert.equal(a.teamColor('#0021a5'),'#0021a5');
+});
