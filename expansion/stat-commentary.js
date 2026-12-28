@@ -11,8 +11,9 @@
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
   return side===0?'The visiting team':'The home team';
  }
- function speak(line,S,now,overrideProfile=null,pregame=false){
-  if(!line||line===lastText||S.cur||speaking||(!pregame&&now-lastAt<7500)||now-(S.spokeAt||0)<350)return false;
+ function intensity(c){const score=c?.gmlteam_score||[0,0],margin=Math.abs(Number(score[0])-Number(score[1])),q=Number(c?.gmlquarter),down=Number(c?.gmldown);return margin>=28?.2:q>=4&&margin<=8?1:down===4&&margin<=14?.85:.5;}
+ function speak(line,S,now,overrideProfile=null,pregame=false,live=false){
+  if(!line||line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)return false;
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
    const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
@@ -20,6 +21,7 @@
    const index=Math.max(0,root.RBUBroadcastPresentation?.profiles.indexOf(profile)??0);
    u.rate=profile==='abc'?1.08:profile==='nbc'?.91:.96+(index%5)*.045;
    u.pitch=profile==='abc'?.98:profile==='nbc'?.83:.86+(index%4)*.08;
+   if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
    const voices=root.speechSynthesis.getVoices().filter(x=>x.lang==='en-US');
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const v=pool.length?pool[index%pool.length]:null;
@@ -60,7 +62,8 @@
    play={side,down,need:yards,los:Number(c.gmlx_scrim),direction:Number(c.gmldrivedir)||1,passed:false,caught:false,finished:false,start:now};
   }
   if(!play||play.finished)return;
-  if(S.passed)play.passed=true;if(S.caught)play.caught=true;
+  if(S.passed&&!play.passed){play.passed=true;speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
+  if(S.caught&&!play.caught){play.caught=true;interrupt();speak(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.',S,now,null,false,true);}
   if([4,6,7,8,9,11,13].includes(state)){finish(play,state,b,c);return;}
   if(state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
@@ -77,6 +80,6 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={observe,interrupt,pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={observe,interrupt,pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  root.addEventListener?.('pagehide',interrupt);
 })(window);
