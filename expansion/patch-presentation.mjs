@@ -13,7 +13,7 @@ function patchSplash(s){
  replace('<title>Retro Bowl Ultimate</title>','<title>Retro Bowl Expansion</title>');
  replace('content="RB ULTIMATE"','content="RB EXPANSION"');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
- replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=galaxy2">\n</head>');
+ replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=galaxy3">\n</head>');
  return s;
 }
 function patchMenu(s){
@@ -23,7 +23,8 @@ function patchMenu(s){
  replace('>TAZ NETWORK</span>','>THE GRIDIRON</span>');
  replace('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('ORIGINAL MOD<br>BY TFM','INSPIRED BY TFM<br>&amp; THEOKLAHOMAMAN');
- replace('inApp ? 214 : 191','191');
+ replace('UI.at(24, 72, 120, 120)','UI.at(36, 77, 96, 96)');
+ replace('inApp ? 214 : 191','181');
  replace('(inApp ? "" : UI.button("<b>GET THE APP</b>", { cls: "rbm-small", attrs: { "data-app": "open", style: place([22, 218, 124, 28]) } }))','UI.button("<b>DISCORD</b>", { cls: "rbm-small", attrs: { "data-app": "community", style: place([22, 218, 124, 28]) } })');
  replace("function appScreen(view) {","function appScreen(view) {\n    if (view === \"community\") {\n      const invites = [\"https://discord.gg/bRfevfuxy\",\"https://discord.gg/Yx886jf2B\",\"https://discord.gg/bPWed2eAg\",\"https://discord.gg/6ksV93CME\"];\n      return '<h1 style=\"' + UI.at(0, 10, 480) + '\">OFFICIAL EXPANSION DISCORDS</h1>' +\n        '<p style=\"' + UI.at(0, 34, 480) + '\">CHOOSE A COMMUNITY</p>' +\n        invites.map((url, i) => '<a class=\"rbc-ui-btn rbm-big\" href=\"' + url + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"' + UI.at(22 + (i % 2) * 224, 62 + Math.floor(i / 2) * 70, 212, 58) + '\"><b>DISCORD ' + (i + 1) + '</b><small>JOIN SERVER</small></a>').join(\"\") +\n        btn(\"BACK\", [22, 220, 90, 30], { \"data-app\": \"close\" });\n    }");
  return s;
@@ -75,7 +76,7 @@ writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-
 const host=readFileSync(new URL('./host.html',import.meta.url),'utf8');
 const art=host.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
 if(!art)throw Error('Player artwork missing from host favicon');
-const bytes=Buffer.from(art[1],'base64');
+const bytes=Buffer.from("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",'base64');
 if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Invalid PNG artwork');
 writeFileSync(join(base,'icons/expansion-players.png'),bytes);
 for(const path of ['index.html','js/menu.js']){
@@ -88,3 +89,5 @@ for(const path of ['index.html','js/menu.js']){
 }
 const galaxyCSS="#rbc-home:not(.rbh-show-slots),#rbc-home:not(.rbh-show-slots) #rbm,#rbu-boot{background:radial-gradient(ellipse at 22% 15%,#8b42bb77,transparent 53%),radial-gradient(ellipse at 80% 75%,#2466b98c,transparent 52%),radial-gradient(circle at 19% 31%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#deebff 0 1px,transparent 1.7px),radial-gradient(circle at 39% 82%,#d9bfff 0 .8px,transparent 1.5px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)!important;background-size:auto,auto,73px 67px,113px 97px,47px 59px,auto!important}\n#rbm-logo,#rbu-boot img{image-rendering:pixelated!important;object-fit:contain!important}\n#rbm .rbm-note{font-size:calc(var(--rbc-ui-gp,1px)*5.8)!important;line-height:1.45!important}\n";
 writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n'+galaxyCSS);
+
+writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n#rbm-logo{border-radius:50%;image-rendering:auto!important;filter:drop-shadow(0 2px 6px #0008)}#rbm p.rbm-note{font-size:clamp(9px,1.35vw,16px)!important;line-height:1.45!important;color:#f0db9b!important}');
