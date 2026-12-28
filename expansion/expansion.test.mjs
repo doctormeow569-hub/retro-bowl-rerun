@@ -35,3 +35,25 @@ test('middle school is opt-in',()=>{
  assert.ok(!coachingDestinations('high-school').includes('middle-school'));
  assert.ok(coachingDestinations('high-school',{middleSchool:true}).includes('middle-school'));
 });
+
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+test('classic broadcast reads native scores and restores original canvas',()=>{
+ function el(){return {style:{},hidden:false,children:[],setAttribute(k,v){this[k]=v},replaceChildren(...v){this.children=v},remove(){this.removed=true},getBoundingClientRect(){return {left:0,bottom:400,width:600,height:60}}}}
+ const native=el(),body=el();body.appendChild=x=>body.children.push(x);
+ let online=false,visible=true,fn;
+ const game={away:{code:'NYG',color:'#123456'},home:{code:'DAL',color:'#654321'},awayScore:14,homeScore:7,quarterText:'2nd',clock:'3:05',down:'2nd & 8',downPossession:0};
+ const root={RBC27:{online:()=>online},RBCScorebug:{inspect:()=>({visible,game})},innerWidth:800,innerHeight:450,document:{body,createElement:el,querySelector:()=>native},setInterval:f=>{fn=f;return 1},clearInterval(){},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./classic-broadcast.js',import.meta.url),'utf8'),{window:root});
+ assert.equal(root.RBUClassicBroadcast.setStyle('bad'),false);
+ assert.equal(root.RBUClassicBroadcast.setStyle('classic-1990s'),true);
+ fn();const panel=body.children[0];
+ assert.equal(native.style.opacity,'0');assert.equal(panel.hidden,false);
+ assert.equal(panel.children[1].textContent,'14');
+ game.awayScore=21;fn();assert.equal(panel.children[1].textContent,'21');
+ online=true;fn();assert.equal(native.style.opacity,undefined);assert.equal(panel.style.display,'none');
+ online=false;fn();assert.equal(native.style.opacity,'0');
+ visible=false;fn();assert.equal(panel.style.display,'none');
+ visible=true;fn();root.RBUClassicBroadcast.setStyle('native');assert.equal(panel.style.display,'none');
+ root.RBUClassicBroadcast.destroy();assert.equal(panel.removed,true);
+});
