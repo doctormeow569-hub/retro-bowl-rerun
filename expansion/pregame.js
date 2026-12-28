@@ -101,7 +101,8 @@
    if(c!==seen){seen=c;close();if(Number(c.gmlquarter)===1&&Number(c.gmlteam_score[0])===0&&Number(c.gmlteam_score[1])===0)start(c,m);}
    if(!frames.length)return;
    // Never cover live play; the intro is skippable and does not freeze the engine.
-   if(Number(c.gmlstate)===2||Number(c.gmlquarter)!==1||Number(c.gmlteam_score[0])+Number(c.gmlteam_score[1])>0){close();return;}
+   const ball=root.RBDefense?.ball?.(); const ballState=Number(ball?.gmlstate); const inPlay=Number(c.gmlstate)===2&&ball&&![0,1,18].includes(ballState);
+   if(inPlay||Number(c.gmlquarter)!==1||Number(c.gmlteam_score[0])+Number(c.gmlteam_score[1])>0){close();return;}
    const index=Math.floor((root.performance.now()-started)/5400);
    if(index>=frames.length){close();return;}
    if(index!==frameIndex){frameIndex=index;render(frames[index],info(c));}
