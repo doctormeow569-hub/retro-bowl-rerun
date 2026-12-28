@@ -11,12 +11,12 @@
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
   return side===0?'The visiting team':'The home team';
  }
- function speak(line,S,now){
-  if(!line||line===lastText||S.cur||speaking||now-lastAt<7500||now-(S.spokeAt||0)<350)return false;
+ function speak(line,S,now,overrideProfile=null,pregame=false){
+  if(!line||line===lastText||S.cur||speaking||(!pregame&&now-lastAt<7500)||now-(S.spokeAt||0)<350)return false;
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
    const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
-   const profile=root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
+   const profile=overrideProfile||root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
    const index=Math.max(0,root.RBUBroadcastPresentation?.profiles.indexOf(profile)??0);
    u.rate=profile==='abc'?1.08:profile==='nbc'?.91:.96+(index%5)*.045;
    u.pitch=profile==='abc'?.98:profile==='nbc'?.83:.86+(index%4)*.08;
@@ -77,6 +77,6 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={observe,interrupt,setEnabled(v){enabled=!!v;if(!enabled)interrupt();},snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={observe,interrupt,pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},snapshot(){return totals?totals.map(x=>({...x})):null;}};
  root.addEventListener?.('pagehide',interrupt);
 })(window);
