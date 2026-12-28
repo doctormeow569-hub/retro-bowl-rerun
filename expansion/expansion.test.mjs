@@ -123,3 +123,28 @@ test('pregame historical era labels and native team color normalization',()=>{
  assert.equal(a.teamColor(0x2f0cba),'#ba0c2f');
  assert.equal(a.teamColor('#0021a5'),'#0021a5');
 });
+
+
+test('dynamic result calls protect named interceptions from routine native audio',()=>{
+ const calls=[];
+ const root={
+  speechSynthesis:{getVoices:()=>[{name:'Test voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
+  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
+  performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],addEventListener(){}
+ };
+ runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUStatCommentary;
+ const c={gmlpossession:0,gmldown:2,gmlkicking:0,gmlteam:[{name:'Giants'},{name:'Dallas'}],gmlteam_score:[7,7],gmlquarter:4,gmlx_scrim:100,gmldrivedir:1};
+ const b={x:500,gmlstate:9},holder={gmlpmap:{fname:'Test',lname:'Defender'},gmloffense:false},S={};
+ const stop=()=>api.interrupt();
+ assert.equal(api.nativeCall(['intercepted'],c,b,holder,S,stop,3),true);
+ assert.match(calls[0].text,/Intercepted by Test Defender/);
+ assert.equal(api.nativeCall(['backtothrow'],c,b,holder,S,stop,1),true);
+ assert.equal(api.nativeCall(['lead'],c,b,holder,S,stop,3),true);
+ assert.equal(calls.length,1);
+ calls[0].onend();
+ assert.equal(api.nativeCall(['lead'],c,b,holder,S,stop,3),false);
+ assert.equal(api.nativeCall(['backtothrow'],c,b,holder,{cur:{pri:3}},stop,1),false);
+ root.speechSynthesis.getVoices=()=>[];
+ assert.equal(api.nativeCall(['intercepted'],c,b,holder,S,stop,3),false);
+});
