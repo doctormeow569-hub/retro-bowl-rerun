@@ -110,6 +110,12 @@
   if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)layer.animate?.(p.id==='nbc'?[{opacity:0,scale:'.93'},{opacity:1,scale:'1'}]:[{opacity:0,translate:'-35px 0'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});
   speech(f.speech,p.id);
  }
+ function opening(id,matchup){
+  const networks={abc:'ABC',espn:'ESPN',fox:'FOX',cbs:'CBS',nbc:'NBC',tnt:'TNT',cw:'The CW',usa:'USA Network',nflespn:'ESPN',nflfox:'FOX',nflnbc:'NBC',nfltnf:'Prime Video',nflnetflix:'Netflix','sec-style':'SEC Network','big-ten-style':'Big Ten Network','acc-style':'ACC Network',flosports:'FloSports',swactv:'SWAC TV'};
+  const n=networks[id],prefix=n?' on '+n:'';
+  const lines=['Welcome to football'+prefix+'. Today we have '+matchup+'.','Glad you could join us'+prefix+' for '+matchup+'.','Two teams ready to go. '+matchup+'. Welcome to our coverage'+prefix+'.'];
+  return lines[Math.floor(Math.random()*lines.length)];
+ }
  function start(c,m){
   const exhibit=!!(root.global?.gmlexhibition||root.global?.rbCollegeExhibition);
   const teams=c.gmlteam.map((t,i)=>{
@@ -119,7 +125,7 @@
    return {name:teamName(t),era,stats,record:exhibit?null:recordText(stats)||records(t),color:teamColor(color)};
   });
   const matchup=teams.map(t=>(t.era==='all-time'?'the all-time ':t.era?t.era+' ':'')+t.name+(t.record?' ('+t.record+')':'')).join(' versus ');
-  frames=[{label:'LIVE FROM THE GRIDIRON',match:teams,speech:'Welcome to game day. '+matchup+'.'}];
+  frames=[{label:'LIVE FROM THE GRIDIRON',match:teams,speech:opening(getProfile(c),matchup)}];
   if(!exhibit){
    const human=Number(c.gmlhuman_team),side=[0,1].includes(human)?human:0;
    const own=roster(c.gmlteam_roster?.[side]);const players=own.length?own:roster(m.gmlroster);
