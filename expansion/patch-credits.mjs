@@ -5,7 +5,7 @@ const p=join(base,'js/p329993fb1ce421f00434744ed2381676a36778cd404391f3b210a54ed
 let s=readFileSync(p,'utf8');
 function replace(a,b){if(s.split(a).length!==2)throw Error('Credits anchor missing: '+a);s=s.replace(a,b);}
 replace('["CREATOR", ["JAXSON BUNCH"]],','["EXPANSION", ["DRIPPZ_11"]],\n    ["INSPIRED BY", ["TFM", "THEOKLAHOMAMAN"]],');
-replace('const tickerCredits = "Retro Bowl Ultimate by Jaxson Bunch - Original Ultimate by TFM";','const tickerCredits = "Drippz Retro Bowl Expansion v0.1 - Inspired by TFM and Theoklahomaman";');
+replace('const tickerCredits = "Retro Bowl Ultimate by Jaxson Bunch - Original Ultimate by TFM";','const tickerCredits = "DRIPPZ RETRO BOWL EXPANSION";');
 replace('window.RBC27Ultimate?.enabled("brand") ? esc(window.RBC27Ultimate.title.toUpperCase()) : "RBC 27"','"DRIPPZ RETRO BOWL EXPANSION V0.1"');
 replace('const GITHUB_URL = "https://github.com/jaxsonbunch/retro-bowl-modded";','const GITHUB_URL = "https://github.com/drippz11/retro-bowl-expansion";');
 replace('const DISCORD_URL = "https://discord.gg/yh7SQ77Snf";','const DISCORD_URL = "https://discord.gg/bRfevfuxy";');
