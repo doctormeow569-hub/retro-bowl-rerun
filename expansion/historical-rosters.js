@@ -3340,4 +3340,376 @@
     }
   ]
 }
+,
+{
+  "version": 1,
+  "year": 2017,
+  "teamUid": 142,
+  "teamName": "Georgia",
+  "coverage": "historical",
+  "source": "https://georgiadogs.com/sports/football/roster/2017",
+  "ratingsMethod": "Editorial gameplay estimates; approximate ages and adapted engine positions.",
+  "players": [
+    {
+      "id": "142-2017-0",
+      "pos": "QB",
+      "first": "Jake",
+      "last": "Fromm",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 5,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-1",
+      "pos": "RB",
+      "first": "Nick",
+      "last": "Chubb",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 9,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-2",
+      "pos": "WR",
+      "first": "Javon",
+      "last": "Wims",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-3",
+      "pos": "WR",
+      "first": "Terry",
+      "last": "Godwin",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 9,
+        "strength": 6,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-4",
+      "pos": "WR",
+      "first": "Mecole",
+      "last": "Hardman",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 10,
+        "strength": 6,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-5",
+      "pos": "TE",
+      "first": "Isaac",
+      "last": "Nauta",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 7,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-6",
+      "pos": "OL",
+      "first": "Isaiah",
+      "last": "Wynn",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-7",
+      "pos": "OL",
+      "first": "Kendall",
+      "last": "Baker",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-8",
+      "pos": "OL",
+      "first": "Lamont",
+      "last": "Gaillard",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-9",
+      "pos": "OL",
+      "first": "Solomon",
+      "last": "Kindley",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-10",
+      "pos": "OL",
+      "first": "Andrew",
+      "last": "Thomas",
+      "age": 18,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-11",
+      "pos": "DL",
+      "first": "Jonathan",
+      "last": "Ledbetter",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 6,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-12",
+      "pos": "DL",
+      "first": "Trenton",
+      "last": "Thompson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 6,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-13",
+      "pos": "DL",
+      "first": "John",
+      "last": "Atkins",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-14",
+      "pos": "DL",
+      "first": "Tyler",
+      "last": "Clark",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-15",
+      "pos": "OLB",
+      "first": "Lorenzo",
+      "last": "Carter",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-16",
+      "pos": "OLB",
+      "first": "Davin",
+      "last": "Bellamy",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-17",
+      "pos": "MLB",
+      "first": "Roquan",
+      "last": "Smith",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 10,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-2017-18",
+      "pos": "DB",
+      "first": "Deandre",
+      "last": "Baker",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-19",
+      "pos": "DB",
+      "first": "Aaron",
+      "last": "Davis",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2017-20",
+      "pos": "S",
+      "first": "Dominick",
+      "last": "Sanders",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-21",
+      "pos": "S",
+      "first": "J.R.",
+      "last": "Reed",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-22",
+      "pos": "K",
+      "first": "Rodrigo",
+      "last": "Blankenship",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 3,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2017-23",
+      "pos": "P",
+      "first": "Cameron",
+      "last": "Nizialek",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2017",
+      "ratings": {
+        "speed": 3,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    }
+  ]
+}
 ];})(window);
