@@ -51,6 +51,7 @@ jobs:
           node --check site/retro-bowl-ultimate/game/js/p07af9e07400ad52ea81b5c0255052cfc7fc3543e63ecc153c5e2d85898be5d15.js
           node --check expansion/historical-rosters.js
           node --check expansion/historical-exhibition.js
+          RBU_GAME_DIR=site/retro-bowl-ultimate/game node --test expansion/historical-loader.test.mjs
           cp expansion/historical-rosters.js site/retro-bowl-ultimate/game/js/expansion-historical-rosters.js
           cp expansion/historical-exhibition.js site/retro-bowl-ultimate/game/js/expansion-historical-exhibition.js
           node --check expansion/exhibition-year-ui.js

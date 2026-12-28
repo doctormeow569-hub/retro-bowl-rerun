@@ -186,3 +186,16 @@ test('broadcast graphics distinguish real scoring results and avoid inventing a 
  assert.equal(a.scanInjuries(c,known).name,'Actual Player');assert.equal(a.scanInjuries(c,known),null);
  assert.equal(a.message('injury',g,0,{side:0,kind:'injury',name:'Actual Player'}).name,'Actual Player');
 });
+
+test('year picker resolves the real team UID and shows only available historical roster choices',()=>{
+ const team={uid:142,name:'Georgia'},away=[],home=[];
+ const g={gmlexh_fix:{away_team:12,home_team:19},gmlexh_roster_p0:away,gmlexh_roster_p1:home,gmlexhibition:1,rbCollegeExhibition:1};
+ const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},ds_exists:(v,t)=>t===2?Array.isArray(v):!!v&&!Array.isArray(v),ds_map_find_value:(m,k)=>m?.[k],ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],gml_Script_s_get_team_by_id:(_a,_b,id)=>id===12?team:{uid:44,name:'BYU'},setInterval:()=>1,rb_college_exh_rosters(){away.push({fname:'Current'});home.push({fname:'Current'});}};
+ for(const file of ['historical-rosters.js','historical-exhibition.js','exhibition-year-ui.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ const ui=root.RBUExhibitionYearUI;
+ assert.deepEqual(Array.from(ui.available(0),p=>p.year),[2022,2021,'all-time']);
+ assert.equal(ui.available(1).length,0);assert.equal(ui.ready(),true);
+ assert.equal(ui.loadSelected().ok,true);
+ // A leftover historical map from a previous choice cannot be silently called current.
+ away[0].rb_expansion_historical_key=123;assert.equal(ui.loadSelected().ok,false);
+});
