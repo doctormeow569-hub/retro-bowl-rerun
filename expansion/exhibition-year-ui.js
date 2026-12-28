@@ -18,38 +18,42 @@
  }
  function ready(){return years.every((y,i)=>y===2026||!!pack(i));}
  function seasonText(y){return y==='all-time'?'ALL-TIME':y===2026?'2026 (CURRENT)':String(y);}
+ let picker=null,side=0;
+ const css=(e,v)=>Object.assign(e.style,v);
+ function button(label,fn){const e=root.document.createElement('button');e.type='button';e.textContent=label;css(e,{background:'#36264e',color:'#fff',border:'3px solid white',borderRadius:'5px',boxShadow:'-3px 4px #777',font:'inherit',cursor:'pointer',padding:'8px'});e.onclick=fn;return e;}
+ function close(){if(picker)picker.style.display='none';}
+ function open(i){side=i;picker.style.display='flex';refresh();}
  function refresh(){
   if(!panel)return;
-  summary.textContent='ROSTER ERA • '+years.map(y=>y==='all-time'?'ALL-TIME':y).join(' / ');
-  sync();notice.textContent='Away: '+label(0)+' · Home: '+label(1)+(ready()?' — ready to play. Historical and all-time ratings are editorial estimates.':' — choose a supported season/team or 2026.');
-  selects.forEach((s,i)=>{for(const option of s.options){const y=option.value==='all-time'?'all-time':Number(option.value);const available=y===2026||(root.RBUHistoricalPacks||[]).some(p=>p.teamUid===uid(i)&&p.year===y);option.textContent=seasonText(y)+(available?'':' — unavailable');option.disabled=!available&&y!==years[i];}s.value=String(years[i]);});
+  sync();
+  selects.forEach((e,i)=>e.textContent='YEAR '+(years[i]===2026?'NOW':seasonText(years[i])));
+  if(!picker||picker.style.display==='none')return;
+  picker.replaceChildren();
+  let name='';try{const m=R.master(),t=root.gml_Script_s_get_team_by_id(m,m,uid(side));name=root.ds_map_find_value(t,'name')||'';}catch(_){}
+  const heading=root.document.createElement('div');heading.textContent=String(name|| (side===0?'AWAY TEAM':'HOME TEAM')).toUpperCase();css(heading,{fontSize:'clamp(20px,4vw,48px)',textAlign:'center'});picker.appendChild(heading);
+  const sub=root.document.createElement('div');sub.textContent='PICK A YEAR';css(sub,{color:'#f4d477',textAlign:'center',fontSize:'clamp(12px,2vw,24px)'});picker.appendChild(sub);
+  const grid=root.document.createElement('div');css(grid,{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:'clamp(5px,1vw,14px)',width:'100%',flex:'1',alignContent:'center'});
+  for(const y of [2026,...Array.from({length:28},(_,j)=>2025-j),'all-time']){
+   const available=y===2026||(root.RBUHistoricalPacks||[]).some(p=>p.teamUid===uid(side)&&p.year===y);
+   const e=button(y===2026?'NOW':seasonText(y),()=>{years[side]=y;close();refresh();});e.disabled=!available;e.title=available?'Select season':'Roster not available yet';css(e,{minHeight:'clamp(32px,8vh,85px)',fontSize:'clamp(10px,2.5vw,32px)',opacity:available?1:.35,cursor:available?'pointer':'not-allowed'});if(years[side]===y)css(e,{background:'#d9bc76',color:'#21182e'});grid.appendChild(e);
+  }
+  picker.appendChild(grid);
+  notice=root.document.createElement('div');notice.textContent='Dimmed years: roster not available yet';css(notice,{fontSize:'clamp(9px,1.2vw,14px)',textAlign:'center'});picker.appendChild(notice);
+  const back=button('BACK',close);css(back,{width:'25%',alignSelf:'center'});picker.appendChild(back);
  }
  function mount(){
-  panel=root.document.createElement('details');
-  panel.setAttribute('aria-label','Exhibition season selection');
-  Object.assign(panel.style,{position:'fixed',top:'6px',right:'6px',zIndex:'99989',background:'#182638',color:'#fff',border:'1px solid #b9c8d7',padding:'6px 9px',font:'bold 12px monospace',maxWidth:'min(300px, 85vw)',boxSizing:'border-box'});
-  summary=root.document.createElement('summary');summary.style.cursor='pointer';panel.appendChild(summary);
-  ['Away','Home'].forEach((label,i)=>{
-   const row=root.document.createElement('label');
-   Object.assign(row.style,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px',marginTop:'8px'});
-   row.appendChild(root.document.createTextNode(label+' season'));
-   const select=root.document.createElement('select');select.setAttribute('aria-label',label+' season');
-   Object.assign(select.style,{background:'#223b50',color:'white',font:'inherit',padding:'4px'});
-   for(const year of [2026,'all-time',...Array.from({length:28},(_,j)=>2025-j)]){const option=root.document.createElement('option');option.value=String(year);option.textContent=year==='all-time'?'ALL-TIME':String(year);select.appendChild(option);}
-   select.addEventListener('change',()=>{years[i]=select.value==='all-time'?'all-time':Number(select.value);refresh();});
-   selects.push(select);row.appendChild(select);panel.appendChild(row);
-  });
-  notice=root.document.createElement('p');notice.setAttribute('role','status');notice.style.lineHeight='1.4';panel.appendChild(notice);
-  const reset=root.document.createElement('button');reset.type='button';reset.textContent='RESET TO CURRENT';reset.addEventListener('click',()=>{years[0]=years[1]=2026;refresh();});panel.appendChild(reset);
+  panel=root.document.createElement('div');panel.setAttribute('aria-label','Exhibition season selection');css(panel,{position:'fixed',inset:'0',zIndex:'99989',pointerEvents:'none',font:'bold clamp(10px,1.5vw,20px) RBUBoot,monospace'});
+  for(let i=0;i<2;i++){const e=button('YEAR NOW',()=>open(i));css(e,{position:'absolute',bottom:'18%',left:i===0?'9%':'78%',pointerEvents:'auto'});selects.push(e);panel.appendChild(e);}
+  picker=root.document.createElement('div');css(picker,{position:'absolute',inset:'0',display:'none',flexDirection:'column',gap:'8px',padding:'4% 4% 3%',boxSizing:'border-box',background:'#36264e',color:'#fff',pointerEvents:'auto'});panel.appendChild(picker);
   root.document.body.appendChild(panel);refresh();
  }
  R.hook('btn_click_Exhibition_Play','expansion/exhibition-year',function(native){return function(){
-  if(setup()){sync();if(!ready()){if(panel){panel.open=true;refresh();}return;}try{const g=root.global,m=R.master();if(g&&m){g.rbCollegeExhibitionRosterDirty=true;const a=root.gml_Script_s_get_team_by_id(m,m,uid(0)),h=root.gml_Script_s_get_team_by_id(m,m,uid(1));if(root.ds_exists(a,1)&&root.ds_exists(h,1))root.rb_college_exh_rosters(m,m,a,h);}}catch(e){if(years.some(y=>y!==2026)){if(panel){panel.open=true;notice.textContent='Historical roster could not be loaded. Reset to current or retry.';}return;}}}
+  if(setup()){sync();if(!ready()){if(panel){open(years[0]!==2026&&!pack(0)?0:1);}return;}try{const g=root.global,m=R.master();if(g&&m){g.rbCollegeExhibitionRosterDirty=true;const a=root.gml_Script_s_get_team_by_id(m,m,uid(0)),h=root.gml_Script_s_get_team_by_id(m,m,uid(1));if(root.ds_exists(a,1)&&root.ds_exists(h,1))root.rb_college_exh_rosters(m,m,a,h);}}catch(e){if(years.some(y=>y!==2026)){if(panel){open(0);notice.textContent='Historical roster could not be loaded. Reset to current or retry.';}return;}}}
   return native.apply(this,arguments);
  };});
  function tick(){
   const active=setup();
-  if(active&&!wasSetup){years[0]=years[1]=2026;if(!panel)mount();panel.open=false;refresh();}
+  if(active&&!wasSetup){years[0]=years[1]=2026;if(!panel)mount();close();refresh();}
   if(panel)panel.style.display=active?'block':'none';
   if(active){const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}}
   wasSetup=active;
