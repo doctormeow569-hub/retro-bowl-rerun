@@ -109,3 +109,11 @@ writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-
 
 // Keep setup backgrounds consistent without changing native menu navigation.
 writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n#rbc-home.rbh-show-slots #rbm{background:transparent!important}#rbc-home .rbm-community:focus-visible{outline:2px solid #f7d68b!important;outline-offset:2px}@media(prefers-reduced-motion:reduce){#rbu-boot,#rbu-boot::before,#rbu-boot::after,#rbu-boot *{animation:none!important;transition:none!important}}');
+
+// Match the mobile rotation gate to the expansion's galaxy theme.
+const portraitIndex=join(base,'index.html');
+let portraitHtml=readFileSync(portraitIndex,'utf8');
+portraitHtml=portraitHtml.replaceAll('Rotate your phone to landscape to play Retro Bowl Ultimate.','Rotate your phone to landscape to play Retro Bowl Expansion.').replace('Turn your phone sideways to play. If the screen will not turn, switch off Rotation Lock in Control Center.','Rotate your phone to landscape to play Retro Bowl Expansion.');
+writeFileSync(portraitIndex,portraitHtml);
+const portraitCSS=join(base,'expansion-menu.css');
+writeFileSync(portraitCSS,readFileSync(portraitCSS,'utf8')+'\n#rbc27-landscape-only{background:radial-gradient(ellipse at 20% 20%,#7439b788,transparent 55%),radial-gradient(ellipse at 80% 75%,#2265ac88,transparent 55%),radial-gradient(circle at 19% 31%,white 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#deebff 0 1px,transparent 1.7px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)!important;background-size:auto,auto,73px 67px,113px 97px,auto!important;text-shadow:0 2px 6px #050817;box-sizing:border-box;}');
