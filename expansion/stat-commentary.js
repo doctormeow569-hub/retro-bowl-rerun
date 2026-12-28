@@ -4,17 +4,17 @@
 (function(root){
  'use strict';
  const crewProfiles={"cw":[1.04,1.06],"abc":[1.08,0.98],"espn":[1.12,0.94],"fox":[1.13,1.08],"cbs":[0.94,0.88],"nbc":[0.91,0.83],"tnt":[1.06,0.91],"usa":[1.02,1.12],"flosports":[1.17,1.16],"swactv":[1.09,1.19],"cfp":[0.98,0.92],"nflespn":[1.11,0.86],"nflfox":[1.15,1.02],"nflnbc":[0.89,0.79],"nfltnf":[1.01,0.97],"nflnetflix":[1.07,1.14],"classic-1990s":[0.92,1.01],"classic-2000s":[1.03,0.84],"classic-2010s":[1.05,0.96],"sec-style":[1.12,1.13],"big-ten-style":[0.97,1.04],"acc-style":[1.02,0.93]};
- let namedPlayer=null, pendingCatch=null, nativeDriven=false, passer=null, lastCarrier=null, eventController=null;
+ let namedPlayer=null, pendingCatch=null, nativeDriven=false, passer=null, lastCarrier=null, eventController=null, speechPriority=0;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
- function reset(c){pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
- function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}}
+ function reset(c){nativeDriven=false;pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
+ function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}speechPriority=0;}
  function team(c,side){
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
   return side===0?'The visiting team':'The home team';
  }
  function intensity(c){const score=c?.gmlteam_score||[0,0],margin=Math.abs(Number(score[0])-Number(score[1])),q=Number(c?.gmlquarter),down=Number(c?.gmldown);return margin>=28?.2:q>=4&&margin<=8?1:down===4&&margin<=14?.85:.5;}
- function speak(line,S,now,overrideProfile=null,pregame=false,live=false,priority=false){
+ function speak(line,S,now,overrideProfile=null,pregame=false,live=false,priority=false,callPriority=0){
   if(!line||(!priority&&(line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)))return false;
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
@@ -31,8 +31,8 @@
    if(!live){u.rate=.95+(style[0]-1)*.45;u.pitch=1.04+(style[1]-1)*.45;}
 
    if(v)u.voice=v;
-   u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
-  }catch(_){speaking=null;return false;}
+   u.onend=u.onerror=()=>{if(speaking===u){speaking=null;speechPriority=0;}};speaking=u;speechPriority=callPriority;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
+  }catch(_){speaking=null;speechPriority=0;return false;}
  }
  function playerName(p){
   try{if(!p||!p.gmlpmap||p.gmlpmap===-4)return '';const first=root.ds_map_find_value(p.gmlpmap,'fname'),last=root.ds_map_find_value(p.gmlpmap,'lname');return [first,last].filter(x=>typeof x==='string'&&x.trim()).join(' ').trim();}catch(_){return '';}
@@ -43,10 +43,12 @@
   if(holder&&Number(holder.gmlposition)===1&&holder.gmloffense)passer=holder;
   if(holder&&st===5)lastCarrier=holder;
  }
- function nativeCall(keys,c,b,holder,S,stopAudio){
+ function nativeCall(keys,c,b,holder,S,stopAudio,pri=2){
+  // Do not let routine native clips cancel an in-progress scoring/turnover call.
+  if(enabled&&speaking&&speechPriority>pri)return true;
+  if(S.cur&&Number(S.cur.pri)>pri)return false;
   if(!enabled||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()||!root.speechSynthesis?.getVoices().length)return false;
   if(current!==c||!totals)reset(c);
-  nativeDriven=true;
   const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
   if(![0,1].includes(side)||down<1||down>4||Number(c.gmlkicking))return false;
   const name=playerName(holder), qb=playerName(passer), receiver=playerName(lastCarrier), offense=team(c,side);
@@ -63,8 +65,10 @@
   else if(/\b(sacked|gotto)\b/.test(k))line=(qb||name||'The quarterback')+' is sacked!';
   else if(/\b(fumble|loose)\b/.test(k))line='The ball is loose! Fumble!';
   else if(/\b(handsoff|upmiddle|givesback|keeping)\b/.test(k))line=name?name+' takes it.':'They keep it on the ground.';
-  if(!line)return false;
-  stopAudio();interrupt();return speak(line,S,root.performance.now(),profile,false,true,true);
+  if(!line)return !!(speaking&&speechPriority>=3&&speechPriority>=pri);
+  stopAudio();interrupt();const handled=speak(line,S,root.performance.now(),profile,false,true,true,pri);
+  if(handled)nativeDriven=true;
+  return handled;
  }
  function observe(c,b,S,audioOn){
   if(!enabled||!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online()||root.RBC27CareerStart?.practice?.()){
