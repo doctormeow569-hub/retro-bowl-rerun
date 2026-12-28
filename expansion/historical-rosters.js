@@ -741,5 +741,1118 @@
         }
       }
     ]
-  }
+  },
+{
+  "version": 1,
+  "year": 2021,
+  "teamUid": 142,
+  "teamName": "Georgia",
+  "coverage": "historical",
+  "source": "https://georgiadogs.com/sports/football/roster/2021",
+  "ratingsMethod": "Season lineup; ages approximate; ratings editorial.",
+  "players": [
+    {
+      "id": "142-2021-0",
+      "pos": "QB",
+      "first": "Stetson",
+      "last": "Bennett",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-1",
+      "pos": "RB",
+      "first": "Zamir",
+      "last": "White",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-2",
+      "pos": "WR",
+      "first": "George",
+      "last": "Pickens",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-3",
+      "pos": "WR",
+      "first": "Jermaine",
+      "last": "Burton",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-4",
+      "pos": "WR",
+      "first": "Adonai",
+      "last": "Mitchell",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-5",
+      "pos": "TE",
+      "first": "Brock",
+      "last": "Bowers",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-6",
+      "pos": "OL",
+      "first": "Jamaree",
+      "last": "Salyer",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-7",
+      "pos": "OL",
+      "first": "Justin",
+      "last": "Shaffer",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-8",
+      "pos": "OL",
+      "first": "Sedrick",
+      "last": "Van Pran",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-9",
+      "pos": "OL",
+      "first": "Warren",
+      "last": "Ericson",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-10",
+      "pos": "OL",
+      "first": "Warren",
+      "last": "McClendon",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-11",
+      "pos": "DL",
+      "first": "Travon",
+      "last": "Walker",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 8,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-12",
+      "pos": "DL",
+      "first": "Jordan",
+      "last": "Davis",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-13",
+      "pos": "DL",
+      "first": "Devonte",
+      "last": "Wyatt",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-14",
+      "pos": "DL",
+      "first": "Jalen",
+      "last": "Carter",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-15",
+      "pos": "OLB",
+      "first": "Nolan",
+      "last": "Smith",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-16",
+      "pos": "OLB",
+      "first": "Quay",
+      "last": "Walker",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-17",
+      "pos": "MLB",
+      "first": "Nakobe",
+      "last": "Dean",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-2021-18",
+      "pos": "DB",
+      "first": "Kelee",
+      "last": "Ringo",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-19",
+      "pos": "DB",
+      "first": "Derion",
+      "last": "Kendrick",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-20",
+      "pos": "S",
+      "first": "Lewis",
+      "last": "Cine",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-21",
+      "pos": "S",
+      "first": "Christopher",
+      "last": "Smith",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2021-22",
+      "pos": "K",
+      "first": "Jack",
+      "last": "Podlesny",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 3,
+        "strength": 5,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2021-23",
+      "pos": "P",
+      "first": "Jake",
+      "last": "Camarda",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2021",
+      "ratings": {
+        "speed": 4,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 9
+      }
+    }
+  ]
+},
+{
+  "version": 1,
+  "year": 2001,
+  "teamUid": 38,
+  "teamName": "Miami",
+  "coverage": "historical",
+  "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+  "ratingsMethod": "Season lineup; ages approximate; ratings editorial.",
+  "players": [
+    {
+      "id": "38-2001-0",
+      "pos": "QB",
+      "first": "Ken",
+      "last": "Dorsey",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 5,
+        "strength": 6,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "38-2001-1",
+      "pos": "RB",
+      "first": "Clinton",
+      "last": "Portis",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-2",
+      "pos": "WR",
+      "first": "Andre",
+      "last": "Johnson",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-3",
+      "pos": "WR",
+      "first": "Kevin",
+      "last": "Beard",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "38-2001-4",
+      "pos": "WR",
+      "first": "Daryl",
+      "last": "Jones",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "38-2001-5",
+      "pos": "TE",
+      "first": "Jeremy",
+      "last": "Shockey",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-6",
+      "pos": "OL",
+      "first": "Bryant",
+      "last": "McKinnie",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "38-2001-7",
+      "pos": "OL",
+      "first": "Martin",
+      "last": "Bibla",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-8",
+      "pos": "OL",
+      "first": "Brett",
+      "last": "Romberg",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-9",
+      "pos": "OL",
+      "first": "Sherko",
+      "last": "Haji-Rasouli",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-10",
+      "pos": "OL",
+      "first": "Joaquin",
+      "last": "Gonzalez",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-11",
+      "pos": "DL",
+      "first": "Jerome",
+      "last": "McDougle",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-12",
+      "pos": "DL",
+      "first": "William",
+      "last": "Joseph",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-13",
+      "pos": "DL",
+      "first": "Matt",
+      "last": "Walters",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 6,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-14",
+      "pos": "DL",
+      "first": "Jamaal",
+      "last": "Green",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 7,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "38-2001-15",
+      "pos": "OLB",
+      "first": "D.J.",
+      "last": "Williams",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-16",
+      "pos": "OLB",
+      "first": "Chris",
+      "last": "Campbell",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-17",
+      "pos": "MLB",
+      "first": "Jonathan",
+      "last": "Vilma",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "38-2001-18",
+      "pos": "DB",
+      "first": "Phillip",
+      "last": "Buchanon",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 10,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-19",
+      "pos": "DB",
+      "first": "Mike",
+      "last": "Rumph",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-20",
+      "pos": "S",
+      "first": "Ed",
+      "last": "Reed",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "38-2001-21",
+      "pos": "S",
+      "first": "James",
+      "last": "Lewis",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "38-2001-22",
+      "pos": "K",
+      "first": "Todd",
+      "last": "Sievers",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "38-2001-23",
+      "pos": "P",
+      "first": "Freddie",
+      "last": "Capshaw",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://miamihurricanes.com/sports/football/roster/season/2001-02",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 9,
+        "stamina": 8
+      }
+    }
+  ]
+},
+{
+  "version": 1,
+  "year": "all-time",
+  "teamUid": 142,
+  "teamName": "Georgia",
+  "coverage": "historical",
+  "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+  "ratingsMethod": "Editorial prime-college lineup; not an official all-time roster. Ages approximate.",
+  "players": [
+    {
+      "id": "142-all-time-0",
+      "pos": "QB",
+      "first": "Aaron",
+      "last": "Murray",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-1",
+      "pos": "RB",
+      "first": "Herschel",
+      "last": "Walker",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 10,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-2",
+      "pos": "WR",
+      "first": "A.J.",
+      "last": "Green",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-3",
+      "pos": "WR",
+      "first": "Terrence",
+      "last": "Edwards",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-4",
+      "pos": "WR",
+      "first": "Hines",
+      "last": "Ward",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-5",
+      "pos": "TE",
+      "first": "Brock",
+      "last": "Bowers",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-6",
+      "pos": "OL",
+      "first": "Matt",
+      "last": "Stinchcomb",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-7",
+      "pos": "OL",
+      "first": "Pat",
+      "last": "Dye",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-all-time-8",
+      "pos": "OL",
+      "first": "David",
+      "last": "Andrews",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-9",
+      "pos": "OL",
+      "first": "Max",
+      "last": "Jean-Gilles",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 4,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-10",
+      "pos": "OL",
+      "first": "Jon",
+      "last": "Stinchcomb",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-11",
+      "pos": "DL",
+      "first": "David",
+      "last": "Pollack",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 8,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-12",
+      "pos": "DL",
+      "first": "Bill",
+      "last": "Stanfill",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-13",
+      "pos": "DL",
+      "first": "Richard",
+      "last": "Seymour",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 7,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-14",
+      "pos": "DL",
+      "first": "Jordan",
+      "last": "Davis",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-all-time-15",
+      "pos": "OLB",
+      "first": "Jarvis",
+      "last": "Jones",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-16",
+      "pos": "OLB",
+      "first": "Boss",
+      "last": "Bailey",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 10,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-17",
+      "pos": "MLB",
+      "first": "Roquan",
+      "last": "Smith",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 10,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-18",
+      "pos": "DB",
+      "first": "Champ",
+      "last": "Bailey",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-19",
+      "pos": "DB",
+      "first": "Deandre",
+      "last": "Baker",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-20",
+      "pos": "S",
+      "first": "Terry",
+      "last": "Hoage",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-21",
+      "pos": "S",
+      "first": "Jake",
+      "last": "Scott",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://www.saturdaydownsouth.com/news/college-football/introducing-all-time-georgia-bulldogs-football-team/",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-22",
+      "pos": "K",
+      "first": "Rodrigo",
+      "last": "Blankenship",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 3,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-all-time-23",
+      "pos": "P",
+      "first": "Drew",
+      "last": "Butler",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://www.si.com/college/2022/12/31/georgia-football-all-time-team-best-players",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 10
+      }
+    }
+  ]
+}
 ];})(window);
