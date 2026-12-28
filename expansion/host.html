@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retro Bowl Expansion</title>
+<style>body{margin:0;background:#101820;color:white;font:14px system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}iframe{flex:1;min-height:0;width:100%;border:0}footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#192530}a{color:#fff}select{font:inherit;max-width:100%;padding:4px;background:#243747;color:white;border:1px solid #8494a0;border-radius:4px}</style></head>
+<body><iframe id="game" title="Retro Bowl Ultimate" src="retro-bowl-ultimate/game/index.html" allow="fullscreen; autoplay; gamepad"></iframe>
+<footer><label>Experimental offline scorebug: <select id="broadcast"><option value="native">Original game</option><option value="classic-1990s">1990s-inspired</option><option value="classic-2000s">2000s-inspired</option><option value="classic-2010s">2010s-inspired</option></select></label><span id="status" role="status"></span><span>Unofficial project · <a href="https://github.com/jaxsonbunch/retro-bowl-modded">Original game source</a></span></footer>
+<script>
+const game=document.getElementById('game'), picker=document.getElementById('broadcast'),status=document.getElementById('status');
+function apply(){try{const api=game.contentWindow.RBUClassicBroadcast;if(!api){status.textContent=picker.value==='native'?'':'Waiting for game to load';return;}status.textContent=api.setStyle(picker.value)?(picker.value==='native'?'':'Classic style selected; offline matches only'):'Style unavailable';}catch(e){status.textContent='Original game remains available';}}
+picker.addEventListener('change',apply);game.addEventListener('load',apply);
+</script></body></html>
