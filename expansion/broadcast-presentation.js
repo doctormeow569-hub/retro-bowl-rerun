@@ -8,7 +8,7 @@
   'classic-1990s':['90s CLASSIC','#1a1a1a','#edbb55','split'],'classic-2000s':['00s CLASSIC','#30415a','#d8eaff','wipe'],'classic-2010s':['10s CLASSIC','#182031','#f2c84b','slam'],
   'sec-style':['SEC-INSPIRED','#173e70','#ffcf47','rise'],'big-ten-style':['BIG TEN-INSPIRED','#00496e','#87deff','slash'],'acc-style':['ACC-INSPIRED','#1d315a','#d7e4ff','zoom']
  };
- let enabled=true,layer=null,match='',previous=null,shownUntil=0,seenIntro=false;
+ let enabled=true,layer=null,match=null,previous=null,shownUntil=0,seenIntro=false; const keys=Object.keys(profiles);
  const text=t=>String(t??'').slice(0,80);
  const team=t=>text(t?.name||t?.code||'TEAM').toUpperCase();
  function create(){
@@ -21,28 +21,31 @@
  const moves={rise:[{opacity:0,translate:'0 35px'},{opacity:1,translate:'0 0'}],slide:[{opacity:0,translate:'-100px 0'},{opacity:1,translate:'0 0'}],slash:[{opacity:0,clipPath:'polygon(0 0,0 0,0 100%,0 100%)'},{opacity:1,clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],split:[{opacity:0,scale:'.3 1'},{opacity:1,scale:'1 1'}],zoom:[{opacity:0,scale:'.7'},{opacity:1,scale:'1'}],wipe:[{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0)'}],slam:[{opacity:0,translate:'0 -45px'},{opacity:1,translate:'0 0'}]};
  function show(kind,g,profile,side){
   if(!layer)layer=create();
-  const [label,bg,accent,motion]=profile;
-  layer.replaceChildren();layer.style.background='linear-gradient(115deg,'+bg+',#111724 70%)';layer.style.borderColor=accent;
+  const [label,bg,accent,motion]=profile; const id=keys.find(k=>profiles[k]===profile)||'espn'; const index=keys.indexOf(id);
+  layer.replaceChildren();layer.style.background='linear-gradient(115deg,'+bg+',#111724 70%)';layer.style.borderColor=accent;layer.style.borderRadius=id==='nbc'?'24px':id==='abc'?'0px':(index%3===0?'12px':'3px'); layer.style.width=kind==='intro'?'min(86vw,760px)':'min(78vw,640px)';
   add(label,'clamp(9px,1.3vw,14px)',accent);
   if(kind==='intro'){
-   add('GAME DAY','clamp(14px,2.2vw,26px)','#fff');add(team(g.away)+'  VS  '+team(g.home),'clamp(12px,2vw,23px)',accent);
+   add(id==='abc'?'SATURDAY COLLEGE FOOTBALL':id==='nbc'?'COLLEGE FOOTBALL ON NBC':label+' • GAME DAY','clamp(12px,2.2vw,26px)','#fff');
+   const teams=root.document.createElement('div');Object.assign(teams.style,{display:'grid',gridTemplateColumns:id==='nbc'?'1fr':'1fr auto 1fr',gap:'6px',alignItems:'center'});
+   [g.away,g.home].forEach((t,i)=>{if(i&&id!=='nbc'){const vs=root.document.createElement('span');vs.textContent='VS';teams.appendChild(vs);}const card=root.document.createElement('div');card.textContent=team(t);Object.assign(card.style,{padding:'12px 6px',fontSize:'clamp(12px,2vw,22px)',background:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:bg,border:'1px solid '+accent,textShadow:'1px 2px #000',overflowWrap:'anywhere'});teams.appendChild(card);});
+   layer.appendChild(teams);
   }else{
    add('TOUCHDOWN','clamp(22px,4vw,42px)','#fff');add(team(side===0?g.away:g.home)+'  •  '+g.awayScore+' – '+g.homeScore,'clamp(12px,2vw,20px)',accent);
   }
   layer.hidden=false;
-  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)layer.animate?.(moves[motion],{duration:kind==='intro'?450:300,easing:'ease-out'});
+  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){const anim=kind==='intro'?motion: ['slam','zoom','split','rise','wipe','slash','slide'][(index+2)%7];layer.animate?.(moves[anim],{duration:kind==='intro'?650:400,easing:'ease-out'});}
   shownUntil=Date.now()+(kind==='intro'?2800:2200);
  }
  function tick(){
   try{
-   if(!enabled||!root.RBC27||root.RBC27.online()||root.RBC27CareerStart?.practice?.()||root.RBC27H2HGameplay?.suppressScorebug){match='';previous=null;hide();return;}
+   if(!enabled||!root.RBC27||root.RBC27.online()||root.RBC27CareerStart?.practice?.()||root.RBC27H2HGameplay?.suppressScorebug){match=null;previous=null;hide();return;}
    const info=root.RBCScorebug?.inspect?.(),g=info?.game;
    if(!info?.visible||!g?.away||!g?.home){hide();return;}
-   const key=String(root.RBCScorebug.matchup||'');
+   const key=root.RBC27.controller?.()||String(root.RBCScorebug.matchup||'');
    if(!key){hide();return;}
    const scores=[Number(g.awayScore),Number(g.homeScore)];
    if(scores.some(n=>!Number.isInteger(n)||n<0))return;
-   const style=root.RBUClassicBroadcast?.getStyle?.(),profile=profiles[style==='native'||!style?g.scorebug:style]||profiles.espn;
+   const profile=profiles[activeProfile(g)]||profiles.espn;
    if(key!==match){match=key;previous=scores;seenIntro=false;}
    if(!seenIntro){seenIntro=true;if(scores[0]===0&&scores[1]===0&&/^1/.test(g.quarterText))show('intro',g,profile);}
    else if(previous){
@@ -53,7 +56,8 @@
    if(shownUntil&&Date.now()>shownUntil)hide();
   }catch(_){hide();}
  }
- root.RBUBroadcastPresentation={profiles:Object.keys(profiles),setEnabled(v){enabled=!!v;if(!enabled)hide();}};
+ function activeProfile(g){const style=root.RBUClassicBroadcast?.getStyle?.();return style&&style!=='native'&&profiles[style]?style:profiles[g?.scorebug]?g.scorebug:'espn';}
+ root.RBUBroadcastPresentation={profiles:keys,profileFor:activeProfile,theme(id){const p=profiles[id];return p?{label:p[0],bg:p[1],accent:p[2],index:keys.indexOf(id)}:null;},setEnabled(v){enabled=!!v;if(!enabled)hide();}};
  const timer=root.setInterval(tick,150);
  root.addEventListener('pagehide',()=>{root.clearInterval(timer);hide();});
 })(window);
