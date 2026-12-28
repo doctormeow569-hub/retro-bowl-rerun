@@ -128,7 +128,7 @@
   else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line=rotateCall('interception',['Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.'),defensiveName?defensiveName+' picks it off!':'Picked off! The defense has it!',defensiveName?'A turnover! '+defensiveName+' comes away with the ball!':'A turnover! The pass is picked off!']);
   else if(/\b(td[123]|t_a|t_in|t_six|t_house|t_end|t_scores|t_what)\b/.test(k)){
    const scorer=defensiveName||(['catch','run'].includes(snapshot?.kind)?snapshot.name:'')||runner;
-   line=defensiveName?defensiveName+' takes it in for a defensive touchdown!':(scorer?scorer+', ':'')+'touchdown, '+offense+'!'+(gain>0&&gain<=100?' From '+gain+' yards out.':'');
+   line=defensiveName?rotateCall('defensive-td',[defensiveName+' takes it in for a defensive touchdown!',defensiveName+' scores for the defense!','Touchdown! '+defensiveName+' takes it all the way!']):rotateCall('offensive-td',[(scorer?scorer+', ':'')+'touchdown, '+offense+'!'+(gain>0&&gain<=100?' From '+gain+' yards out.':''),scorer?scorer+' finds the end zone!':'Touchdown for '+offense+'!',scorer?'Six points! '+scorer+' scores!':offense+' puts six on the board!']);
   }
   else if(/\b(heresthrow|letsfly|fires|quick)\b/.test(k))line=(qb||'The quarterback')+(fast?' fires downfield!':' releases the pass.');
   else if(/\b(backtothrow|deep|qbtrouble)\b/.test(k))line=(qb||'The quarterback')+(/qbtrouble/.test(k)?' is under pressure.':fast?' looking downfield.':' drops back to throw.');
