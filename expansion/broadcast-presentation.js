@@ -47,7 +47,7 @@
    if(scores.some(n=>!Number.isInteger(n)||n<0))return;
    const profile=profiles[activeProfile(g)]||profiles.espn;
    if(key!==match){match=key;previous=scores;seenIntro=false;}
-   if(!seenIntro){seenIntro=true;if(scores[0]===0&&scores[1]===0&&/^1/.test(g.quarterText))show('intro',g,profile);}
+   if(!seenIntro){seenIntro=true;if(!root.RBUPregame&&scores[0]===0&&scores[1]===0&&/^1/.test(g.quarterText))show('intro',g,profile);}
    else if(previous){
     const d=scores.map((v,i)=>v-previous[i]);const side=d[0]===6&&d[1]===0?0:d[1]===6&&d[0]===0?1:-1;
     if(side>=0)show('td',g,profile,side);
