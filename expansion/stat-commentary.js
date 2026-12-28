@@ -30,7 +30,7 @@
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const choices=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
    // Select a stable distinct booth partner for analysis when another voice is installed.
-   const v=choices.length?choices[(index+(live?0:1))%choices.length]:null;
+   const v=choices.length?choices[(Object.keys(crewProfiles).indexOf(profile)*2+(live?0:1)+choices.length*2)%choices.length]:null;
    if(!live){u.rate=.95+(style[0]-1)*.45;u.pitch=1.04+(style[1]-1)*.45;}
 
    if(v)u.voice=v;
@@ -38,7 +38,7 @@
   }catch(_){speaking=null;speechPriority=0;return false;}
  }
  function playerName(p){
-  try{if(!p||p.gmlpmap==null||p.gmlpmap===-4)return '';const first=root.ds_map_find_value(p.gmlpmap,'fname'),last=root.ds_map_find_value(p.gmlpmap,'lname');return [first,last].filter(x=>typeof x==='string'&&x.trim()).join(' ').trim();}catch(_){return '';}
+  try{if(!p)return '';const map=p.gmlpmap; if(map==null||map===-4)return '';const first=root.ds_map_find_value(map,'fname'),last=root.ds_map_find_value(map,'lname');return [first,last].filter(x=>typeof x==='string'&&x.trim()).join(' ').trim();}catch(_){return '';}
  }
  // Snapshot the names, not mutable engine objects; the engine may recycle a
  // player instance or clear the ball holder at the whistle.
@@ -88,7 +88,8 @@
   if(!enabled||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()||!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   // Do not let incidental chatter interrupt a scoring or turnover call.
   if(speaking&&speechPriority>pri)return true;
-  if(S.cur&&Number(S.cur.pri)>pri)return false;
+  // Named live action may supersede queued prerecorded chatter.
+  if(S.cur&&Number(S.cur.pri)>pri&&pri<2)return false;
   if(current!==c||!totals)reset(c);
   if(eventController!==c)nativeEvent(c,b,Number(b.gmlstate),-1,holder,S);
   const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
@@ -188,6 +189,9 @@
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
  root.RBUStatCommentary={observe,interrupt,nativeEvent,nativeCall,playerName,scoringPlay(c,side){return c===eventController&&scoringSnapshot?.side===side&&root.performance.now()-scoringSnapshot.at<6000?{...scoringSnapshot}:null;},capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},crewProfiles,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ // Warm up the browser voice inventory and unlock speech on user interaction.
+ root.speechSynthesis?.getVoices();
+ root.document?.addEventListener('pointerup',()=>{try{root.speechSynthesis?.resume();}catch(_){}},{once:true});
  root.addEventListener?.('pagehide',interrupt);
 })(window);
 
