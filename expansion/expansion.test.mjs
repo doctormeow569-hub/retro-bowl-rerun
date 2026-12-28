@@ -63,10 +63,10 @@ test('pregame spotlight reads genuine season stats and skips absent totals',()=>
  const root={RBC27:{},ds_map_exists:(m,k)=>!!m&&Object.hasOwn(m,k),ds_map_find_value:(m,k)=>m[k],setInterval:()=>1,clearInterval(){},addEventListener(){},RBC27FaceScans:{nativeId:()=> '142:natefrazier'}};
  runInNewContext(readFileSync(new URL('./pregame.js',import.meta.url),'utf8'),{window:root});
  const api=root.RBUPregame;
- const p=map({fname:'Nate',lname:'Frazier',position:2,season_rush_yards:1200,season_rush_attempts:240,season_rush_touchdowns:13});
+ const p=map({fname:'Nate',lname:'Frazier',position:2,season_rush_yards:1200,season_rush_attempts:240,season_rush_touchdowns:13,skin:0,face_x:3,face_y:2,face_set:1});
  const l=api.leader([p]);
  assert.equal(l.n,'Nate Frazier');assert.equal(l.fields[0][1],1200);assert.equal(l.fields[1][1],'5.0');assert.equal(l.fields[2][1],13);
- assert.equal(l.portrait,'142:natefrazier');assert.equal(api.leader([{fname:'No',lname:'Stats',position:2}]),null);
+ assert.deepEqual(JSON.parse(JSON.stringify(l.appearance)),{skin:0,face:3,row:2,set:1});assert.equal(api.leader([{fname:'No',lname:'Stats',position:2}]),null);
  assert.equal(api.records({wins:11,losses:0,ties:0}),'11-0');
  const d=api.defense([{fname:'Test',lname:'Defender',position:7,season_tackles:85,season_sacks:8,season_int:2}]);
  assert.equal(d.fields[0][1],85);assert.equal(d.fields[1][1],8);assert.equal(d.fields[2][1],2);
