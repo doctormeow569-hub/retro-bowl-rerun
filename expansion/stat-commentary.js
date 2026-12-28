@@ -211,7 +211,11 @@
  root.RBUStatCommentary={observe,interrupt,nativeEvent,nativeCall,playerName,scoringPlay(c,side){return c===eventController&&scoringSnapshot?.side===side&&root.performance.now()-scoringSnapshot.at<6000?{...scoringSnapshot}:null;},capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},crewProfiles,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  // Warm up the browser voice inventory and unlock speech on user interaction.
  root.speechSynthesis?.getVoices();
- root.document?.addEventListener('pointerup',()=>{try{root.speechSynthesis?.resume();}catch(_){}},{once:true});
+ function unlockSpeech(){try{const synth=root.speechSynthesis;if(!synth)return;synth.getVoices();if(synth.paused)synth.resume();}catch(_){}}
+ root.document?.addEventListener('pointerup',unlockSpeech,{passive:true});
+ root.document?.addEventListener('touchend',unlockSpeech,{passive:true});
+ root.document?.addEventListener('click',unlockSpeech,{passive:true});
+ root.document?.addEventListener('visibilitychange',()=>{if(!root.document.hidden)unlockSpeech();});
  root.addEventListener?.('pagehide',interrupt);
 })(window);
 
