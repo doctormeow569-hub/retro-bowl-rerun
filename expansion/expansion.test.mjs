@@ -80,3 +80,22 @@ test('historical roster imports have complete unique 24-player lineups',()=>{
  api.select(0,packs[0]);api.select(1,packs[1]);assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
  const broken=JSON.parse(JSON.stringify(packs[0]));broken.players.pop();assert.throws(()=>api.validate(broken));
 });
+
+test('historical FBS era boundaries and completeness guard',()=>{
+ const root={};runInNewContext(readFileSync(new URL('./coach-eras.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUCoachEras;
+ for(let y=1998;y<=2026;y++){const p=a.profile(y);assert.equal(p.nextRecruitingClass,y+1);assert.equal(p.nextDraftClass,y+1);assert.equal(a.readiness(y).ready,y===2026);}
+ assert.equal(a.profile(1998).postseason,'BCS');assert.equal(a.profile(2014).postseason,'4-team CFP');assert.equal(a.profile(2024).postseason,'12-team CFP');
+ assert.equal(a.profile(2018).alternatingTwoPointFrom,null);assert.equal(a.profile(2019).alternatingTwoPointFrom,5);assert.equal(a.profile(2021).alternatingTwoPointFrom,3);assert.equal(a.profile(2021).mandatoryTwoPointFrom,2);
+ assert.equal(a.profile(2022).firstDownStopsClock,'all');assert.equal(a.profile(2023).firstDownStopsClock,'last-two-minutes');assert.equal(a.profile(2024).twoMinuteTimeout,true);
+ assert.throws(()=>a.profile(1997));assert.equal(a.readiness(2008,{openingRosters:true}).ready,false);
+});
+test('pregame record derives completed games and ignores future fixtures',()=>{
+ const root={RBC27:{},ds_map_exists:(m,k)=>!!m&&Object.hasOwn(m,k),ds_map_find_value:(m,k)=>m[k],ds_exists:Array.isArray,ds_list_size:a=>a.length,ds_list_find_value:(a,i)=>a[i],setInterval:()=>1,clearInterval(){},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./pregame.js',import.meta.url),'utf8'),{window:root});
+ const teams=[{uid:142},{uid:36}];
+ const schedule=Array.from({length:11},(_,i)=>({away_team:i%2?142:36,home_team:i%2?36:142,away_score:i%2?35:10,home_score:i%2?10:35}));
+ schedule.push({away_team:142,home_team:36,away_score:-1,home_score:-1});
+ const f=root.RBUPregame.fixtures({gmlteamlist:teams,gmlschedule:schedule},teams[0]);
+ assert.equal(root.RBUPregame.recordText(f),'11-0');assert.equal(f.pointsAgainst/f.played,10);assert.equal(f.played,11);
+});
