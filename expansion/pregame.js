@@ -1,10 +1,10 @@
 /* Native-match pregame story cards. Never modify scores, saves or game clock.
- * Portraits use the shipped facescan index. All numbers come from native maps.
+ * Portraits use the native pixel sprite atlas and saved appearance fields.
  */
 (function(root){
  'use strict';
  const R=root.RBC27;if(!R||root.RBUPregame)return;
- let seen=null,layer=null,started=0,frames=[],frameIndex=-1,portraits=new Map(),enabled=true;
+ let seen=null,layer=null,started=0,frames=[],frameIndex=-1,enabled=true;
  const read=(map,key)=>{try{return root.ds_map_exists(map,key)?root.ds_map_find_value(map,key):null;}catch(_){return null;}};
  const num=(map,key)=>{const v=read(map,key);return v!==null&&v!==undefined&&Number.isFinite(Number(v))?Math.max(0,Number(v)):null;};
  const name=p=>[read(p,'fname'),read(p,'lname')].filter(x=>typeof x==='string'&&x.trim()).join(' ');
@@ -12,6 +12,7 @@
  const records=t=>{const w=num(t,'wins'),l=num(t,'losses'),ties=num(t,'ties')||0;return w!==null&&l!==null? w+'-'+l+(ties?'-'+ties:''):null;};
  function roster(list){const a=[];try{if(root.ds_exists(list,2))for(let i=0;i<Math.min(60,root.ds_list_size(list));i++){const p=root.ds_list_find_value(list,i);if(root.ds_exists(p,1))a.push(p);}}catch(_){}return a;}
  function metric(p,k){return num(p,'season_'+k);}
+ function appearance(p){return {skin:num(p,'skin')??0,face:num(p,'face_x')??0,row:num(p,'face_y')??0,set:num(p,'face_set')??0};}
  function leader(players){
   return players.map(p=>{
    const pos=Number(read(p,'position')),n=name(p);if(!n)return null;
@@ -29,15 +30,15 @@
     if(y===null||td===null||!c)return null;
     fields=[['REC YDS',y],['CATCHES',c],['REC TD',td]];speech=n+' has '+c+' receptions for '+y+' yards and '+td+' touchdowns this season.';weight=y+td*30;
    }else return null;
-   return {n,fields,speech,weight,portrait:root.RBC27FaceScans?.nativeId?.(p)||''};
+   return {n,fields,speech,weight,appearance:appearance(p)};
   }).filter(x=>x&&x.weight>0).sort((a,b)=>b.weight-a.weight)[0]||null;
  }
  function defense(players){
   const d=players.filter(p=>[6,7,8,9].includes(Number(read(p,'position'))));
-  const ranked=d.map(p=>{const tk=metric(p,'tackles'),sk=metric(p,'sacks'),it=metric(p,'int');return {n:name(p),tk,sk,it,portrait:root.RBC27FaceScans?.nativeId?.(p)||'',weight:(tk||0)+(sk||0)*8+(it||0)*12};}).filter(p=>p.n&&p.weight>0).sort((a,b)=>b.weight-a.weight);
+  const ranked=d.map(p=>{const tk=metric(p,'tackles'),sk=metric(p,'sacks'),it=metric(p,'int');return {n:name(p),tk,sk,it,appearance:appearance(p),weight:(tk||0)+(sk||0)*8+(it||0)*12};}).filter(p=>p.n&&p.weight>0).sort((a,b)=>b.weight-a.weight);
   if(!ranked.length)return null;
   const p=ranked[0],fields=[['TACKLES',p.tk],['SACKS',p.sk],['INT',p.it]].filter(x=>x[1]!==null);
-  return {n:p.n,portrait:p.portrait,fields,speech:'On defense, '+p.n+' has recorded '+fields.map(([k,v])=>v+' '+({TACKLES:'tackles',SACKS:'sacks',INT:'interceptions'}[k])).join(', ')+ ' this season.'};
+  return {n:p.n,appearance:p.appearance,fields,speech:'On defense, '+p.n+' has recorded '+fields.map(([k,v])=>v+' '+({TACKLES:'tackles',SACKS:'sacks',INT:'interceptions'}[k])).join(', ')+ ' this season.'};
  }
  function getProfile(c){const selected=root.RBUClassicBroadcast?.getStyle?.();return selected&&selected!=='native'?selected:String(c.gmlscorebug||root.RBCScorebug?.inspect?.()?.game?.scorebug||'espn').toLowerCase();}
  function info(c){
@@ -67,8 +68,15 @@
    layer.appendChild(row);
   }else{
    const row=el('div',null,{display:'flex',gap:'12px',alignItems:'center',justifyContent:'center'});
-   const url=portraits.get(f.player.portrait);
-   if(url){const img=el('img',null,{width:'clamp(56px,13vw,120px)',maxHeight:'125px',objectFit:'contain',imageRendering:'pixelated'});img.src=url;img.alt=f.player.n;img.onerror=()=>img.remove();row.appendChild(img);}
+   const look=f.player.appearance,renderer=root.RBC27CareerLook?.render;
+   if(look&&renderer){
+    const canvas=el('canvas',null,{width:'clamp(64px,15vw,140px)',height:'auto',flexShrink:'0',imageRendering:'pixelated'});
+    canvas.width=32;canvas.height=36;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',f.player.n+' native Retro Bowl portrait');
+    row.appendChild(canvas);
+    const colors=f.colors||{};
+    // A detached appearance copy: no edits to the original player or save.
+    root.requestAnimationFrame(()=>{try{renderer({s:{skin:look.skin,faceX:look.face,faceY:look.row,journey:{build:{look:{...look}}}},teamColors:colors},null,canvas);}catch(e){canvas.remove();}});
+   }
    const details=el('div',null,{flex:'1',minWidth:'0'});
    details.appendChild(el('div',f.player.n.toUpperCase(),{fontSize:'clamp(15px,2.8vw,30px)',overflowWrap:'anywhere',marginBottom:'10px'}));
    const stats=el('div',null,{display:'grid',gridTemplateColumns:'repeat('+f.player.fields.length+',minmax(0,1fr))',gap:'5px'});
@@ -87,9 +95,9 @@
   if(!exhibit){
    const human=Number(c.gmlhuman_team),side=[0,1].includes(human)?human:0;
    const own=roster(c.gmlteam_roster?.[side]);const players=own.length?own:roster(m.gmlroster);
-   const l=leader(players),d=defense(players);
-   if(l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
-   if(d)frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,speech:d.speech});
+   const l=leader(players),d=defense(players);const t=c.gmlteam[side];const colors={primary:read(t,'colshirt'),helmet:read(t,'colhelmet'),pants:read(t,'colpants'),secondary:read(t,'coltertiary')};
+   if(l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,colors,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
+   if(d)frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,colors,speech:d.speech});
   }
   started=root.performance.now();frameIndex=-1;
  }
@@ -108,7 +116,6 @@
    if(index!==frameIndex){frameIndex=index;render(frames[index],info(c));}
   }catch(e){close();}
  }
- if(root.fetch)root.fetch('html5game/v2/facescans.csv').then(r=>r.ok?r.text():'').then(txt=>{for(const row of txt.split(/\r?\n/)){const [id,img]=row.split(',');if(/^\d+:[a-z0-9]+$/.test(id)&&/^[a-zA-Z0-9 _-]+\/[a-zA-Z0-9 _-]+\.png$/.test(img||''))portraits.set(id,'html5game/Facescans/'+img.split('/').map(encodeURIComponent).join('/'));}}).catch(()=>{});
  const timer=root.setInterval(tick,100);
  root.RBUPregame={setEnabled(v){enabled=!!v;if(!enabled)close();},active:()=>!!layer,leader,defense,records};
  root.addEventListener('pagehide',()=>{root.clearInterval(timer);close();});
