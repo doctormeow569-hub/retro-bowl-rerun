@@ -3,9 +3,10 @@
  */
 (function(root){
  'use strict';
+ let namedPlayer=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
- function reset(c){current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
+ function reset(c){namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
  function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}}
  function team(c,side){
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
@@ -63,7 +64,7 @@
   }
   if(!play||play.finished)return;
   if(S.passed&&!play.passed){play.passed=true;speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
-  if(S.caught&&!play.caught){play.caught=true;interrupt();speak(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.',S,now,null,false,true);}
+  if(S.caught&&!play.caught){play.caught=true;interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; speak(receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.'),S,now,null,false,true);}
   if([4,6,7,8,9,11,13].includes(state)){finish(play,state,b,c);return;}
   if(state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
@@ -80,6 +81,6 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={observe,interrupt,pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={observe,interrupt,capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  root.addEventListener?.('pagehide',interrupt);
 })(window);
