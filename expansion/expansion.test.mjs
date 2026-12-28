@@ -128,7 +128,7 @@ test('pregame historical era labels and native team color normalization',()=>{
 test('dynamic result calls protect named interceptions from routine native audio',()=>{
  const calls=[];
  const root={
-  speechSynthesis:{getVoices:()=>[{name:'Test voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
+  speechSynthesis:{getVoices:()=>[{name:'Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
   SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
   performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],addEventListener(){}
  };
@@ -193,7 +193,7 @@ test('year picker resolves the real team UID and shows only available historical
  const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},ds_exists:(v,t)=>t===2?Array.isArray(v):!!v&&!Array.isArray(v),ds_map_find_value:(m,k)=>m?.[k],ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],gml_Script_s_get_team_by_id:(_a,_b,id)=>id===12?team:{uid:97,name:'BYU'},setInterval:()=>1,rb_college_exh_rosters(){away.push({fname:'Current'});home.push({fname:'Current'});}};
  for(const file of ['historical-rosters.js','historical-exhibition.js','exhibition-year-ui.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
  const ui=root.RBUExhibitionYearUI;
- assert.deepEqual(Array.from(ui.available(0),p=>p.year),[2022,2021,'all-time']);
+ assert.deepEqual(Array.from(ui.available(0),p=>p.year),[2022,2021,2017,'all-time']);
  assert.deepEqual(Array.from(ui.available(1),p=>p.year),[2020]);assert.equal(ui.ready(),true);
  assert.equal(ui.loadSelected().ok,true);
  // A leftover historical map from a previous choice cannot be silently called current.
@@ -202,7 +202,7 @@ test('year picker resolves the real team UID and shows only available historical
 
 
 test('native commentary names field goal attempts and conversions without confusing extra points',()=>{
- const calls=[];const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m?.[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),speechSynthesis:{getVoices:()=>[{name:'Test',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},addEventListener(){}};
+ const calls=[];const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m?.[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),speechSynthesis:{getVoices:()=>[{name:'Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},addEventListener(){}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary,k={fname:'Peyton',lname:'Woodring',position:10},c={gmlpossession:0,gmldown:4,gmlkicking:1,gmlscrimmage:16,gmlteam_roster:[[k],[]],gmlteam:[{name:'Georgia'},{name:'BYU'}],gmlteam_score:[7,0],gmlx_scrim:2240,gmldrivedir:1};
  const b={x:2300,gmlstate:0},ev=(st,holder=null)=>{b.gmlstate=st;a.nativeEvent(c,b,st,-1,holder,{})},call=k=>a.nativeCall([k],c,b,null,{},()=>a.interrupt(),3);
