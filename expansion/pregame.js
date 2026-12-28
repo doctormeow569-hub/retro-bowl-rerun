@@ -10,6 +10,27 @@
  const name=p=>[read(p,'fname'),read(p,'lname')].filter(x=>typeof x==='string'&&x.trim()).join(' ');
  const teamName=t=>String(read(t,'name')||'Team');
  const records=t=>{const w=num(t,'wins'),l=num(t,'losses'),ties=num(t,'ties')||0;return w!==null&&l!==null? w+'-'+l+(ties?'-'+ties:''):null;};
+ function fixtures(master,team){
+  const uid=num(team,'uid'),out={wins:0,losses:0,ties:0,played:0,pointsFor:0,pointsAgainst:0};
+  if(uid===null)return null;
+  const aliases=new Map();
+  try{
+   if(root.ds_exists(master.gmlteamlist,2))for(let i=0;i<root.ds_list_size(master.gmlteamlist);i++){const t=root.ds_list_find_value(master.gmlteamlist,i),id=num(t,'uid');if(id!==null)aliases.set(i,id);}
+   const known=new Set(aliases.values());const resolve=v=>known.has(v)?v:aliases.get(v);
+   if(!root.ds_exists(master.gmlschedule,2))return null;
+   for(let i=0;i<root.ds_list_size(master.gmlschedule);i++){
+    const f=root.ds_list_find_value(master.gmlschedule,i);
+    const a=resolve(num(f,'away_team')),h=resolve(num(f,'home_team'));
+    const x=read(f,'away_score'),y=read(f,'home_score');
+    if(a==null||h==null||a===h||x==null||y==null||!Number.isFinite(Number(x))||!Number.isFinite(Number(y))||Number(x)<0||Number(y)<0||!(a===uid||h===uid))continue;
+    const us=Number(a===uid?x:y),them=Number(a===uid?y:x);
+    out.played++;out.pointsFor+=us;out.pointsAgainst+=them;
+    if(us>them)out.wins++;else if(us<them)out.losses++;else out.ties++;
+   }
+  }catch(_){return null;}
+  return out.played?out:null;
+ }
+ function recordText(f){return f?f.wins+'-'+f.losses+(f.ties?'-'+f.ties:''):null;}
  function roster(list){const a=[];try{if(root.ds_exists(list,2))for(let i=0;i<Math.min(60,root.ds_list_size(list));i++){const p=root.ds_list_find_value(list,i);if(root.ds_exists(p,1))a.push(p);}}catch(_){}return a;}
  function metric(p,k){return num(p,'season_'+k);}
  function appearance(p){return {skin:num(p,'skin')??0,face:num(p,'face_x')??0,row:num(p,'face_y')??0,set:num(p,'face_set')??0};}
@@ -89,7 +110,7 @@
  }
  function start(c,m){
   const exhibit=!!(root.global?.gmlexhibition||root.global?.rbCollegeExhibition);
-  const teams=c.gmlteam.map(t=>{const color=read(t,'colshirt');return {name:teamName(t),record:exhibit?null:records(t),color:typeof color==='string'&&/^\$[a-f0-9]{6}$/i.test(color)?'#'+color.slice(1):'#243652'};});
+  const teams=c.gmlteam.map(t=>{const color=read(t,'colshirt');const stats=exhibit?null:fixtures(m,t);return {name:teamName(t),stats,record:exhibit?null:recordText(stats)||records(t),color:typeof color==='string'&&/^\$[a-f0-9]{6}$/i.test(color)?'#'+color.slice(1):'#243652'};});
   const matchup=teams.map(t=>t.name+(t.record?' ('+t.record+')':'')).join(' versus ');
   frames=[{label:'PREGAME',match:teams,speech:'Welcome to game day. '+matchup+'.'}];
   if(!exhibit){
@@ -97,7 +118,7 @@
    const own=roster(c.gmlteam_roster?.[side]);const players=own.length?own:roster(m.gmlroster);
    const l=leader(players),d=defense(players);const t=c.gmlteam[side];const colors={primary:read(t,'colshirt'),helmet:read(t,'colhelmet'),pants:read(t,'colpants'),secondary:read(t,'coltertiary')};
    if(l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,colors,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
-   if(d)frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,colors,speech:d.speech});
+   if(d){const f=teams[side].stats;const avg=f?(f.pointsAgainst/f.played).toFixed(1):null;frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,colors,speech:(avg!==null?teams[side].name+' has allowed '+avg+' points per game. ':'')+d.speech});}
   }
   started=root.performance.now();frameIndex=-1;
  }
@@ -117,6 +138,6 @@
   }catch(e){close();}
  }
  const timer=root.setInterval(tick,100);
- root.RBUPregame={setEnabled(v){enabled=!!v;if(!enabled)close();},active:()=>!!layer,leader,defense,records};
+ root.RBUPregame={setEnabled(v){enabled=!!v;if(!enabled)close();},active:()=>!!layer,leader,defense,records,fixtures,recordText};
  root.addEventListener('pagehide',()=>{root.clearInterval(timer);close();});
 })(window);
