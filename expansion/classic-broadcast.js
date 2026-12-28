@@ -7,6 +7,7 @@
  const setStyle=value=>{if(!styles.includes(value))return false;restore();style=value;return true;};
  function create(){
   const el=root.document.createElement('div');
+  el.id='rbu-classic-scorebug';
   el.setAttribute('role','img');
   el.hidden=true;
   Object.assign(el.style,{position:'fixed',pointerEvents:'none',zIndex:'2147483000',boxSizing:'border-box',fontFamily:'Arial,sans-serif',fontWeight:'900',fontVariantNumeric:'tabular-nums',overflow:'hidden',whiteSpace:'nowrap',color:'#fff'});
