@@ -1,6 +1,7 @@
 /* The runner sets the letterbox colour inline. Extend the galaxy through the
    unused margins without touching its viewport, canvas transform or input. */
-html.rbe-exhibition, .rbe-exhibition body, .rbe-exhibition #gm4html5_div_id {
+html.rbe-exhibition, .rbe-exhibition body, .rbe-exhibition #gm4html5_div_id,
+.rbe-exhibition #rbc-stadium, .rbe-exhibition #rbc-highschool-picker {
   background-image:
     radial-gradient(circle at 18% 32%,#fff9 0 .7px,transparent 1.4px),
     radial-gradient(circle at 86% 72%,#b5bfffaa 0 .7px,transparent 1.6px),
@@ -64,11 +65,40 @@ html.rbe-exhibition, .rbe-exhibition body, .rbe-exhibition #gm4html5_div_id {
   -webkit-overflow-scrolling:touch;
 }
 #rbe-seasons [role="dialog"] > * {flex-shrink:0}
+#rbe-seasons .rbe-depth {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap:14px 22px;
+  align-content:start;
+}
+#rbe-seasons .rbe-depth h3 {
+  font-size:clamp(11px,.96vw,14px);
+  color:#91ddff;
+  margin:8px 0 5px;
+}
+#rbe-seasons .rbe-depth section:last-child {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:inherit;
+  column-gap:inherit;
+}
+#rbe-seasons .rbe-depth section:last-child h3 {grid-column:1/-1}
+#rbe-seasons .rbe-depth section div {
+  display:grid;
+  grid-template-columns:38px 1fr;
+  align-items:baseline;
+  padding:clamp(4px,.62vh,8px) 2px;
+  border-bottom:1px solid #52678a66;
+}
+#rbe-seasons .rbe-depth b {font-size:10px;font-weight:normal;color:#ffda8f}
+#rbe-seasons .rbe-depth span {font:600 clamp(14px,1.18vw,18px)/1.35 system-ui,sans-serif;overflow-wrap:break-word}
+#rbe-seasons [role="dialog"] button:hover {filter:brightness(1.15)}
+#rbe-seasons [role="dialog"] > button:last-child {
+  position:sticky;
+  bottom:0;
+  box-shadow:0 0 0 5px #0b1129 !important;
+}
 @media (max-height:450px) {
   #rbe-seasons [role="dialog"] {padding:12px !important;gap:8px !important}
-  #rbe-seasons [role="dialog"] > button:last-child {
-    position:sticky;
-    bottom:0;
-    box-shadow:0 0 0 5px #0b1129 !important;
-  }
+
 }

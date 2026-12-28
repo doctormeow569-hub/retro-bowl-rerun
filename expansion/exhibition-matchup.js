@@ -46,7 +46,9 @@
     x: Math.floor(random()*480), y: Math.floor(random()*270),
     color: [rgb(0x556296),rgb(0x859bd7),rgb(0xafa2ef),white][i%4],
     size: i%23 === 0 ? 2 : 1
-  }));
+  })).filter(({x,y}) => !(x>=128 && x<=352 && y>=6 && y<=25) &&
+    !(x>=207 && x<=273 && y>=37 && y<=56) &&
+    !(x>=188 && x<=292 && (Math.abs(y-72)<7 || Math.abs(y-134)<7)));
   function skybox() {
     paint(0,0,480,120,ink,rgb(0x211844),rgb(0x603780),rgb(0x35205a));
     paint(0,120,480,150,rgb(0x35205a),rgb(0x603780),rgb(0x152b55),ink);
@@ -179,7 +181,8 @@
     } else if (id===ID.back || id===ID.settings || id===ID.ball || id===ID.ready || id===ID.play) {
       root.draw_sprite_ext(item,item.gmlimage,item.gmlimage_num,cx,cy,1,1,0,active ? white : muted,1);
     } else {
-      const lines=String(item.gmltext || '').trim().split(/\r?\n|#/);
+      const title=id===ID.stadium && active && item.rbeStadiumName ? "Stadium#"+item.rbeStadiumName : item.gmltext;
+      const lines=String(title || "").trim().split(/\r?\n|#/);
       lines.forEach((line,i) => label(item,line,cx,cy+(i-(lines.length-1)/2)*11,w-7,
         !active ? muted : lines.length>1 && i===0 && !home && !away ? cyan : white,
         lines.length>1 && i===0 && !home && !away ? .78 : 1));

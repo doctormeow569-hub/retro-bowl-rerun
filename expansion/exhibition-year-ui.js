@@ -67,7 +67,7 @@
   const layout=node('div',null,{display:'flex',flexWrap:'wrap',gap:'clamp(12px,2vw,24px)',flex:'1 0 auto',alignItems:'stretch'});
   const left=node('section',null,{flex:'1 1 240px',minWidth:'0',display:'flex',flexDirection:'column',gap:'12px',padding:'12px',background:'#10162cba',border:'1px solid #6c83ba',borderRadius:'9px'});
   left.appendChild(node('h2','AVAILABLE SEASONS',{fontSize:'clamp(12px,1.5vw,18px)',margin:'0',color:'#dce9ff'}));
-  const grid=node('div',null,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(105px,1fr))',gap:'10px'});
+  const grid=node('div',null,{display:'grid',fontSize:'clamp(11px,1vw,13px)',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,138px),1fr))',gap:'10px'});
   for(const y of [CURRENT,...choices.map(p=>p.year)]){
    const e=button(seasonText(y),()=>{preview=y;error='';refresh();picker.querySelector('[aria-pressed=true]')?.focus();});e.setAttribute('aria-pressed',String(preview===y));
    if(preview===y)css(e,{background:'#f1d38d',color:'#17203a',borderColor:'#ffefbd',boxShadow:'0 0 13px #f7d68b55'});
@@ -76,7 +76,7 @@
   left.appendChild(grid);
   if(!choices.length)left.appendChild(node('p','No historical lineups are available for this team yet.',{fontSize:'12px',lineHeight:'1.5',color:'#c6d3ea',margin:'0'}));
   const missing=Array.from({length:28},(_,i)=>2025-i).filter(y=>!choices.some(p=>p.year===y));
-  if(missing.length){const toggle=button(showMissing?'HIDE UNAVAILABLE YEARS':'SHOW UNAVAILABLE YEARS',()=>{showMissing=!showMissing;refresh();picker.querySelector('[data-unavailable-toggle]')?.focus();});toggle.setAttribute('data-unavailable-toggle','1');toggle.setAttribute('aria-expanded',String(showMissing));left.appendChild(toggle);
+  if(missing.length){const toggle=button(showMissing?'HIDE UNAVAILABLE YEARS':'SHOW UNAVAILABLE YEARS',()=>{showMissing=!showMissing;refresh();picker.querySelector('[data-unavailable-toggle]')?.focus();});css(toggle,{fontSize:'clamp(10px,1vw,12px)',lineHeight:'1.5'});toggle.setAttribute('data-unavailable-toggle','1');toggle.setAttribute('aria-expanded',String(showMissing));left.appendChild(toggle);
    if(showMissing){const unavailable=node('div',null,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(63px,1fr))',gap:'5px'});missing.forEach(y=>unavailable.appendChild(node('span',String(y),{fontSize:'11px',textAlign:'center',padding:'7px',color:'#bbc6dd',background:'#101827'})));left.appendChild(unavailable);left.appendChild(node('div','Roster data not yet available.',{fontSize:'11px',color:'#c6d3ea'}));}}
   layout.appendChild(left);
   const right=node('section',null,{flex:'2 1 350px',minWidth:'0',display:'flex',flexDirection:'column',gap:'10px',padding:'14px',background:'#10162cde',border:'1px solid #6c83ba',borderRadius:'9px'});
@@ -84,18 +84,26 @@
   right.appendChild(node('h2',seasonText(preview)+' LINEUP',{fontSize:'clamp(15px,2vw,24px)',color:'#f1d38d',margin:'0'}));
   if(chosen){
    const real=chosen.players.filter(p=>p.origin==='historical').length;
-   right.appendChild(node('div',real+' historical players / '+chosen.players.length+' total • '+(real===chosen.players.length?'historical lineup':'mixed lineup'),{fontSize:'clamp(11px,1.2vw,14px)',lineHeight:'1.5',color:'#dce9ff'}));
-   const list=node('div',null,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(155px,1fr))',gap:'5px 12px',maxHeight:'min(39vh,420px)',overflowY:'auto',minHeight:'68px',paddingRight:'4px'});
-   for(const p of chosen.players){
-    const item=node('div',null,{display:'flex',alignItems:'center',gap:'7px',padding:'6px 4px',borderBottom:'1px solid #52678a55',minWidth:'0'});
-    item.appendChild(node('span',p.pos,{color:'#e7ca80',width:'34px',flexShrink:'0',fontSize:'11px'}));
-    item.appendChild(node('span',p.first+' '+p.last+(p.origin==='fictional'?' (fictional)':''),{color:'#fff',fontSize:'clamp(10px,1.2vw,14px)',overflowWrap:'anywhere'}));list.appendChild(item);
+   const coverage=real===chosen.players.length?'Historical lineup':real?'Mixed lineup':'Fictional lineup';
+   right.appendChild(node('div',coverage+' • '+real+' of '+chosen.players.length+' historical players',{font:'600 clamp(13px,1.1vw,16px)/1.4 system-ui,sans-serif',color:'#dce9ff'}));
+   const list=node('div');list.className='rbe-depth';
+   const groups=[['OFFENSE',['QB','RB','WR','TE','OL']],['DEFENSE',['DL','OLB','MLB','DB','S']],['SPECIAL TEAMS',['K','P']]];
+   for(const [title,positions] of groups){
+    const section=node('section');
+    section.appendChild(node('h3',title));
+    for(const p of chosen.players.filter(player=>positions.includes(player.pos))){
+     const item=node('div');
+     item.appendChild(node('b',p.pos));
+     item.appendChild(node('span',p.first+' '+p.last+(p.origin==='fictional'?' (fictional)':'')));
+     section.appendChild(item);
+    }
+    list.appendChild(section);
    }
-   right.appendChild(list);right.appendChild(node('div','Game ratings are editorial estimates.',{fontSize:'11px',color:'#bbc6dd'}));
-  }else right.appendChild(node('p','Use this team’s current roster.',{fontSize:'14px',lineHeight:'1.5',color:'#dce9ff'}));
+   right.appendChild(list);right.appendChild(node('div','Game ratings are editorial estimates.',{font:'13px/1.4 system-ui,sans-serif',color:'#bbc6dd'}));
+  }else right.appendChild(node('p','Use this team’s current roster.',{font:'16px/1.5 system-ui,sans-serif',color:'#dce9ff'}));
   layout.appendChild(right);picker.appendChild(layout);
-  notice=node('div',error||'',{fontSize:'12px',color:'#ffd2ca',lineHeight:'1.4'});notice.setAttribute('role','status');picker.appendChild(notice);
-  const use=button('USE '+seasonText(preview)+' ROSTER',apply);css(use,{background:'#f1d38d',color:'#17203a',borderColor:'#fff2c5',alignSelf:'stretch',fontSize:'clamp(13px,1.5vw,18px)'});picker.appendChild(use);
+  notice=node('div',error||'',{fontSize:'12px',color:'#ffd2ca',lineHeight:'1.4'});notice.hidden=!error;notice.setAttribute('role','status');picker.appendChild(notice);
+  const use=button('USE '+seasonText(preview)+' ROSTER',apply);css(use,{background:'#f1d38d',color:'#17203a',borderColor:'#fff2c5',alignSelf:'stretch',fontSize:'clamp(11px,1.35vw,17px)'});picker.appendChild(use);
  }
  // The game canvas is centered at a fixed aspect ratio. Anchor the buttons to
  // its actual bounds, including when the device rotates or exits fullscreen.

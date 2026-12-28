@@ -234,6 +234,7 @@ test('Exhibition skins live room controls, preserves their actions and leaves ot
   instances.set(id,item);pInstances.push({id,index});
  }
  buttons.forEach(id=>add(id,1));
+ Object.assign(instances.get(109904),{gmltext:'Stadium#Rose Bowl G.',rbeStadiumName:'Rose Bowl Game'});
  for(const id of [100786,100787])add(id,2);
  for(const id of [100784,100788,100789,100800,100801])add(id,3);
  const scene={gmlteam0:{name:'Georgia'},gmlteam1:{name:'Georgia Tech'},gmloffense:[8,6],gmldefense:[9,5]};
@@ -258,6 +259,7 @@ test('Exhibition skins live room controls, preserves their actions and leaves ot
  objects[1].DrawGUI({id:100799});
  assert.equal(calls.at(-1),100799,'a different room instance must keep its own draw event');
  assert.deepEqual(stars,[8,9,6,5]);
+ assert.ok(labels.some(([s])=>s==='ROSE BOWL GAME'));
  assert.ok(labels.some(([s])=>s==='VS')&&labels.some(([s])=>s==='PLAY'));
  assert.ok(labels.filter(([s])=>s==='DEFENSE'||s==='OFFENSE').every(([,x,y])=>y>185&&y<220));
  const live=buttons.map(id=>instances.get(id)).filter(item=>item.visible);
@@ -305,7 +307,13 @@ test('Season controls track the canvas and keep the unchanged team through navig
  }
  function choose(i,year){
   bar.children[i].onclick();assert.ok(bar.inert);
-  click(picker,String(year));click(picker,'USE '+year+' ROSTER');assert.ok(!bar.inert);
+  click(picker,String(year));
+  const grouped=picker.children[2].children[1].children.find(n=>n.className==='rbe-depth');
+  assert.deepEqual(grouped.children.map(n=>n.children[0].textContent),['OFFENSE','DEFENSE','SPECIAL TEAMS']);
+  const names=grouped.children.flatMap(group=>group.children.slice(1).map(row=>row.children[1].textContent));
+  assert.equal(new Set(names).size,24);
+  if(year===2022)assert.ok(names.includes('Marcus Rosemy-Jacksaint'));
+  click(picker,'USE '+year+' ROSTER');assert.ok(!bar.inert);
  }
  choose(0,2022);choose(1,2020);tick();
  const years=()=>Array.from(root.RBUExhibitionYearUI.years());

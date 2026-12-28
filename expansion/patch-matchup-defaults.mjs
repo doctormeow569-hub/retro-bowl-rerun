@@ -10,6 +10,12 @@ patch('p9f66610cae812eb58c6a2ffda78a0a3134ddf1d4b8b92fdb29a7f13b21829457',[
  ["      gml_Script_btn_click_exhibition_start(m, m);","      gml_Script_btn_click_exhibition_start(m, m);\n      try {\n        const g=window.global;\n        if(!window.RBC27.online()&&g?.gmlexhibition&&g.rbCollegeExhibition&&window.ds_exists(g.gmlexh_fix,1)){\n          const masterNow=window.RBC27.master();\n          const teams=masterNow?.gmlteamlist;\n          let georgia=false,tech=false;\n          if(window.ds_exists(teams,2))for(let i=0;i<window.ds_list_size(teams);i++){const t=window.ds_list_find_value(teams,i);const id=Number(window.ds_map_find_value(t,'uid'));if(id===142)georgia=true;if(id===36)tech=true;}\n          if(georgia&&tech){window.ds_map_set(g.gmlexh_fix,'away_team',142);window.ds_map_set(g.gmlexh_fix,'home_team',36);g.gmlexh_use_roster_p0=true;g.gmlexh_use_roster_p1=true;}\n        }\n      }catch(e){console.warn('College exhibition defaults unavailable',e);}"]
 ]);
 
+// The default stadium label is truncated before drawing. Let the new room
+// scale the full name to fit while retaining the original text for other modes.
+patch('pe1ce6fefa127e8e982e68f7348e2e79ca4f26fec669c05874a496ec6ce814e57',[
+ ["    var v = load();\n    if (!v) return 'Stadium", "    var v = load();\n    if (liveButton) liveButton.rbeStadiumName = v ? teamName(v.uid) : '';\n    if (!v) return 'Stadium"]
+]);
+
 // Install the room renderer before the runner consumes JSON_game on window load.
 // Reuse the existing stylesheet so both assets receive content hashes at release.
 const htmlPath=join(base,'index.html');
