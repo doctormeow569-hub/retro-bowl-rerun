@@ -317,3 +317,36 @@ test('Season controls track the canvas and keep the unchanged team through navig
  g.rbCollegeExhibitionSnapshot={};tick();assert.deepEqual(years(),[2026,2026]);
  assert.deepEqual(selected,[null,null]);
 });
+
+test('Past seasons and all-time teams have 24 distinct portraits with stable returning players',()=>{
+ const root={};
+ for(const file of ['historical-rosters.js','historical-exhibition.js'])
+  runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ const {validate}=root.RBUHistoricalExhibition;
+ const faces=new Map();
+ // Two native row numbers draw the same frames. Count visible sprites, not IDs.
+ const rows=[[0,1,2,3,4,5,5,6,7],[8],[9,10,11]];
+ function face(p){
+  const sprite=rows[p.skin]?.[p.face_y];
+  assert.ok(Number.isInteger(sprite)&&Number.isInteger(p.face_x)&&p.face_x>=0&&p.face_x<8,p.name);
+  return sprite*8+p.face_x;
+ }
+ for(const pack of root.RBUHistoricalPacks){
+  const players=validate(pack).players;
+  assert.equal(new Set(players.map(face)).size,24,pack.teamName+' '+pack.year);
+  for(const player of players){
+   const key=pack.teamUid+' '+player.name;
+   if(faces.has(key))assert.equal(face(player),faces.get(key),key);
+   faces.set(key,face(player));
+  }
+  assert.deepEqual(Array.from(validate({...pack,players:[...pack.players].reverse()}).players,face).reverse(),Array.from(players,face));
+ }
+ const pack=JSON.parse(JSON.stringify(root.RBUHistoricalPacks[0]));
+ pack.players[1].portrait=pack.players[0].portrait;
+ assert.throws(()=>validate(pack),/repeated portrait/);
+ pack.players.forEach(p=>{delete p.portrait;});
+ const first=validate(pack).players.map(face);
+ assert.equal(new Set(first).size,24);
+ pack.players.reverse();
+ assert.deepEqual(validate(pack).players.map(face).reverse(),first);
+});
