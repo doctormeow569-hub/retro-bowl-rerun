@@ -15,8 +15,14 @@
   if(!line||line===lastText||S.cur||speaking||now-lastAt<7500||now-(S.spokeAt||0)<350)return false;
   if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   try{
-   const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.rate=1.1;u.pitch=.92;u.volume=.85;
-   const voices=root.speechSynthesis.getVoices();const v=voices.find(x=>x.localService&&x.lang==='en-US')||voices.find(x=>x.lang==='en-US');
+   const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
+   const profile=root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
+   const index=Math.max(0,root.RBUBroadcastPresentation?.profiles.indexOf(profile)??0);
+   u.rate=profile==='abc'?1.08:profile==='nbc'?.91:.96+(index%5)*.045;
+   u.pitch=profile==='abc'?.98:profile==='nbc'?.83:.86+(index%4)*.08;
+   const voices=root.speechSynthesis.getVoices().filter(x=>x.lang==='en-US');
+   const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
+   const v=pool.length?pool[index%pool.length]:null;
    if(v)u.voice=v;
    u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
   }catch(_){speaking=null;return false;}
