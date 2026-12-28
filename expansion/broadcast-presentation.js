@@ -22,7 +22,7 @@
  function show(kind,g,profile,side){
   if(!layer)layer=create();
   const [label,bg,accent,motion]=profile; const id=keys.find(k=>profiles[k]===profile)||'espn'; const index=keys.indexOf(id);
-  layer.replaceChildren();layer.style.background='linear-gradient(115deg,'+bg+',#111724 70%)';layer.style.borderColor=accent;layer.style.borderRadius=id==='nbc'?'24px':id==='abc'?'0px':(index%3===0?'12px':'3px'); layer.style.width=kind==='intro'?'min(86vw,760px)':'min(78vw,640px)';
+  layer.replaceChildren();layer.style.top='8%';layer.style.bottom='auto';layer.style.background='linear-gradient(115deg,'+bg+',#111724 70%)';layer.style.borderColor=accent;layer.style.borderRadius=id==='nbc'?'24px':id==='abc'?'0px':(index%3===0?'12px':'3px'); layer.style.width=kind==='intro'?'min(86vw,760px)':'min(78vw,640px)';
   add(label,'clamp(9px,1.3vw,14px)',accent);
   if(kind==='intro'){
    add(id==='abc'?'SATURDAY COLLEGE FOOTBALL':id==='nbc'?'COLLEGE FOOTBALL ON NBC':label+' • GAME DAY','clamp(12px,2.2vw,26px)','#fff');
@@ -30,17 +30,20 @@
    [g.away,g.home].forEach((t,i)=>{if(i&&id!=='nbc'){const vs=root.document.createElement('span');vs.textContent='VS';teams.appendChild(vs);}const card=root.document.createElement('div');card.textContent=team(t);Object.assign(card.style,{padding:'12px 6px',fontSize:'clamp(12px,2vw,22px)',background:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:bg,border:'1px solid '+accent,textShadow:'1px 2px #000',overflowWrap:'anywhere'});teams.appendChild(card);});
    layer.appendChild(teams);
   }else{
-   add('TOUCHDOWN','clamp(22px,4vw,42px)','#fff');add(team(side===0?g.away:g.home)+'  •  '+g.awayScore+' – '+g.homeScore,'clamp(12px,2vw,20px)',accent);
+   const scoring=side===0?g.away:g.home;
+   layer.style.top='auto';layer.style.bottom='16%';layer.style.background='linear-gradient(110deg,'+(/^#[0-9a-f]{6}$/i.test(scoring.color||'')?scoring.color:bg)+',#111724 85%)';
+   if(id==='nbc'||id==='nflnbc'){layer.style.borderRadius='40px';add(team(scoring),'clamp(12px,2vw,20px)',accent);add('TOUCHDOWN','clamp(22px,4vw,42px)','#fff');}else{add('TOUCHDOWN','clamp(22px,4vw,42px)','#fff');add(team(scoring),'clamp(12px,2vw,20px)',accent);}
+   add(g.awayScore+' – '+g.homeScore,'clamp(12px,2vw,20px)',accent);
   }
   layer.hidden=false;
-  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){const anim=kind==='intro'?motion: ['slam','zoom','split','rise','wipe','slash','slide'][(index+2)%7];layer.animate?.(moves[anim],{duration:kind==='intro'?650:400,easing:'ease-out'});}
-  shownUntil=Date.now()+(kind==='intro'?2800:2200);
+  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){const anim=motion;layer.animate?.(moves[anim],{duration:kind==='intro'?650:400,easing:'ease-out'});}
+  shownUntil=Date.now()+(kind==='intro'?2800:3000);
  }
  function tick(){
   try{
    if(!enabled||!root.RBC27||root.RBC27.online()||root.RBC27CareerStart?.practice?.()||root.RBC27H2HGameplay?.suppressScorebug){match=null;previous=null;hide();return;}
    const info=root.RBCScorebug?.inspect?.(),g=info?.game;
-   if(!info?.visible||!g?.away||!g?.home){hide();return;}
+   if(!g?.away||!g?.home){if(shownUntil&&Date.now()>shownUntil)hide();return;}
    const key=root.RBC27.controller?.()||String(root.RBCScorebug.matchup||'');
    if(!key){hide();return;}
    const scores=[Number(g.awayScore),Number(g.homeScore)];
