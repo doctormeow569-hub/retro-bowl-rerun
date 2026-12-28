@@ -25,7 +25,8 @@
    if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
    // Only use explicitly recognized male English voices; never fall back to an unknown default.
    const voices=root.speechSynthesis.getVoices().filter(x=>/^en(?:-|$)/i.test(x.lang)&&/\b(male|alex|fred|daniel|aaron|gordon|lee|oliver|tom|ralph|reed|rocko|eddy|albert|bruce|david|mark|guy|ryan|christopher|eric|roger|brian|andrew|steffan|davis|jason|tony|jacob|george|james)\b/i.test(x.name)&&!/\bfemale\b/i.test(x.name));
-   if(!voices.length)return false;
+   // Some browsers expose only generic voice names or load voices asynchronously.
+   if(!voices.length)voices.push(...root.speechSynthesis.getVoices().filter(x=>/^en(?:-|$)/i.test(x.lang)));
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const choices=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
    // Select a stable distinct booth partner for analysis when another voice is installed.
@@ -84,7 +85,7 @@
 
  }
  function nativeCall(keys,c,b,holder,S,stopAudio,pri=2){
-  if(!enabled||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()||!root.speechSynthesis?.getVoices().length)return false;
+  if(!enabled||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()||!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
   // Do not let incidental chatter interrupt a scoring or turnover call.
   if(speaking&&speechPriority>pri)return true;
   if(S.cur&&Number(S.cur.pri)>pri)return false;
@@ -93,7 +94,7 @@
   const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
   if(![0,1].includes(side))return false;
   const name=playerName(holder), offense=team(c,side);
-  const offensiveName=holder?.gmloffense?name:'';
+  const offensiveName=holder?.gmloffense?name:(state===5&&carrierSnapshot?.side===side?carrierSnapshot.name:'');
   const defensiveName=holder&&(holder.gmloffense===false||holder.gmloffense===0)?name:'';
   const qb=passer||(holder?.gmloffense&&Number(holder.gmlposition)===1?name:'');
   const runner=offensiveName||lastCarrier;
