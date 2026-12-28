@@ -7,7 +7,7 @@ function patchSplash(s){
  replace('src="taz-network.png"','src="icons/expansion-mark.svg"');
  replace('<h2>TAZ NETWORK</h2>','<h2>FOOTBALL UNIVERSE</h2>');
  replace('<p class="rbu-sub">PRESENTS</p>','<p class="rbu-sub">EVERY LEVEL. EVERY ERA.</p>');
- replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">UNOFFICIAL EXPANSION</p>');
+ replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">EXPANSION BY DRIPPZ 11</p>');
  replace('<p class="rbu-by">ORIGINAL MOD BY TFM</p>','');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('</head>','<link rel="stylesheet" href="expansion-menu.css">\n</head>');
@@ -15,15 +15,13 @@ function patchSplash(s){
 }
 function patchMenu(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Menu anchor missing: "+old);s=s.replace(old,value)};
- replace('>BY JAXSON BUNCH</p>','>FOOTBALL UNIVERSE / EXPANSION</p>');
+ replace('>BY JAXSON BUNCH</p>','>EXPANSION BY DRIPPZ 11</p>');
  replace('>TAZ NETWORK</span>','>THE GRIDIRON</span>');
  replace('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('ORIGINAL MOD<br>BY TFM','EVERY LEVEL.<br>EVERY ERA.');
  replace('inApp ? 214 : 191','191');
- replace('(inApp ? "" : UI.button("<b>GET THE APP</b>", { cls: "rbm-small", attrs: { "data-app": "open", style: place([22, 218, 124, 28]) } }))','UI.button("<b>PROJECT INFO</b>", { cls: "rbm-small", attrs: { "data-row": "6", style: place([22, 218, 124, 28]) } })');
- // Only the actual bottom-row credits tile should be indexed by sync.
- replace('menu.querySelectorAll("[data-row]")','menu.querySelectorAll("[data-row]:not([data-project-info])")');
- replace('"data-row": "6", style: place([22','"data-row": "6", "data-project-info": "true", style: place([22');
+ replace('(inApp ? "" : UI.button("<b>GET THE APP</b>", { cls: "rbm-small", attrs: { "data-app": "open", style: place([22, 218, 124, 28]) } }))','UI.button("<b>DISCORD</b>", { cls: "rbm-small", attrs: { "data-app": "community", style: place([22, 218, 124, 28]) } })');
+ replace("function appScreen(view) {","function appScreen(view) {\n    if (view === \"community\") {\n      const invites = [\"https://discord.gg/bRfevfuxy\",\"https://discord.gg/Yx886jf2B\",\"https://discord.gg/bPWed2eAg\",\"https://discord.gg/6ksV93CME\"];\n      return '<h1 style=\"' + UI.at(0, 10, 480) + '\">OFFICIAL EXPANSION DISCORDS</h1>' +\n        '<p style=\"' + UI.at(0, 34, 480) + '\">CHOOSE A COMMUNITY</p>' +\n        invites.map((url, i) => '<a class=\"rbc-ui-btn rbm-big\" href=\"' + url + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"' + UI.at(22 + (i % 2) * 224, 62 + Math.floor(i / 2) * 70, 212, 58) + '\"><b>DISCORD ' + (i + 1) + '</b><small>JOIN SERVER</small></a>').join(\"\") +\n        btn(\"BACK\", [22, 220, 90, 30], { \"data-app\": \"close\" });\n    }");
  return s;
 }
 function patchNotice(s){if(!s.includes('new URL("taz-network.png"'))throw Error('Notice anchor missing');return s.replace('new URL("taz-network.png"','new URL("icons/expansion-mark.svg"');}
