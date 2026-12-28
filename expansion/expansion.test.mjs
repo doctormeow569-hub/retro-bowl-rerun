@@ -76,8 +76,9 @@ test('historical roster imports have complete unique 24-player lineups',()=>{
  const root={};runInNewContext(readFileSync(new URL('./historical-rosters.js',import.meta.url),'utf8'),{window:root});
  runInNewContext(readFileSync(new URL('./historical-exhibition.js',import.meta.url),'utf8'),{window:root});
  const api=root.RBUHistoricalExhibition,packs=root.RBUHistoricalPacks;
- assert.equal(packs.length,5);for(const pack of packs){const x=api.validate(pack);assert.equal(x.players.length,24);assert.equal(new Set(x.players.map(p=>p.id)).size,24);}
+ assert.equal(packs.length,7);for(const pack of packs){const x=api.validate(pack);assert.equal(x.players.length,24);assert.equal(new Set(x.players.map(p=>p.id)).size,24);}
  api.select(0,packs[0]);api.select(1,packs[1]);assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
+ assert.ok(packs.some(p=>p.year===2018&&p.teamName==='Clemson'));assert.ok(packs.some(p=>p.year===2020&&p.teamName==='Alabama'));
  const legends=packs.find(p=>p.year==='all-time');assert.equal(api.select(0,legends).year,'all-time');assert.ok(api.validate(legends).players.some(p=>p.name==='Herschel Walker'));api.clear(0);
  const broken=JSON.parse(JSON.stringify(packs[0]));broken.players.pop();assert.throws(()=>api.validate(broken));
 });
