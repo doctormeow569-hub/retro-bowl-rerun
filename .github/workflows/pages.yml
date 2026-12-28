@@ -20,6 +20,9 @@ jobs:
           git clone --depth 1 https://github.com/jaxsonbunch/retro-bowl-modded.git site
           rm -rf site/.git site/.github
           test -f site/retro-bowl-ultimate/game/index.html
+          node expansion/patch-presentation.mjs site/retro-bowl-ultimate/game
+          node --check site/retro-bowl-ultimate/game/js/menu.js
+          node --check site/retro-bowl-ultimate/game/host.js
           node --check expansion/classic-broadcast.js
           node --test expansion/expansion.test.mjs
           cp expansion/classic-broadcast.js site/retro-bowl-ultimate/game/js/expansion-classic-broadcast.js
