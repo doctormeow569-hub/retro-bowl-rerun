@@ -3,6 +3,7 @@
  */
 (function(root){
  'use strict';
+ const crewProfiles={"cw":[1.04,1.06],"abc":[1.08,0.98],"espn":[1.12,0.94],"fox":[1.13,1.08],"cbs":[0.94,0.88],"nbc":[0.91,0.83],"tnt":[1.06,0.91],"usa":[1.02,1.12],"flosports":[1.17,1.16],"swactv":[1.09,1.19],"cfp":[0.98,0.92],"nflespn":[1.11,0.86],"nflfox":[1.15,1.02],"nflnbc":[0.89,0.79],"nfltnf":[1.01,0.97],"nflnetflix":[1.07,1.14],"classic-1990s":[0.92,1.01],"classic-2000s":[1.03,0.84],"classic-2010s":[1.05,0.96],"sec-style":[1.12,1.13],"big-ten-style":[0.97,1.04],"acc-style":[1.02,0.93]};
  let namedPlayer=null, pendingCatch=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
@@ -20,15 +21,14 @@
    const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.volume=.85;
    const profile=overrideProfile||root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
    const index=Math.max(0,root.RBUBroadcastPresentation?.profiles.indexOf(profile)??0);
-   u.rate=profile==='abc'?1.08:profile==='nbc'?.91:.96+(index%5)*.045;
-   u.pitch=profile==='abc'?.98:profile==='nbc'?.83:.86+(index%4)*.08;
+   const style=crewProfiles[profile]||crewProfiles.espn;u.rate=style[0];u.pitch=style[1];
    if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
    const voices=root.speechSynthesis.getVoices().filter(x=>x.lang==='en-US');
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const reporter=voices.filter(x=>/female|samantha|zira|aria|jenny|susan|karen|google us english/i.test(x.name));
-   const choices=!live&&reporter.length?reporter:pool;
+   const choices=(!live&&reporter.length?reporter:pool).slice().sort((a,b)=>a.name.localeCompare(b.name));
    const v=choices.length?choices[index%choices.length]:null;
-   if(!live){u.rate=.96+(index%3)*.025;u.pitch=1.03;}
+   if(!live){u.rate=.95+(style[0]-1)*.45;u.pitch=1.04+(style[1]-1)*.45;}
 
    if(v)u.voice=v;
    u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
@@ -88,6 +88,6 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={observe,interrupt,capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={observe,interrupt,capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},crewProfiles,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  root.addEventListener?.('pagehide',interrupt);
 })(window);
