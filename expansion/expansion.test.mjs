@@ -71,3 +71,12 @@ test('pregame spotlight reads genuine season stats and skips absent totals',()=>
  const d=api.defense([{fname:'Test',lname:'Defender',position:7,season_tackles:85,season_sacks:8,season_int:2}]);
  assert.equal(d.fields[0][1],85);assert.equal(d.fields[1][1],8);assert.equal(d.fields[2][1],2);
 });
+
+test('historical roster imports have complete unique 24-player lineups',()=>{
+ const root={};runInNewContext(readFileSync(new URL('./historical-rosters.js',import.meta.url),'utf8'),{window:root});
+ runInNewContext(readFileSync(new URL('./historical-exhibition.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUHistoricalExhibition,packs=root.RBUHistoricalPacks;
+ assert.equal(packs.length,2);for(const pack of packs){const x=api.validate(pack);assert.equal(x.players.length,24);assert.equal(new Set(x.players.map(p=>p.id)).size,24);}
+ api.select(0,packs[0]);api.select(1,packs[1]);assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
+ const broken=JSON.parse(JSON.stringify(packs[0]));broken.players.pop();assert.throws(()=>api.validate(broken));
+});
