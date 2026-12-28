@@ -19,5 +19,6 @@ let host=readFileSync(hostIndex,'utf8');
 const target='src="retro-bowl-ultimate/game/index.html"';
 if(!host.includes(target))throw Error('Missing game frame');
 host=host.replace(target,'src="retro-bowl-ultimate/game/index.html?v='+version.slice(0,12)+'"');
+host=host.replace('<h2>v0.7.2 — Commentary patch</h2>','<h2>v0.7.2 — Commentary patch</h2><p>Build '+version.slice(0,8).toUpperCase()+'</p>');
 writeFileSync(hostIndex,host);
-writeFileSync(join(site,'release.json'),JSON.stringify({version,game:'Drippz’s Retro Bowl Ultimate'})+'\n');
+writeFileSync(join(site,'release.json'),JSON.stringify({version,game:'Retro Bowl Expansion',release:'0.7.2'})+'\n');
