@@ -23,6 +23,10 @@ jobs:
           rm -rf site/.git site/.github
           test -f site/retro-bowl-ultimate/game/index.html
           node expansion/patch-presentation.mjs site/retro-bowl-ultimate/game
+          node expansion/patch-coach-year.mjs site/retro-bowl-ultimate/game
+          node --check site/retro-bowl-ultimate/game/js/p9a0289798ef882515d346a1879af006db8bb28842b11994b0e8d2028eeef5aef.js
+          node --check expansion/exhibition-year-ui.js
+          cp expansion/exhibition-year-ui.js site/retro-bowl-ultimate/game/js/expansion-exhibition-year-ui.js
           node --check site/retro-bowl-ultimate/game/js/menu.js
           node --check site/retro-bowl-ultimate/game/host.js
           node --check expansion/classic-broadcast.js
@@ -34,7 +38,7 @@ jobs:
           html = p.read_text(encoding="utf-8")
           if html.count("</body>") != 1:
               raise SystemExit("Unexpected game HTML: refusing to patch")
-          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script>\n</body>', 1)
+          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script><script src="js/expansion-exhibition-year-ui.js"></script>\n</body>', 1)
           p.write_text(html, encoding="utf-8")
           PY
           cp expansion/host.html site/index.html
