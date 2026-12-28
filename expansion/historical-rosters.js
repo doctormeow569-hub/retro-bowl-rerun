@@ -2596,5 +2596,376 @@
       }
     }
   ]
+},
+{
+  "version": 1,
+  "year": 2022,
+  "teamUid": 142,
+  "teamName": "Georgia",
+  "coverage": "historical",
+  "source": "https://georgiadogs.com/sports/football/roster/2022",
+  "ratingsMethod": "Editorial gameplay estimates, not official ratings. Ages approximate; positions adapted to 24-slot engine.",
+  "players": [
+    {
+      "id": "142-2022-0",
+      "pos": "QB",
+      "first": "Stetson",
+      "last": "Bennett",
+      "age": 25,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-1",
+      "pos": "RB",
+      "first": "Kenny",
+      "last": "McIntosh",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-2",
+      "pos": "WR",
+      "first": "Ladd",
+      "last": "McConkey",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-3",
+      "pos": "WR",
+      "first": "Marcus",
+      "last": "Rosemy-Jacksaint",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-4",
+      "pos": "WR",
+      "first": "Adonai",
+      "last": "Mitchell",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-5",
+      "pos": "TE",
+      "first": "Brock",
+      "last": "Bowers",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 9,
+        "skill": 10,
+        "stamina": 10
+      }
+    },
+    {
+      "id": "142-2022-6",
+      "pos": "OL",
+      "first": "Broderick",
+      "last": "Jones",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 6,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-7",
+      "pos": "OL",
+      "first": "Xavier",
+      "last": "Truss",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-8",
+      "pos": "OL",
+      "first": "Sedrick",
+      "last": "Van Pran",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-9",
+      "pos": "OL",
+      "first": "Tate",
+      "last": "Ratledge",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-10",
+      "pos": "OL",
+      "first": "Warren",
+      "last": "McClendon",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-11",
+      "pos": "DL",
+      "first": "Tramel",
+      "last": "Walthour",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 6,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-12",
+      "pos": "DL",
+      "first": "Nazir",
+      "last": "Stackhouse",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-13",
+      "pos": "DL",
+      "first": "Jalen",
+      "last": "Carter",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-14",
+      "pos": "DL",
+      "first": "Mykel",
+      "last": "Williams",
+      "age": 18,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-15",
+      "pos": "OLB",
+      "first": "Nolan",
+      "last": "Smith",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-16",
+      "pos": "OLB",
+      "first": "Robert",
+      "last": "Beal Jr.",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "142-2022-17",
+      "pos": "MLB",
+      "first": "Jamon",
+      "last": "Dumas-Johnson",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-18",
+      "pos": "DB",
+      "first": "Kelee",
+      "last": "Ringo",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 10,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-19",
+      "pos": "DB",
+      "first": "Kamari",
+      "last": "Lassiter",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-20",
+      "pos": "S",
+      "first": "Christopher",
+      "last": "Smith",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-21",
+      "pos": "S",
+      "first": "Malaki",
+      "last": "Starks",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-22",
+      "pos": "K",
+      "first": "Jack",
+      "last": "Podlesny",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 3,
+        "strength": 6,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "142-2022-23",
+      "pos": "P",
+      "first": "Brett",
+      "last": "Thorson",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://georgiadogs.com/sports/football/roster/2022",
+      "ratings": {
+        "speed": 3,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    }
+  ]
 }
 ];})(window);
