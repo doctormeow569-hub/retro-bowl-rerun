@@ -1,0 +1,39 @@
+name: Build Retro Bowl Expansion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve upstream game
+        run: |
+          git clone --depth 1 https://github.com/jaxsonbunch/retro-bowl-modded.git site
+          rm -rf site/.git site/.github
+          test -f site/retro-bowl-ultimate/game/index.html
+          cp site/retro-bowl-ultimate/game/index.html /tmp/original-game.html
+          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retro Bowl Expansion</title></head><body style="margin:0;background:#101820;color:white"><iframe title="Retro Bowl Ultimate" src="retro-bowl-ultimate/game/index.html" allow="fullscreen; autoplay; gamepad" style="border:0;width:100%;height:95vh"></iframe><footer>Unofficial project. Original game by its respective owners. <a style="color:white" href="https://github.com/jaxsonbunch/retro-bowl-modded">Upstream source</a></footer></body></html>' > site/index.html
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
