@@ -137,8 +137,8 @@
   }
   else if(/\b(incomplete|couldnthang|falls|nobodythere|overthrown)\b/.test(k))line=rotateCall('incomplete',['That one falls incomplete.','The pass is incomplete.','They cannot connect on that throw.','No completion on the play.','That pass goes unfinished.']);
   else if(/\b(sacked|gotto)\b/.test(k))line=rotateCall('sack',[(qb||'The quarterback')+' is sacked!', 'The defense brings down '+(qb||'the quarterback')+'!',(qb||'The quarterback')+' goes down behind the line!']);
-  else if(/\b(fumble|loose)\b/.test(k))line=(runner?runner+' loses the ball!':'The ball is loose!')+' Fumble!';
-  else if(/\b(handsoff|upmiddle|givesback|keeping)\b/.test(k))line=offensiveName?offensiveName+' takes it.':'They keep it on the ground.';
+  else if(/\b(fumble|loose)\b/.test(k))line=rotateCall('fumble',[(runner?runner+' loses the ball!':'The ball is loose!')+' Fumble!', 'Fumble! '+(runner?runner+' cannot hold on!':'The ball is on the ground!'), (runner?runner+' has lost possession!':'Loose football!')]);
+  else if(/\b(handsoff|upmiddle|givesback|keeping)\b/.test(k))line=rotateCall('rush',offensiveName?[offensiveName+' takes it.', 'The handoff goes to '+offensiveName+'.', offensiveName+' carries the ball.']:['They keep it on the ground.', 'A running play.', 'They go with the ground game.']);
   else if(state===4&&/\b(brought|biggain|dragged|wrapped|stopped|stuffed|nowhere|hit|down)\b/.test(k)&&runner)line=runner+(gain<0?' is stopped behind the line.':gain===0?' is stopped for no gain.':' is brought down'+(gain>0&&gain<=100?' after '+gain+' yards':'')+'.');
   else if(state===5&&/\b(gotroom|lane|breaking|lookgo|stillfeet|nobody|alltheway|at20|at10|cutout)\b/.test(k)&&offensiveName)line=offensiveName+(/at20/.test(k)?' reaches the twenty!':/at10/.test(k)?' inside the ten!':' finds room!');
   if(!line)return !!(speaking&&speechPriority>=2&&speechPriority>=pri);
