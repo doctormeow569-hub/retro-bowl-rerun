@@ -35,7 +35,8 @@
    return x;
   }catch(_){return null;}
  }
- const api={validate,select,clear,summary,entry,slots:Object.freeze(slots.slice())};
+ function signature(){return selected.map(x=>x?.key||0).join(':');}
+ const api={validate,select,clear,summary,entry,signature,slots:Object.freeze(slots.slice())};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.RBUHistoricalExhibition=api;
 })(typeof window!=='undefined'?window:null);
