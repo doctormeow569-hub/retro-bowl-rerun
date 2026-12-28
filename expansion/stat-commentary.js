@@ -37,6 +37,7 @@
    const v=choices.length?choices[(Object.keys(crewProfiles).indexOf(profile)*2+(live?0:1)+choices.length*2)%choices.length]:null;
    if(!live){u.rate=.95+(style[0]-1)*.45;u.pitch=1.04+(style[1]-1)*.45;}
 
+   if(live&&/uprights|kick is on its way|field goal attempt|ball is in the air|kick away|kick is away/i.test(line)){u.rate=Math.max(1.02,u.rate);u.pitch=Math.max(1.04,u.pitch);u.volume=.9;}
    if(v)u.voice=v;
    u.onend=u.onerror=()=>{if(speaking===u){speaking=null;speechPriority=0;}};speaking=u;speechPriority=callPriority;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
   }catch(_){speaking=null;speechPriority=0;return false;}
@@ -118,6 +119,10 @@
   }else if(/\blead\b/.test(k)&&!S.cur&&Array.isArray(c.gmlteam_score)&&Number(c.gmlteam_score[side])>Number(c.gmlteam_score[1-side])){
    const close=Number(c.gmlquarter)>=4&&Math.abs(c.gmlteam_score[0]-c.gmlteam_score[1])<=8;
    line=rotateCall(close?'lead-late':'lead',close?[offense+' takes the lead late!', 'A huge moment! '+offense+' moves in front!', 'We have a new leader in the fourth quarter!']:[offense+' moves ahead!', 'And '+offense+' is out in front!', 'The lead now belongs to '+offense+'!', offense+' goes on top!']);
+  }
+  else if(Number(c.gmlkicking)&&down>=1&&down<=4&&/\b(herekick)\b/.test(k)){
+   const kicker=kickSnapshot?.name;
+   line=rotateCall('kick-flight',[kicker?kicker+' sends it toward the uprights!':'The kick is on its way!', 'Here comes the field goal attempt!', 'The ball is in the air!', kicker?kicker+' gets the kick away!':'The kick is away!']);
   }
   else if(!ordinary)return false;
   else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
