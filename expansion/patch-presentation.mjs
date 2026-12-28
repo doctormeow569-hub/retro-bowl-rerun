@@ -6,6 +6,9 @@ function patchSplash(s){
  replace('aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM"','aria-label="Retro Bowl Expansion loading"');
  replace('src="taz-network.png"','src="icons/expansion-mark.svg"');
  replace('<h2>TAZ NETWORK</h2>','');
+ replace('boot.querySelector(".rbu-card").style.display = "none";','boot.classList.add("rbu-resume");');
+ replace('var min = seen ? 300 : 2200;','var min = seen ? 650 : 2200;');
+
  replace('<p class="rbu-sub">PRESENTS</p>','<p class="rbu-sub">EVERY LEVEL. EVERY ERA.</p>');
  replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">BY DRIPPZ 11</p>');
  replace('<p class="rbu-by">ORIGINAL MOD BY TFM</p>','');
@@ -91,3 +94,5 @@ const galaxyCSS="#rbc-home:not(.rbh-show-slots),#rbc-home:not(.rbh-show-slots) #
 writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n'+galaxyCSS);
 
 writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n#rbm-logo{border-radius:50%;image-rendering:crisp-edges!important;image-rendering:pixelated!important;filter:none!important}#rbm p.rbm-note{font-size:clamp(9px,1.35vw,16px)!important;line-height:1.45!important;color:#f0db9b!important}');
+
+writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+"\n/* Layered stadium lights and a pixel-field entrance. No extra load dependencies. */\n#rbu-boot{overflow:hidden;isolation:isolate}\n#rbu-boot::before{content:\"\";position:absolute;inset:0;z-index:-1;background:conic-gradient(from 155deg at 13% 0%,transparent 0deg,#b8ceff25 17deg,transparent 32deg),conic-gradient(from 172deg at 87% 0%,transparent 0deg,#eedbff25 17deg,transparent 32deg);animation:rbu-lights 4s ease-in-out infinite alternate;pointer-events:none}\n#rbu-boot::after{content:\"\";position:absolute;bottom:0;left:-10%;right:-10%;height:25%;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 9.6%,#c3e1c850 9.6% 10%),repeating-linear-gradient(0deg,#17473590 0 12%,#20594290 12% 24%);transform:perspective(32vh) rotateX(35deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000 55%)}\n#rbu-boot img{image-rendering:pixelated!important;border-radius:50%!important;filter:drop-shadow(0 0 2vmin #8d8bff50)}\n#rbu-boot h1{font-size:clamp(18px,5.7vmin,64px)!important;max-width:94vw;line-height:1.35;text-shadow:0 .4vmin #09091b}\n#rbu-boot.rbu-resume .rbu-card{gap:.8vmin}\n#rbu-boot.rbu-resume img{width:14vmin;height:14vmin}\n#rbu-boot .rbu-bar{width: min(52vmin,75vw);background:#070b1d;box-shadow:0 0 12px #b4c7ff44}\n#rbu-boot .rbu-bar i{background:linear-gradient(90deg,#b59b5f,#ffe2a3)}\n@keyframes rbu-lights{from{opacity:.5}to{opacity:1}}\n@media(prefers-reduced-motion:reduce){#rbu-boot::before{animation:none}}\n");
