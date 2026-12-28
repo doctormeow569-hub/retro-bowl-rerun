@@ -25,7 +25,11 @@
    if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
    const voices=root.speechSynthesis.getVoices().filter(x=>x.lang==='en-US');
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
-   const v=pool.length?pool[index%pool.length]:null;
+   const reporter=voices.filter(x=>/female|samantha|zira|aria|jenny|susan|karen|google us english/i.test(x.name));
+   const choices=!live&&reporter.length?reporter:pool;
+   const v=choices.length?choices[index%choices.length]:null;
+   if(!live){u.rate=.96+(index%3)*.025;u.pitch=1.03;}
+
    if(v)u.voice=v;
    u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
   }catch(_){speaking=null;return false;}
@@ -49,9 +53,9 @@
    if(key===lastDown)return;
    const candidates=[];
    if(down===3&&t.thirdAttempts>=2)candidates.push(name+' has converted '+t.thirdMade+' of '+t.thirdAttempts+' observed third downs.');
-   if(t.passAttempts>=3)candidates.push(name+' has completed '+t.completions+' of '+t.passAttempts+' passes we have seen.');
-   if(t.interceptions>0)candidates.push(name+' has thrown '+t.interceptions+' interception'+(t.interceptions===1?'':'s')+' on the observed plays.');
-   if(t.explosives>=2)candidates.push(name+' already has '+t.explosives+' observed plays of twenty yards or more.');
+   if(t.passAttempts>=3)candidates.push('So far, '+name+' has connected on '+t.completions+' of '+t.passAttempts+' passes.');
+   if(t.interceptions>0)candidates.push('Turnovers have been a factor. '+name+' has thrown '+t.interceptions+' interception'+(t.interceptions===1?'':'s')+' so far.');
+   if(t.explosives>=2)candidates.push('One thing to watch is the big play. '+name+' already has '+t.explosives+' gains of twenty yards or more.');
    if(q>=4&&Math.abs(score[0]-score[1])<=8)candidates.push('Just '+Math.abs(score[0]-score[1])+' points separate these teams in the fourth.');
    if(q!==quarter&&q>=2)candidates.push('We have seen '+(t.snaps+opp.snaps)+' offensive snaps so far.');
    if(down===3&&Number.isFinite(yards))candidates.push('Third down. They need '+Math.max(1,Math.round(yards))+' yards to move the chains.');
@@ -65,7 +69,7 @@
   if(!play||play.finished)return;
   if(S.passed&&!play.passed){play.passed=true;speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
   if(S.caught&&!play.caught){play.caught=true;interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; speak(receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.'),S,now,null,false,true);}
-  if([4,6,7,8,9,11,13].includes(state)){finish(play,state,b,c);return;}
+  if([4,6,7,8,9,11,13].includes(state)){if(state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
   if(state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
    if(gain>=20&&gain<=100)speak('A big completion, already '+gain+' yards beyond the line of scrimmage!',S,now);
