@@ -3,10 +3,10 @@
  */
 (function(root){
  'use strict';
- let namedPlayer=null;
+ let namedPlayer=null, pendingCatch=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
- function reset(c){namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
+ function reset(c){pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
  function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}}
  function team(c,side){
   try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
@@ -47,7 +47,7 @@
    return;
   }
   if(state===0){
-   if(play){play=null;}
+   if(play){play=null;pendingCatch=null;}
    const score=c.gmlteam_score||[0,0],t=totals[side],opp=totals[1-side],name=team(c,side);
    const key=[q,side,down,c.gmlx_scrim,yards].join(':');
    if(key===lastDown)return;
@@ -67,9 +67,11 @@
    play={side,down,need:yards,los:Number(c.gmlx_scrim),direction:Number(c.gmldrivedir)||1,passed:false,caught:false,finished:false,start:now};
   }
   if(!play||play.finished)return;
+  if(pendingCatch&&now-pendingCatch.at<850&&!S.cur&&!speaking){if(speak(pendingCatch.line,S,now,null,false,true))pendingCatch=null;}
+  if(pendingCatch&&now-pendingCatch.at>=850)pendingCatch=null;
   if(S.passed&&!play.passed){play.passed=true;speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
-  if(S.caught&&!play.caught){play.caught=true;interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; speak(receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.'),S,now,null,false,true);}
-  if([4,6,7,8,9,11,13].includes(state)){if(state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
+  if(S.caught&&!play.caught){play.caught=true;interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; const line=receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.');if(!speak(line,S,now,null,false,true))pendingCatch={line,at:now};}
+  if([4,6,7,8,9,11,13].includes(state)){pendingCatch=null;if(state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
   if(state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
    if(gain>=20&&gain<=100)speak('A big completion, already '+gain+' yards beyond the line of scrimmage!',S,now);
