@@ -1,0 +1,114 @@
+/* Native-match pregame story cards. Never modify scores, saves or game clock.
+ * Portraits use the shipped facescan index. All numbers come from native maps.
+ */
+(function(root){
+ 'use strict';
+ const R=root.RBC27;if(!R||root.RBUPregame)return;
+ let seen=null,layer=null,started=0,frames=[],frameIndex=-1,portraits=new Map(),enabled=true;
+ const read=(map,key)=>{try{return root.ds_map_exists(map,key)?root.ds_map_find_value(map,key):null;}catch(_){return null;}};
+ const num=(map,key)=>{const v=read(map,key);return v!==null&&v!==undefined&&Number.isFinite(Number(v))?Math.max(0,Number(v)):null;};
+ const name=p=>[read(p,'fname'),read(p,'lname')].filter(x=>typeof x==='string'&&x.trim()).join(' ');
+ const teamName=t=>String(read(t,'name')||'Team');
+ const records=t=>{const w=num(t,'wins'),l=num(t,'losses'),ties=num(t,'ties')||0;return w!==null&&l!==null? w+'-'+l+(ties?'-'+ties:''):null;};
+ function roster(list){const a=[];try{if(root.ds_exists(list,2))for(let i=0;i<Math.min(60,root.ds_list_size(list));i++){const p=root.ds_list_find_value(list,i);if(root.ds_exists(p,1))a.push(p);}}catch(_){}return a;}
+ function metric(p,k){return num(p,'season_'+k);}
+ function leader(players){
+  return players.map(p=>{
+   const pos=Number(read(p,'position')),n=name(p);if(!n)return null;
+   let fields=[],speech='',weight=0;
+   if(pos===2){
+    const y=metric(p,'rush_yards'),a=metric(p,'rush_attempts'),td=metric(p,'rush_touchdowns');
+    if(y===null||a===null||td===null||a<=0)return null;
+    const avg=(y/a).toFixed(1);fields=[['RUSH YDS',y],['YDS/CARRY',avg],['RUSH TD',td]];speech=n+' is averaging '+avg+' yards a carry, with '+y+' rushing yards and '+td+' rushing touchdowns this season.';weight=y+td*30;
+   }else if(pos===1){
+    const y=metric(p,'yards'),td=metric(p,'touchdowns'),a=metric(p,'attempts'),cmp=metric(p,'complete');
+    if(y===null||td===null||!a||cmp===null)return null;
+    fields=[['PASS YDS',y],['COMP %',Math.round(cmp/a*100)+'%'],['PASS TD',td]];speech=n+' has thrown for '+y+' yards and '+td+' touchdowns this season, completing '+Math.round(cmp/a*100)+' percent of his passes.';weight=y*.45+td*22;
+   }else if(pos===3||pos===4){
+    const y=metric(p,'yards'),td=metric(p,'touchdowns'),c=metric(p,'complete');
+    if(y===null||td===null||!c)return null;
+    fields=[['REC YDS',y],['CATCHES',c],['REC TD',td]];speech=n+' has '+c+' receptions for '+y+' yards and '+td+' touchdowns this season.';weight=y+td*30;
+   }else return null;
+   return {n,fields,speech,weight,portrait:root.RBC27FaceScans?.nativeId?.(p)||''};
+  }).filter(x=>x&&x.weight>0).sort((a,b)=>b.weight-a.weight)[0]||null;
+ }
+ function defense(players){
+  const d=players.filter(p=>[6,7,8,9].includes(Number(read(p,'position'))));
+  const ranked=d.map(p=>{const tk=metric(p,'tackles'),sk=metric(p,'sacks'),it=metric(p,'int');return {n:name(p),tk,sk,it,portrait:root.RBC27FaceScans?.nativeId?.(p)||'',weight:(tk||0)+(sk||0)*8+(it||0)*12};}).filter(p=>p.n&&p.weight>0).sort((a,b)=>b.weight-a.weight);
+  if(!ranked.length)return null;
+  const p=ranked[0],fields=[['TACKLES',p.tk],['SACKS',p.sk],['INT',p.it]].filter(x=>x[1]!==null);
+  return {n:p.n,portrait:p.portrait,fields,speech:'On defense, '+p.n+' has recorded '+fields.map(([k,v])=>v+' '+({TACKLES:'tackles',SACKS:'sacks',INT:'interceptions'}[k])).join(', ')+ ' this season.'};
+ }
+ function getProfile(c){const selected=root.RBUClassicBroadcast?.getStyle?.();return selected&&selected!=='native'?selected:String(c.gmlscorebug||root.RBCScorebug?.inspect?.()?.game?.scorebug||'espn').toLowerCase();}
+ function info(c){
+  const id=getProfile(c),theme=root.RBUBroadcastPresentation?.theme?.(id)||{label:'GAME DAY',bg:'#243652',accent:'#d9e5ff'};
+  return {id,...theme};
+ }
+ function el(tag,txt,css){const e=root.document.createElement(tag);if(txt!==null)e.textContent=txt;if(css)Object.assign(e.style,css);return e;}
+ function close(){if(layer)layer.remove();layer=null;frames=[];frameIndex=-1;root.RBUStatCommentary?.interrupt?.();}
+ function speech(line,profile){
+  try{
+   const m=R.master();if(!R.on('commentary')||!num(m?.gmlmap_options,'op_soundfx'))return;
+   // Avoid overlapping the native play-by-play; analyst owns its speech.
+   root.RBUStatCommentary?.pregame?.(line,profile);
+  }catch(_){}
+ }
+ function create(){
+  const e=el('section',null,{position:'fixed',top:'8%',left:'50%',transform:'translateX(-50%)',width:'min(85vw,740px)',zIndex:'2147482998',background:'#111c30',color:'#fff',boxSizing:'border-box',padding:'clamp(9px,1.8vw,20px)',border:'2px solid white',fontFamily:'RBUBoot,monospace',textAlign:'center',boxShadow:'0 8px 28px #000c',pointerEvents:'none'});
+  e.setAttribute('aria-label','Pregame broadcast');root.document.body.appendChild(e);return e;
+ }
+ function render(f,p){
+  if(!layer)layer=create();
+  layer.replaceChildren();layer.style.borderColor=p.accent;layer.style.background='linear-gradient(130deg,'+p.bg+',#0c1325 80%)';layer.style.borderRadius=p.id==='nbc'?'20px':'2px';
+  layer.appendChild(el('div',p.label+'  /  '+f.label,{color:p.accent,fontSize:'clamp(10px,1.4vw,16px)',letterSpacing:'.12em',marginBottom:'10px'}));
+  if(f.match){
+   const row=el('div',null,{display:'grid',gridTemplateColumns:p.id==='nbc'?'1fr':'1fr auto 1fr',gap:'8px',alignItems:'center'});
+   f.match.forEach((t,i)=>{if(i&&p.id!=='nbc')row.appendChild(el('span','VS',{color:p.accent}));const card=el('div',null,{background:t.color,border:'1px solid '+p.accent,padding:'12px 6px',minWidth:'0',textShadow:'1px 2px #000'});card.appendChild(el('div',t.name,{fontSize:'clamp(13px,2.6vw,28px)',overflowWrap:'anywhere'}));if(t.record)card.appendChild(el('div',t.record,{fontSize:'clamp(11px,1.6vw,18px)',marginTop:'6px'}));row.appendChild(card);});
+   layer.appendChild(row);
+  }else{
+   const row=el('div',null,{display:'flex',gap:'12px',alignItems:'center',justifyContent:'center'});
+   const url=portraits.get(f.player.portrait);
+   if(url){const img=el('img',null,{width:'clamp(56px,13vw,120px)',maxHeight:'125px',objectFit:'contain',imageRendering:'pixelated'});img.src=url;img.alt=f.player.n;img.onerror=()=>img.remove();row.appendChild(img);}
+   const details=el('div',null,{flex:'1',minWidth:'0'});
+   details.appendChild(el('div',f.player.n.toUpperCase(),{fontSize:'clamp(15px,2.8vw,30px)',overflowWrap:'anywhere',marginBottom:'10px'}));
+   const stats=el('div',null,{display:'grid',gridTemplateColumns:'repeat('+f.player.fields.length+',minmax(0,1fr))',gap:'5px'});
+   f.player.fields.forEach(([k,v])=>{const cell=el('div',null,{background:'#080e20a8',padding:'8px 4px'});cell.appendChild(el('div',String(v),{fontSize:'clamp(16px,3vw,32px)',color:p.accent}));cell.appendChild(el('div',k,{fontSize:'clamp(9px,1vw,12px)'}));stats.appendChild(cell);});details.appendChild(stats);row.appendChild(details);layer.appendChild(row);
+  }
+  layer.appendChild(el('div',f.speech,{fontSize:'clamp(10px,1.3vw,15px)',lineHeight:'1.5',marginTop:'10px',color:'#eef3ff'}));
+  const skip=el('button','SKIP INTRO',{pointerEvents:'auto',marginTop:'8px',background:'#111827',border:'1px solid '+p.accent,color:'white',padding:'5px 10px',font:'inherit'});skip.addEventListener('click',close);layer.appendChild(skip);
+  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)layer.animate?.(p.id==='nbc'?[{opacity:0,scale:'.93'},{opacity:1,scale:'1'}]:[{opacity:0,translate:'-35px 0'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});
+  speech(f.speech,p.id);
+ }
+ function start(c,m){
+  const exhibit=!!(root.global?.gmlexhibition||root.global?.rbCollegeExhibition);
+  const teams=c.gmlteam.map(t=>{const color=read(t,'colshirt');return {name:teamName(t),record:exhibit?null:records(t),color:typeof color==='string'&&/^\$[a-f0-9]{6}$/i.test(color)?'#'+color.slice(1):'#243652'};});
+  const matchup=teams.map(t=>t.name+(t.record?' ('+t.record+')':'')).join(' versus ');
+  frames=[{label:'PREGAME',match:teams,speech:'Welcome to game day. '+matchup+'.'}];
+  if(!exhibit){
+   const human=Number(c.gmlhuman_team),side=[0,1].includes(human)?human:0;
+   const own=roster(c.gmlteam_roster?.[side]);const players=own.length?own:roster(m.gmlroster);
+   const l=leader(players),d=defense(players);
+   if(l)frames.push({label:'OFFENSIVE SPOTLIGHT',player:l,speech:teams[side].name+(teams[side].record?' is '+teams[side].record: '')+'. '+l.speech});
+   if(d)frames.push({label:'DEFENSIVE SPOTLIGHT',player:d,speech:d.speech});
+  }
+  started=root.performance.now();frameIndex=-1;
+ }
+ function tick(){
+  try{
+   const c=R.controller?.(),m=R.master?.();
+   if(!enabled||R.online()||!c||!m||m.gmlgamepractice||root.RBC27CareerStart?.practice?.()){close();seen=null;return;}
+   if(!Array.isArray(c.gmlteam)||!c.gmlteam[0]||!c.gmlteam[1]||!c.gmlteam_score)return;
+   if(c!==seen){seen=c;close();if(Number(c.gmlquarter)===1&&Number(c.gmlteam_score[0])===0&&Number(c.gmlteam_score[1])===0)start(c,m);}
+   if(!frames.length)return;
+   // Never cover live play; the intro is skippable and does not freeze the engine.
+   if(Number(c.gmlstate)===2||Number(c.gmlquarter)!==1||Number(c.gmlteam_score[0])+Number(c.gmlteam_score[1])>0){close();return;}
+   const index=Math.floor((root.performance.now()-started)/5400);
+   if(index>=frames.length){close();return;}
+   if(index!==frameIndex){frameIndex=index;render(frames[index],info(c));}
+  }catch(e){close();}
+ }
+ if(root.fetch)root.fetch('html5game/v2/facescans.csv').then(r=>r.ok?r.text():'').then(txt=>{for(const row of txt.split(/\r?\n/)){const [id,img]=row.split(',');if(/^\d+:[a-z0-9]+$/.test(id)&&/^[a-zA-Z0-9 _-]+\/[a-zA-Z0-9 _-]+\.png$/.test(img||''))portraits.set(id,'html5game/Facescans/'+img.split('/').map(encodeURIComponent).join('/'));}}).catch(()=>{});
+ const timer=root.setInterval(tick,100);
+ root.RBUPregame={setEnabled(v){enabled=!!v;if(!enabled)close();},active:()=>!!layer,leader,defense,records};
+ root.addEventListener('pagehide',()=>{root.clearInterval(timer);close();});
+})(window);
