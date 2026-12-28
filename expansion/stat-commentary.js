@@ -99,7 +99,7 @@
   const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
   if(![0,1].includes(side))return false;
   const name=playerName(holder), offense=team(c,side);
-  const offensiveName=holder?.gmloffense?name:(state===5&&carrierSnapshot?.side===side?carrierSnapshot.name:'');
+  const offensiveName=(holder?.gmloffense&&name?name:'')||(state===5&&carrierSnapshot?.side===side?carrierSnapshot.name:'')||(state===5&&namedPlayer?.controller===c&&root.performance.now()-namedPlayer.at<350?namedPlayer.name:'');
   const defensiveName=holder&&(holder.gmloffense===false||holder.gmloffense===0)?name:'';
   const qb=passer||(holder?.gmloffense&&Number(holder.gmlposition)===1?name:'');
   const runner=offensiveName||lastCarrier;
@@ -115,7 +115,11 @@
    line=(kickSnapshot.name||'The kicker')+' misses '+(kickSnapshot.yards?'the '+kickSnapshot.yards+'-yard attempt':'the field goal')+'. No good.';
   }else if(state===6&&snapshot?.kind==='conversion'&&/\bgood\b/.test(k)){
    line=(snapshot.name?snapshot.name+' gets in! ':'')+'The two-point conversion is good!';
-  }else if(!ordinary)return false;
+  }else if(/\blead\b/.test(k)&&!S.cur&&Array.isArray(c.gmlteam_score)&&Number(c.gmlteam_score[side])>Number(c.gmlteam_score[1-side])){
+   const close=Number(c.gmlquarter)>=4&&Math.abs(c.gmlteam_score[0]-c.gmlteam_score[1])<=8;
+   line=rotateCall(close?'lead-late':'lead',close?[offense+' takes the lead late!', 'A huge moment! '+offense+' moves in front!', 'We have a new leader in the fourth quarter!']:[offense+' moves ahead!', 'And '+offense+' is out in front!', 'The lead now belongs to '+offense+'!', offense+' goes on top!']);
+  }
+  else if(!ordinary)return false;
   else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
   else if(/\b(td[123]|t_a|t_in|t_six|t_house|t_end|t_scores|t_what)\b/.test(k)){
    const scorer=defensiveName||(['catch','run'].includes(snapshot?.kind)?snapshot.name:'')||runner;
