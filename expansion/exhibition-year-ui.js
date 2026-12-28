@@ -11,7 +11,7 @@
  const uid=i=>{try{return Number(root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team'));}catch(_){return -1;}};
  const pack=i=>(root.RBUHistoricalPacks||[]).find(p=>p.year===years[i]&&p.teamUid===uid(i));
  function sync(){for(let i=0;i<2;i++){const p=years[i]===2026?null:pack(i),old=api?.summary(i);if(p){if(old?.year!==p.year||old?.teamUid!==p.teamUid)api?.select(i,p);}else if(old)api?.clear(i);}}
- function label(i){return years[i]===2026?'Current':pack(i)?pack(i).teamName+' '+years[i]+' (24-player lineup)':'Not available for selected team';}
+ function label(i){return years[i]===2026?'Current':pack(i)?pack(i).teamName+' '+(years[i]==='all-time'?'All-Time':years[i])+' (24-player lineup)':'Not available for selected team';}
  function setup(){
   try{return !R.online()&&!!root.global?.gmlexhibition&&!!root.global?.rbCollegeExhibition&&
     !root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}
@@ -19,8 +19,8 @@
  function ready(){return years.every((y,i)=>y===2026||!!pack(i));}
  function refresh(){
   if(!panel)return;
-  summary.textContent='CHOOSE YEAR • '+years.join(' / ');
-  sync();notice.textContent='Away: '+label(0)+' · Home: '+label(1)+(ready()?' — ready to play. Ratings and ages are estimates for historical lineups.':' — choose a supported season/team or 2026.');
+  summary.textContent='ROSTER ERA • '+years.map(y=>y==='all-time'?'ALL-TIME':y).join(' / ');
+  sync();notice.textContent='Away: '+label(0)+' · Home: '+label(1)+(ready()?' — ready to play. Historical and all-time ratings are editorial estimates.':' — choose a supported season/team or 2026.');
   selects.forEach((s,i)=>{s.value=String(years[i]);});
  }
  function mount(){
@@ -34,8 +34,8 @@
    row.appendChild(root.document.createTextNode(label+' season'));
    const select=root.document.createElement('select');select.setAttribute('aria-label',label+' season');
    Object.assign(select.style,{background:'#223b50',color:'white',font:'inherit',padding:'4px'});
-   for(let year=2026;year>=1998;year--){const option=root.document.createElement('option');option.value=String(year);option.textContent=String(year);select.appendChild(option);}
-   select.addEventListener('change',()=>{years[i]=Number(select.value);refresh();});
+   for(const year of [2026,'all-time',...Array.from({length:28},(_,j)=>2025-j)]){const option=root.document.createElement('option');option.value=String(year);option.textContent=year==='all-time'?'ALL-TIME':String(year);select.appendChild(option);}
+   select.addEventListener('change',()=>{years[i]=select.value==='all-time'?'all-time':Number(select.value);refresh();});
    selects.push(select);row.appendChild(select);panel.appendChild(row);
   });
   notice=root.document.createElement('p');notice.setAttribute('role','status');notice.style.lineHeight='1.4';panel.appendChild(notice);
