@@ -80,6 +80,25 @@
    words.style.textAlign='left';words.appendChild(title);words.appendChild(name);words.appendChild(detail);row.appendChild(words);row.appendChild(scoreBox);layer.appendChild(row);
    const strap=node(m.team,{background:color,padding:'4px 8px',textAlign:'left',fontSize:'clamp(10px,1.4vw,16px)',letterSpacing:'.08em'});layer.appendChild(strap);
   }
+  // Network-specific scoring treatments, using original CSS artwork.
+  if(kind==='td'){
+   title.style.color='#fff';
+   if(['espn','nflespn','abc','sec-style','acc-style'].includes(id)){
+    Object.assign(layer.style,{border:'0',borderLeft:'6px solid '+accent,borderBottom:'5px solid '+color,borderRadius:'0',background:'linear-gradient(110deg,'+color+' 0%,#10131a 75%)'});
+    title.style.fontStyle='italic';title.style.letterSpacing='.12em';
+   }else if(['nbc','nflnbc'].includes(id)){
+    Object.assign(layer.style,{border:'1px solid #b9c5d5',borderRadius:'24px',width:'min(72vw,580px)',background:'linear-gradient(90deg,'+color+',#121923 65%)'});
+    title.style.letterSpacing='.18em';
+   }else if(id==='cbs'){
+    Object.assign(layer.style,{border:'0',borderRadius:'5px',background:'linear-gradient(90deg,'+color+',#101a29)'});
+    title.style.background=color;title.style.letterSpacing='.24em';
+   }else if(['fox','nflfox'].includes(id)){
+    Object.assign(layer.style,{border:'0',borderBottom:'3px solid '+color,borderRadius:'0',background:'#111827'});
+    title.style.fontStyle='italic';title.style.fontSize='clamp(16px,3vw,32px)';
+   }else{
+    layer.style.borderBottom='4px solid '+color;
+   }
+  }
   layer.hidden=false;
   if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
    layer.animate?.(moves[motion],{duration:380,easing:'cubic-bezier(.15,.7,.2,1)'});
