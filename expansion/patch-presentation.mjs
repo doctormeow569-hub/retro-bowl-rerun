@@ -13,7 +13,7 @@ function patchSplash(s){
  replace('<title>Retro Bowl Ultimate</title>','<title>Retro Bowl Expansion</title>');
  replace('content="RB ULTIMATE"','content="RB EXPANSION"');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
- replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=galaxy3">\n</head>');
+ replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=crisp4">\n</head>');
  return s;
 }
 function patchMenu(s){
@@ -83,11 +83,11 @@ for(const path of ['index.html','js/menu.js']){
  const p=join(base,path);
  let html=readFileSync(p,'utf8');
  if(path==='index.html'){
-  html=html.replace('src="icons/expansion-mark.svg"','src="icons/expansion-players.png"').replace('href="icons/expansion-mark.svg"','href="icons/expansion-players.png"').replace('menuLogo.src = "icons/expansion-mark.svg"','menuLogo.src = "icons/expansion-players.png"');
- }else html=html.replace('src="icons/expansion-mark.svg"','src="icons/expansion-players.png"');
+  html=html.replace('src="icons/expansion-mark.svg"','src="icons/expansion-players.png?v=4"').replace('href="icons/expansion-mark.svg"','href="icons/expansion-players.png"').replace('menuLogo.src = "icons/expansion-mark.svg"','menuLogo.src = "icons/expansion-players.png?v=4"');
+ }else html=html.replace('src="icons/expansion-mark.svg"','src="icons/expansion-players.png?v=4"');
  writeFileSync(p,html);
 }
 const galaxyCSS="#rbc-home:not(.rbh-show-slots),#rbc-home:not(.rbh-show-slots) #rbm,#rbu-boot{background:radial-gradient(ellipse at 22% 15%,#8b42bb77,transparent 53%),radial-gradient(ellipse at 80% 75%,#2466b98c,transparent 52%),radial-gradient(circle at 19% 31%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#deebff 0 1px,transparent 1.7px),radial-gradient(circle at 39% 82%,#d9bfff 0 .8px,transparent 1.5px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)!important;background-size:auto,auto,73px 67px,113px 97px,47px 59px,auto!important}\n#rbm-logo,#rbu-boot img{image-rendering:pixelated!important;object-fit:contain!important}\n#rbm .rbm-note{font-size:calc(var(--rbc-ui-gp,1px)*5.8)!important;line-height:1.45!important}\n";
 writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n'+galaxyCSS);
 
-writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n#rbm-logo{border-radius:50%;image-rendering:auto!important;filter:drop-shadow(0 2px 6px #0008)}#rbm p.rbm-note{font-size:clamp(9px,1.35vw,16px)!important;line-height:1.45!important;color:#f0db9b!important}');
+writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-menu.css'),'utf8')+'\n#rbm-logo{border-radius:50%;image-rendering:crisp-edges!important;image-rendering:pixelated!important;filter:none!important}#rbm p.rbm-note{font-size:clamp(9px,1.35vw,16px)!important;line-height:1.45!important;color:#f0db9b!important}');
