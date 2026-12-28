@@ -23,7 +23,9 @@
    const index=Math.max(0,root.RBUBroadcastPresentation?.profiles.indexOf(profile)??0);
    const style=crewProfiles[profile]||crewProfiles.espn;u.rate=style[0];u.pitch=style[1];
    if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
-   const voices=root.speechSynthesis.getVoices().filter(x=>x.lang==='en-US');
+   // Only use explicitly recognized male English voices; never fall back to an unknown default.
+   const voices=root.speechSynthesis.getVoices().filter(x=>/^en(?:-|$)/i.test(x.lang)&&/\b(male|alex|fred|daniel|aaron|gordon|lee|oliver|tom|ralph|reed|rocko|eddy|albert|bruce|david|mark|guy|ryan|christopher|eric|roger|brian|andrew|steffan|davis|jason|tony|jacob|george|james)\b/i.test(x.name)&&!/\bfemale\b/i.test(x.name));
+   if(!voices.length)return false;
    const local=voices.filter(x=>x.localService);const pool=local.length?local:voices;
    const choices=pool.slice().sort((a,b)=>a.name.localeCompare(b.name));
    // Select a stable distinct booth partner for analysis when another voice is installed.
