@@ -78,7 +78,7 @@ test('historical roster imports have complete unique 24-player lineups',()=>{
  const api=root.RBUHistoricalExhibition,packs=root.RBUHistoricalPacks;
  // Keep the known catalog as a minimum, not a fixed total: adding verified
  // season packs should not break deployment, but removing existing packs must.
- const required=['141:2008','144:2019','142:2021','38:2001','142:all-time','33:2018','138:2020','142:2022'];
+ const required=['141:2008','144:2019','142:2021','38:2001','142:all-time','33:2018','138:2020','142:2022','97:2020'];
  const keys=packs.map(p=>p.teamUid+':'+p.year);
  assert.equal(new Set(keys).size,keys.length,'Duplicate team/year roster packs');
  for(const key of required)assert.ok(keys.includes(key),'Missing roster pack '+key);
@@ -190,11 +190,11 @@ test('broadcast graphics distinguish real scoring results and avoid inventing a 
 test('year picker resolves the real team UID and shows only available historical roster choices',()=>{
  const team={uid:142,name:'Georgia'},away=[],home=[];
  const g={gmlexh_fix:{away_team:12,home_team:19},gmlexh_roster_p0:away,gmlexh_roster_p1:home,gmlexhibition:1,rbCollegeExhibition:1};
- const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},ds_exists:(v,t)=>t===2?Array.isArray(v):!!v&&!Array.isArray(v),ds_map_find_value:(m,k)=>m?.[k],ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],gml_Script_s_get_team_by_id:(_a,_b,id)=>id===12?team:{uid:44,name:'BYU'},setInterval:()=>1,rb_college_exh_rosters(){away.push({fname:'Current'});home.push({fname:'Current'});}};
+ const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},ds_exists:(v,t)=>t===2?Array.isArray(v):!!v&&!Array.isArray(v),ds_map_find_value:(m,k)=>m?.[k],ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],gml_Script_s_get_team_by_id:(_a,_b,id)=>id===12?team:{uid:97,name:'BYU'},setInterval:()=>1,rb_college_exh_rosters(){away.push({fname:'Current'});home.push({fname:'Current'});}};
  for(const file of ['historical-rosters.js','historical-exhibition.js','exhibition-year-ui.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
  const ui=root.RBUExhibitionYearUI;
  assert.deepEqual(Array.from(ui.available(0),p=>p.year),[2022,2021,'all-time']);
- assert.equal(ui.available(1).length,0);assert.equal(ui.ready(),true);
+ assert.deepEqual(Array.from(ui.available(1),p=>p.year),[2020]);assert.equal(ui.ready(),true);
  assert.equal(ui.loadSelected().ok,true);
  // A leftover historical map from a previous choice cannot be silently called current.
  away[0].rb_expansion_historical_key=123;assert.equal(ui.loadSelected().ok,false);
@@ -210,4 +210,11 @@ test('native commentary names field goal attempts and conversions without confus
  ev(0);ev(3);ev(15);assert.equal(call('nogood'),true);assert.match(calls.at(-1).text,/Peyton Woodring misses the 48-yard attempt/);calls.at(-1).onend();
  c.gmldown=6;c.gmlkicking=0;ev(0);ev(5,{gmlpmap:{fname:'Lawson',lname:'Luckie'},gmloffense:1,gmlposition:3});ev(6);assert.equal(call('good'),true);assert.match(calls.at(-1).text,/Lawson Luckie gets in! The two-point conversion/);calls.at(-1).onend();
  c.gmlkicking=1;ev(0);ev(14);assert.equal(call('xpgood'),false);
+});
+
+
+test('2020 BYU uses the native team UID and official roster player identities',()=>{
+ const root={};for(const file of ['historical-rosters.js','historical-exhibition.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ const p=root.RBUHistoricalPacks.find(p=>p.teamUid===97&&p.year===2020), x=root.RBUHistoricalExhibition.validate(p);
+ assert.equal(x.players.length,24);assert.equal(x.players.find(v=>v.pos==='QB').name,'Zach Wilson');assert.equal(x.players.find(v=>v.pos==='RB').name,'Tyler Allgeier');assert.equal(x.players.find(v=>v.pos==='K').name,'Jake Oldroyd');
 });

@@ -2967,5 +2967,377 @@
       }
     }
   ]
+},
+{
+  "version": 1,
+  "year": 2020,
+  "teamUid": 97,
+  "teamName": "BYU",
+  "coverage": "historical",
+  "source": "https://byucougars.com/sports/football/roster/season/2020",
+  "depthChartSource": "https://www.si.com/college/byu/news/byu-football-releases-2020-depth-chart",
+  "ratingsMethod": "Editorial gameplay estimates, ages approximate; positions adapted to 24-slot engine. Selected season contributors, not a full depth chart.",
+  "players": [
+    {
+      "id": "97-2020-0",
+      "pos": "QB",
+      "first": "Zach",
+      "last": "Wilson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-1",
+      "pos": "RB",
+      "first": "Tyler",
+      "last": "Allgeier",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-2",
+      "pos": "WR",
+      "first": "Dax",
+      "last": "Milne",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-3",
+      "pos": "WR",
+      "first": "Gunner",
+      "last": "Romney",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-4",
+      "pos": "WR",
+      "first": "Neil",
+      "last": "Pau'u",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-5",
+      "pos": "TE",
+      "first": "Isaac",
+      "last": "Rex",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 7,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-6",
+      "pos": "OL",
+      "first": "Brady",
+      "last": "Christensen",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-7",
+      "pos": "OL",
+      "first": "Clark",
+      "last": "Barrington",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-8",
+      "pos": "OL",
+      "first": "James",
+      "last": "Empey",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-9",
+      "pos": "OL",
+      "first": "Tristen",
+      "last": "Hoge",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-10",
+      "pos": "OL",
+      "first": "Chandon",
+      "last": "Herring",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 4,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-11",
+      "pos": "DL",
+      "first": "Zac",
+      "last": "Dawe",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 6,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-12",
+      "pos": "DL",
+      "first": "Khyiris",
+      "last": "Tonga",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 10,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-13",
+      "pos": "DL",
+      "first": "Bracken",
+      "last": "El-Bakri",
+      "age": 24,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 5,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-14",
+      "pos": "DL",
+      "first": "Alden",
+      "last": "Tofa",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 6,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-15",
+      "pos": "OLB",
+      "first": "Max",
+      "last": "Tooley",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-16",
+      "pos": "OLB",
+      "first": "Isaiah",
+      "last": "Kaufusi",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-17",
+      "pos": "MLB",
+      "first": "Keenan",
+      "last": "Pili",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 7,
+        "strength": 9,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-18",
+      "pos": "DB",
+      "first": "Chris",
+      "last": "Wilcox",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 10,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-19",
+      "pos": "DB",
+      "first": "Keenan",
+      "last": "Ellis",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 7,
+        "skill": 8,
+        "stamina": 8
+      }
+    },
+    {
+      "id": "97-2020-20",
+      "pos": "S",
+      "first": "Troy",
+      "last": "Warner",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 8,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-21",
+      "pos": "S",
+      "first": "Zayne",
+      "last": "Anderson",
+      "age": 23,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 9,
+        "strength": 8,
+        "skill": 8,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-22",
+      "pos": "K",
+      "first": "Jake",
+      "last": "Oldroyd",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 3,
+        "strength": 7,
+        "skill": 10,
+        "stamina": 9
+      }
+    },
+    {
+      "id": "97-2020-23",
+      "pos": "P",
+      "first": "Ryan",
+      "last": "Rehkow",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://byucougars.com/sports/football/roster/season/2020",
+      "ratings": {
+        "speed": 3,
+        "strength": 8,
+        "skill": 9,
+        "stamina": 8
+      }
+    }
+  ]
 }
 ];})(window);
