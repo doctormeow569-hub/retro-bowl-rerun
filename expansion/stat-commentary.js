@@ -7,6 +7,8 @@
  let namedPlayer=null, pendingCatch=null, nativeDriven=false, passer='', lastCarrier='', eventController=null, eventState=-1, speechPriority=0, scoringSnapshot=null, carrierSnapshot=null, passInFlight=false, kickSnapshot=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const catchRotation={deep:0,short:0};
+ const callRotation={};
+ function rotateCall(key,lines){const i=callRotation[key]||0;callRotation[key]=i+1;return lines[i%lines.length];}
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
  function reset(c){nativeDriven=false;pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
  function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}speechPriority=0;}
@@ -129,8 +131,8 @@
    const i=catchRotation[category]++%lines.length;
    line=lines[i];
   }
-  else if(/\b(incomplete|couldnthang|falls|nobodythere|overthrown)\b/.test(k))line=fast?'That one falls incomplete.':'The pass is incomplete.';
-  else if(/\b(sacked|gotto)\b/.test(k))line=(qb||'The quarterback')+' is sacked!';
+  else if(/\b(incomplete|couldnthang|falls|nobodythere|overthrown)\b/.test(k))line=rotateCall('incomplete',['That one falls incomplete.','The pass is incomplete.','They cannot connect on that throw.','No completion on the play.','That pass goes unfinished.']);
+  else if(/\b(sacked|gotto)\b/.test(k))line=rotateCall('sack',[(qb||'The quarterback')+' is sacked!', 'The defense brings down '+(qb||'the quarterback')+'!',(qb||'The quarterback')+' goes down behind the line!']);
   else if(/\b(fumble|loose)\b/.test(k))line=(runner?runner+' loses the ball!':'The ball is loose!')+' Fumble!';
   else if(/\b(handsoff|upmiddle|givesback|keeping)\b/.test(k))line=offensiveName?offensiveName+' takes it.':'They keep it on the ground.';
   else if(state===4&&/\b(brought|biggain|dragged|wrapped|stopped|stuffed|nowhere|hit|down)\b/.test(k)&&runner)line=runner+(gain<0?' is stopped behind the line.':gain===0?' is stopped for no gain.':' is brought down'+(gain>0&&gain<=100?' after '+gain+' yards':'')+'.');
