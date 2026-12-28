@@ -17,6 +17,7 @@
  }
  function capture(controller,player,name,stats,cpuSide){
   const i=player?.gmloffense?0:1;
+  root.RBUStatCommentary?.capturePlayer?.(controller,player,name);
   try{
    const info=root.RBCScorebug?.inspect?.();
    if(!layout(profile(controller))||!info?.visible||root.RBC27?.online?.()||root.RBUPregame?.active?.()||!name||!stats){hide(i);return false;}
