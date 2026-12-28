@@ -37,6 +37,8 @@ jobs:
           cp expansion/broadcast-settings.js site/retro-bowl-ultimate/game/js/expansion-broadcast-settings.js
           cp expansion/pregame.js site/retro-bowl-ultimate/game/js/expansion-pregame.js
           cp expansion/broadcast-presentation.js site/retro-bowl-ultimate/game/js/expansion-broadcast-presentation.js
+          node --check expansion/coach-eras.js
+          cp expansion/coach-eras.js site/retro-bowl-ultimate/game/js/expansion-coach-eras.js
           node expansion/patch-coach-year.mjs site/retro-bowl-ultimate/game
           node expansion/patch-matchup-defaults.mjs site/retro-bowl-ultimate/game
           node --check site/retro-bowl-ultimate/game/js/p28b146f828aff5bc7fb6fd9a49491f451bb77e839768452da7b57d550ba393c3.js
@@ -62,7 +64,7 @@ jobs:
           html = p.read_text(encoding="utf-8")
           if html.count("</body>") != 1:
               raise SystemExit("Unexpected game HTML: refusing to patch")
-          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script><script src="js/expansion-historical-rosters.js"></script><script src="js/expansion-historical-exhibition.js"></script><script src="js/expansion-exhibition-year-ui.js"></script><script src="js/expansion-broadcast-presentation.js"></script><script src="js/expansion-stat-commentary.js"></script><script src="js/expansion-pregame.js"></script><script src="js/expansion-broadcast-settings.js"></script>\n</body>', 1)
+          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script><script src="js/expansion-historical-rosters.js"></script><script src="js/expansion-historical-exhibition.js"></script><script src="js/expansion-exhibition-year-ui.js"></script><script src="js/expansion-broadcast-presentation.js"></script><script src="js/expansion-stat-commentary.js"></script><script src="js/expansion-pregame.js"></script><script src="js/expansion-coach-eras.js"></script><script src="js/expansion-broadcast-settings.js"></script>\n</body>', 1)
           p.write_text(html, encoding="utf-8")
           PY
           cp expansion/host.html site/index.html
