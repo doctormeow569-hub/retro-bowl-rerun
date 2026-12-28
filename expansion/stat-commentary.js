@@ -6,6 +6,7 @@
  const crewProfiles={"cw":[1.04,1.06],"abc":[1.08,0.98],"espn":[1.12,0.94],"fox":[1.13,1.08],"cbs":[0.94,0.88],"nbc":[0.91,0.83],"tnt":[1.06,0.91],"usa":[1.02,1.12],"flosports":[1.17,1.16],"swactv":[1.09,1.19],"cfp":[0.98,0.92],"nflespn":[1.11,0.86],"nflfox":[1.15,1.02],"nflnbc":[0.89,0.79],"nfltnf":[1.01,0.97],"nflnetflix":[1.07,1.14],"classic-1990s":[0.92,1.01],"classic-2000s":[1.03,0.84],"classic-2010s":[1.05,0.96],"sec-style":[1.12,1.13],"big-ten-style":[0.97,1.04],"acc-style":[1.02,0.93]};
  let namedPlayer=null, pendingCatch=null, nativeDriven=false, passer='', lastCarrier='', eventController=null, eventState=-1, speechPriority=0, scoringSnapshot=null, carrierSnapshot=null, passInFlight=false, kickSnapshot=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
+ const catchRotation={deep:0,short:0};
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
  function reset(c){nativeDriven=false;pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
  function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}speechPriority=0;}
@@ -120,7 +121,14 @@
   }
   else if(/\b(heresthrow|letsfly|fires|quick)\b/.test(k))line=(qb||'The quarterback')+(fast?' fires downfield!':' releases the pass.');
   else if(/\b(backtothrow|deep|qbtrouble)\b/.test(k))line=(qb||'The quarterback')+(/qbtrouble/.test(k)?' is under pressure.':fast?' looking downfield.':' drops back to throw.');
-  else if(/\b(caught|gotit|whatagrab|hauls|makes|whatathrow|money|omg)\b/.test(k)&&S.passed&&state===5)line=offensiveName?(fast?'Caught by '+offensiveName+'!':offensiveName+' makes the catch.'):'Pass complete.';
+  else if(/\b(caught|gotit|whatagrab|hauls|makes|whatathrow|money|omg)\b/.test(k)&&S.passed&&state===5){
+   const receiver=offensiveName||'The receiver';
+   const deep=Number.isFinite(gain)&&gain>=20&&gain<=100;
+   const lines=deep?[receiver+' hauls it in downfield!', 'Big completion to '+receiver+'!', receiver+' comes down with the deep ball!', 'They connect downfield with '+receiver+'!', receiver+' secures a big gain!', 'The long pass finds '+receiver+'!']:[receiver+' makes the catch.', 'Complete to '+receiver+'.', receiver+' secures the pass.', 'They connect with '+receiver+'.', 'Caught by '+receiver+'!', receiver+' brings it in.'];
+   const category=deep?'deep':'short';
+   const i=catchRotation[category]++%lines.length;
+   line=lines[i];
+  }
   else if(/\b(incomplete|couldnthang|falls|nobodythere|overthrown)\b/.test(k))line=fast?'That one falls incomplete.':'The pass is incomplete.';
   else if(/\b(sacked|gotto)\b/.test(k))line=(qb||'The quarterback')+' is sacked!';
   else if(/\b(fumble|loose)\b/.test(k))line=(runner?runner+' loses the ball!':'The ball is loose!')+' Fumble!';
