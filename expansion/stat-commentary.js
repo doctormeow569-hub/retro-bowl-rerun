@@ -1,0 +1,76 @@
+/* Additional analyst: observed live plays only, native audio has priority.
+ * Browser speech synthesis is optional; the original recorded announcer remains.
+ */
+(function(root){
+ 'use strict';
+ let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
+ const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
+ function reset(c){current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
+ function interrupt(){if(speaking){try{root.speechSynthesis.cancel();}catch(_){}speaking=null;}}
+ function team(c,side){
+  try{const n=root.ds_map_find_value(c.gmlteam[side],'name');if(typeof n==='string'&&n.trim())return n.trim().slice(0,70);}catch(_){}
+  return side===0?'The visiting team':'The home team';
+ }
+ function speak(line,S,now){
+  if(!line||line===lastText||S.cur||speaking||now-lastAt<7500||now-(S.spokeAt||0)<350)return false;
+  if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return false;
+  try{
+   const u=new root.SpeechSynthesisUtterance(line);u.lang='en-US';u.rate=1.1;u.pitch=.92;u.volume=.85;
+   const voices=root.speechSynthesis.getVoices();const v=voices.find(x=>x.localService&&x.lang==='en-US')||voices.find(x=>x.lang==='en-US');
+   if(v)u.voice=v;
+   u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
+  }catch(_){speaking=null;return false;}
+ }
+ function observe(c,b,S,audioOn){
+  if(!enabled||!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online()||root.RBC27CareerStart?.practice?.()){
+   interrupt();if(!c||c!==current){reset(null);}return;
+  }
+  if(c!==current||!totals)reset(c);
+  const now=root.performance.now(),state=Number(b.gmlstate),down=Number(c.gmldown),q=Number(c.gmlquarter),side=Number(c.gmlpossession),yards=Number(c.gmlyards);
+  if(![0,1].includes(side))return;
+  const live=Number(c.gmlstate)===2,ordinary=down>=1&&down<=4&&!Number(c.gmlkicking);
+  if(!live||!ordinary){
+   if(play&&state===6&&play.side===side&&!play.finished){if(S.passed)play.passed=true;if(S.caught)play.caught=true;finish(play,state,b,c);}
+   return;
+  }
+  if(state===0){
+   if(play){play=null;}
+   const score=c.gmlteam_score||[0,0],t=totals[side],opp=totals[1-side],name=team(c,side);
+   const key=[q,side,down,c.gmlx_scrim,yards].join(':');
+   if(key===lastDown)return;
+   const candidates=[];
+   if(down===3&&t.thirdAttempts>=2)candidates.push(name+' has converted '+t.thirdMade+' of '+t.thirdAttempts+' observed third downs.');
+   if(t.passAttempts>=3)candidates.push(name+' has completed '+t.completions+' of '+t.passAttempts+' passes we have seen.');
+   if(t.interceptions>0)candidates.push(name+' has thrown '+t.interceptions+' interception'+(t.interceptions===1?'':'s')+' on the observed plays.');
+   if(t.explosives>=2)candidates.push(name+' already has '+t.explosives+' observed plays of twenty yards or more.');
+   if(q>=4&&Math.abs(score[0]-score[1])<=8)candidates.push('Just '+Math.abs(score[0]-score[1])+' points separate these teams in the fourth.');
+   if(q!==quarter&&q>=2)candidates.push('We have seen '+(t.snaps+opp.snaps)+' offensive snaps so far.');
+   if(down===3&&Number.isFinite(yards))candidates.push('Third down. They need '+Math.max(1,Math.round(yards))+' yards to move the chains.');
+   const line=candidates.find(v=>v!==lastText);
+   if(speak(line,S,now)){lastDown=key;quarter=q;}
+   return;
+  }
+  if([1,2,3,5].includes(state)&&!play){
+   play={side,down,need:yards,los:Number(c.gmlx_scrim),direction:Number(c.gmldrivedir)||1,passed:false,caught:false,finished:false,start:now};
+  }
+  if(!play||play.finished)return;
+  if(S.passed)play.passed=true;if(S.caught)play.caught=true;
+  if([4,6,7,8,9,11,13].includes(state)){finish(play,state,b,c);return;}
+  if(state===5&&play.caught&&now-play.start>1200){
+   const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
+   if(gain>=20&&gain<=100)speak('A big completion, already '+gain+' yards beyond the line of scrimmage!',S,now);
+  }
+ }
+ function finish(p,state,b,c){
+  p.finished=true;
+  const t=totals[p.side];t.snaps++;
+  if(p.passed){t.passAttempts++;if(state===9)t.interceptions++;else if(p.caught)t.completions++;}
+  const gain=(Number(b.gmlxdead??b.x)-p.los)*p.direction/20;
+  const valid=Number.isFinite(gain)&&Math.abs(gain)<=100;
+  const success=![7,9,11,13].includes(state);
+  if(success&&valid&&gain>=20)t.explosives++;
+  if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
+ }
+ root.RBUStatCommentary={observe,interrupt,setEnabled(v){enabled=!!v;if(!enabled)interrupt();},snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.addEventListener?.('pagehide',interrupt);
+})(window);
