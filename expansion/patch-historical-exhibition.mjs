@@ -17,6 +17,8 @@ patch('pe0e54eff250a5d42da8022798f1ddd9adffde582fcc2f844d3fb23cce2d2032d',[
         ds_map_set(native,'face_set',Number(ds_map_find_value(native,'rb_expansion_previous_face_set'))||0);
       }
       ds_map_set(native,'age',p.age);ds_map_set(native,'skin',clamp(p.skin,0,2));`],
+ ["      if(root.RBC27FaceScans)ds_map_set(native,'rb_facescan_id',root.RBC27FaceScans.playerId(p));",
+  "      if(historical)ds_map_set(native,'rb_facescan_id',p.rb_facescan_id||'');\n      else if(root.RBC27FaceScans)ds_map_set(native,'rb_facescan_id',root.RBC27FaceScans.playerId(p));"],
  ["      ds_map_set(native,'rb_h2h_even_roster',even?1:0);","      ds_map_set(native,'rb_h2h_even_roster',even?1:0);\n      ds_map_set(native,'rb_expansion_historical_key',historicalKey);"]
 ]);
 patch('p07af9e07400ad52ea81b5c0255052cfc7fc3543e63ecc153c5e2d85898be5d15',[
