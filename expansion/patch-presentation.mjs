@@ -5,26 +5,26 @@ const communityInvites=await resolveInvites();
 function patchSplash(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Splash anchor missing: "+old);s=s.replace(old,value)};
  replace('href="taz-network.png"','href="icons/expansion-mark.svg"');
- replace('aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM"','aria-label="Retro Bowl Expansion loading"');
+ replace('aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM"','aria-label="Drippz’s Retro Bowl Ultimate loading"');
  replace('src="taz-network.png"','src="icons/expansion-mark.svg"');
  replace('<h2>TAZ NETWORK</h2>','');
  replace('boot.querySelector(".rbu-card").style.display = "none";','boot.classList.add("rbu-resume");');
  replace('var min = seen ? 300 : 2200;','var min = seen ? 650 : 2200;');
 
  replace('<p class="rbu-sub">PRESENTS</p>','<p class="rbu-sub">EVERY LEVEL. EVERY ERA.</p>');
- replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">BY DRIPPZ 11</p>');
+ replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">BY DRIPPZ_11</p>');
  replace('<p class="rbu-by">ORIGINAL MOD BY TFM</p>','');
- replace('<h1>RETRO BOWL ULTIMATE</h1>','<h1>RETRO BOWL EXPANSION</h1>');
- replace('<title>Retro Bowl Ultimate</title>','<title>Retro Bowl Expansion</title>');
- replace('content="RB ULTIMATE"','content="RB EXPANSION"');
+ replace('<h1>RETRO BOWL ULTIMATE</h1>','<h1>DRIPPZ’S RETRO BOWL ULTIMATE</h1>');
+ replace('<title>Retro Bowl Ultimate</title>','<title>Drippz’s Retro Bowl Ultimate</title>');
+ replace('content="RB ULTIMATE"','content="DRIPPZ RBU"');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=crisp4">\n</head>');
  return s;
 }
 function patchMenu(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Menu anchor missing: "+old);s=s.replace(old,value)};
- replace('>RETRO BOWL ULTIMATE</h1>','>RETRO BOWL EXPANSION</h1>');
- replace('>BY JAXSON BUNCH</p>','>BY DRIPPZ 11</p>');
+ replace('>RETRO BOWL ULTIMATE</h1>','>DRIPPZ’S RETRO BOWL ULTIMATE</h1>');
+ replace('>BY JAXSON BUNCH</p>','>BY DRIPPZ_11</p>');
  replace('>TAZ NETWORK</span>','>THE GRIDIRON</span>');
  replace('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('ORIGINAL MOD<br>BY TFM','INSPIRED BY TFM<br>&amp; THEOKLAHOMAMAN');

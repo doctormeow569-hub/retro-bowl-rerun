@@ -75,6 +75,7 @@ jobs:
           p.write_text(html, encoding="utf-8")
           PY
           cp expansion/host.html site/index.html
+          node expansion/stamp-release.mjs site "$GITHUB_SHA"
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
