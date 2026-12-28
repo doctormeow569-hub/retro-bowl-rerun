@@ -4,7 +4,7 @@
 (function(root){
  'use strict';
  const crewProfiles={"cw":[1.04,1.06],"abc":[1.08,0.98],"espn":[1.12,0.94],"fox":[1.13,1.08],"cbs":[0.94,0.88],"nbc":[0.91,0.83],"tnt":[1.06,0.91],"usa":[1.02,1.12],"flosports":[1.17,1.16],"swactv":[1.09,1.19],"cfp":[0.98,0.92],"nflespn":[1.11,0.86],"nflfox":[1.15,1.02],"nflnbc":[0.89,0.79],"nfltnf":[1.01,0.97],"nflnetflix":[1.07,1.14],"classic-1990s":[0.92,1.01],"classic-2000s":[1.03,0.84],"classic-2010s":[1.05,0.96],"sec-style":[1.12,1.13],"big-ten-style":[0.97,1.04],"acc-style":[1.02,0.93]};
- let namedPlayer=null, pendingCatch=null;
+ let namedPlayer=null, pendingCatch=null, nativeDriven=false, passer=null, lastCarrier=null, eventController=null;
  let current=null, totals=null, play=null, lastAt=0,lastText='',speaking=null,enabled=true,lastDown='',quarter=0;
  const fresh=()=>({snaps:0,passAttempts:0,completions:0,interceptions:0,explosives:0,thirdAttempts:0,thirdMade:0});
  function reset(c){pendingCatch=null;namedPlayer=null;current=c;totals=[fresh(),fresh()];play=null;lastAt=0;lastText='';lastDown='';quarter=0;}
@@ -34,6 +34,38 @@
    u.onend=u.onerror=()=>{if(speaking===u)speaking=null;};speaking=u;lastText=line;lastAt=now;root.speechSynthesis.speak(u);return true;
   }catch(_){speaking=null;return false;}
  }
+ function playerName(p){
+  try{if(!p||!p.gmlpmap||p.gmlpmap===-4)return '';const first=root.ds_map_find_value(p.gmlpmap,'fname'),last=root.ds_map_find_value(p.gmlpmap,'lname');return [first,last].filter(x=>typeof x==='string'&&x.trim()).join(' ').trim();}catch(_){return '';}
+ }
+ function nativeEvent(c,b,st,prev,holder,S){
+  if(eventController!==c){eventController=c;passer=null;lastCarrier=null;}
+  if(st===0){passer=null;lastCarrier=null;}
+  if(holder&&Number(holder.gmlposition)===1&&holder.gmloffense)passer=holder;
+  if(holder&&st===5)lastCarrier=holder;
+ }
+ function nativeCall(keys,c,b,holder,S,stopAudio){
+  if(!enabled||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()||!root.speechSynthesis?.getVoices().length)return false;
+  if(current!==c||!totals)reset(c);
+  nativeDriven=true;
+  const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
+  if(![0,1].includes(side)||down<1||down>4||Number(c.gmlkicking))return false;
+  const name=playerName(holder), qb=playerName(passer), receiver=playerName(lastCarrier), offense=team(c,side);
+  const profile=root.RBUBroadcastPresentation?.profileFor(root.RBCScorebug?.inspect?.()?.game)||'espn';
+  const style=crewProfiles[profile]||crewProfiles.espn, fast=style[0]>1.05, energy=intensity(c);
+  const gain=Math.round((Number(b.x)-Number(c.gmlx_scrim))*(Number(c.gmldrivedir)||1)/20);
+  let line='';
+  if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(holder&&!holder.gmloffense&&name?' by '+name:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
+  else if(/\b(td[123]|t_a|t_in|t_six|t_house|t_end|t_scores|t_what)\b/.test(k))line=(name||receiver? (name||receiver)+', ':'')+'touchdown, '+offense+'!'+(gain>0&&gain<=100?' From '+gain+' yards out.':'');
+  else if(/\b(heresthrow|letsfly|fires|quick)\b/.test(k))line=(qb||'The quarterback')+(fast?' fires downfield!':' releases the pass.');
+  else if(/\b(backtothrow|deep)\b/.test(k))line=(qb||name||'The quarterback')+(fast?' looking downfield.':' drops back to throw.');
+  else if(/\b(caught|gotit|whatagrab|hauls|makes|whatathrow|money|omg)\b/.test(k)&&S.passed)line=name?(fast?'Caught by '+name+'!':name+' makes the catch.'):'Pass complete.';
+  else if(/\b(incomplete|couldnthang|falls|nobodythere|overthrown)\b/.test(k))line=fast?'That one falls incomplete.':'The pass is incomplete.';
+  else if(/\b(sacked|gotto)\b/.test(k))line=(qb||name||'The quarterback')+' is sacked!';
+  else if(/\b(fumble|loose)\b/.test(k))line='The ball is loose! Fumble!';
+  else if(/\b(handsoff|upmiddle|givesback|keeping)\b/.test(k))line=name?name+' takes it.':'They keep it on the ground.';
+  if(!line)return false;
+  stopAudio();interrupt();return speak(line,S,root.performance.now(),profile,false,true,true);
+ }
  function observe(c,b,S,audioOn){
   if(!enabled||!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online()||root.RBC27CareerStart?.practice?.()){
    interrupt();if(!c||c!==current){reset(null);}return;
@@ -42,7 +74,7 @@
   const now=root.performance.now(),state=Number(b.gmlstate),down=Number(c.gmldown),q=Number(c.gmlquarter),side=Number(c.gmlpossession),yards=Number(c.gmlyards);
   if(![0,1].includes(side))return;
   const live=Number(c.gmlstate)===2,ordinary=down>=1&&down<=4&&!Number(c.gmlkicking);
-  if(play&&!play.finished&&state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true,true);finish(play,state,b,c);pendingCatch=null;return;}
+  if(play&&!play.finished&&state===9){if(!nativeDriven){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true,true);}finish(play,state,b,c);pendingCatch=null;return;}
   if(!live||!ordinary){
    if(play&&state===6&&play.side===side&&!play.finished){if(S.passed)play.passed=true;if(S.caught)play.caught=true;finish(play,state,b,c);}
    return;
@@ -70,10 +102,10 @@
   if(!play||play.finished)return;
   if(pendingCatch&&now-pendingCatch.at<850&&!S.cur&&!speaking){if(speak(pendingCatch.line,S,now,null,false,true))pendingCatch=null;}
   if(pendingCatch&&now-pendingCatch.at>=850)pendingCatch=null;
-  if(S.passed&&!play.passed){play.passed=true;speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
-  if(S.caught&&!play.caught){play.caught=true;interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; const line=receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.');if(!speak(line,S,now,null,false,true))pendingCatch={line,at:now};}
-  if([4,6,7,8,9,11,13].includes(state)){pendingCatch=null;if(state===9){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
-  if(state===5&&play.caught&&now-play.start>1200){
+  if(S.passed&&!play.passed){play.passed=true;if(!nativeDriven)speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
+  if(S.caught&&!play.caught){play.caught=true;if(!nativeDriven){interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; const line=receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.');if(!speak(line,S,now,null,false,true))pendingCatch={line,at:now};}}
+  if([4,6,7,8,9,11,13].includes(state)){pendingCatch=null;if(state===9&&!nativeDriven){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
+  if(!nativeDriven&&state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
    if(gain>=20&&gain<=100)speak('A big completion, already '+gain+' yards beyond the line of scrimmage!',S,now);
   }
@@ -88,6 +120,6 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={observe,interrupt,capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},crewProfiles,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={observe,interrupt,nativeEvent,nativeCall,playerName,capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile){if(!enabled)return false;interrupt();return speak(line,root.rbuCommentary||{},root.performance.now(),profile,true);},setEnabled(v){enabled=!!v;if(!enabled)interrupt();},crewProfiles,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  root.addEventListener?.('pagehide',interrupt);
 })(window);
