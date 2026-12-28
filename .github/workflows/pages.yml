@@ -76,6 +76,16 @@ jobs:
           PY
           cp expansion/host.html site/index.html
           node expansion/stamp-release.mjs site "$GITHUB_SHA"
+          # Foundation smoke checks: verify the actual packaged entry points.
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("site")
+          game = root / "retro-bowl-ultimate/game"
+          for p in (root/"index.html", game/"index.html", game/"js/menu.js", game/"expansion-menu.css", game/"icons/expansion-players.png"):
+              assert p.is_file() and p.stat().st_size > 0, f"Missing packaged asset: {p}"
+          assert "RETRO BOWL EXPANSION" in (game/"index.html").read_text().upper(), "Game branding missing"
+          assert "RETRO BOWL EXPANSION" in (game/"js/menu.js").read_text().upper(), "Menu branding missing"
+          PY
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
