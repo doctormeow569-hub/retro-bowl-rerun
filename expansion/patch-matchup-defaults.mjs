@@ -9,3 +9,15 @@ patch('p28b146f828aff5bc7fb6fd9a49491f451bb77e839768452da7b57d550ba393c3',[
 patch('p9f66610cae812eb58c6a2ffda78a0a3134ddf1d4b8b92fdb29a7f13b21829457',[
  ["      gml_Script_btn_click_exhibition_start(m, m);","      gml_Script_btn_click_exhibition_start(m, m);\n      try {\n        const g=window.global;\n        if(!window.RBC27.online()&&g?.gmlexhibition&&g.rbCollegeExhibition&&window.ds_exists(g.gmlexh_fix,1)){\n          const masterNow=window.RBC27.master();\n          const teams=masterNow?.gmlteamlist;\n          let georgia=false,tech=false;\n          if(window.ds_exists(teams,2))for(let i=0;i<window.ds_list_size(teams);i++){const t=window.ds_list_find_value(teams,i);const id=Number(window.ds_map_find_value(t,'uid'));if(id===142)georgia=true;if(id===36)tech=true;}\n          if(georgia&&tech){window.ds_map_set(g.gmlexh_fix,'away_team',142);window.ds_map_set(g.gmlexh_fix,'home_team',36);g.gmlexh_use_roster_p0=true;g.gmlexh_use_roster_p1=true;}\n        }\n      }catch(e){console.warn('College exhibition defaults unavailable',e);}"]
 ]);
+
+// Install the room renderer before the runner consumes JSON_game on window load.
+// Reuse the existing stylesheet so both assets receive content hashes at release.
+const htmlPath=join(base,'index.html');
+const html=readFileSync(htmlPath,'utf8');
+const tag='<script src="js/expansion-exhibition-matchup.js"></script>';
+if(html.split('</body>').length!==2 || html.includes(tag))throw Error('Matchup script anchor changed');
+const source=name=>readFileSync(new URL('./'+name,import.meta.url),'utf8');
+writeFileSync(join(base,'js','expansion-exhibition-matchup.js'),source('exhibition-matchup.js'));
+const stylePath=join(base,'expansion-menu.css');
+writeFileSync(stylePath,readFileSync(stylePath,'utf8')+'\n'+source('exhibition-matchup.css'));
+writeFileSync(htmlPath,html.replace('</body>',tag+'\n</body>'));

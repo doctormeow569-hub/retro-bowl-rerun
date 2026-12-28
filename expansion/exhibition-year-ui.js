@@ -5,7 +5,7 @@
  const R=root.RBC27,api=root.RBUHistoricalExhibition;
  if(!R||typeof R.hook!=='function'||!api||root.RBUExhibitionYearUI)return;
  const CURRENT=2026,years=[CURRENT,CURRENT],teamIds=[null,null];
- let panel=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,showMissing=false,error='';
+ let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,showMissing=false,error='';
  const css=(e,v)=>Object.assign(e.style,v);
  const node=(tag,text,style)=>{const e=root.document.createElement(tag);if(text!=null)e.textContent=text;if(style)css(e,style);return e;};
  const fixtureId=i=>{try{return Number(root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team'));}catch(_){return -1;}};
@@ -36,8 +36,13 @@
  }
  function seasonText(y){return y==='all-time'?'ALL-TIME':y===CURRENT?'CURRENT':String(y);}
  function button(label,fn){const e=node('button',label,{background:'linear-gradient(135deg,#23375b,#221a39)',color:'#f7f9ff',border:'2px solid #a9bfe7',borderRadius:'5px',boxShadow:'0 3px 0 #080d21',font:'inherit',cursor:'pointer',padding:'10px 12px',minHeight:'44px',outlineOffset:'3px'});e.type='button';e.onclick=fn;return e;}
- function close(){if(picker)picker.style.display='none';selects[side]?.focus?.();error='';}
- function open(i){side=i;preview=years[i];showMissing=false;error='';picker.style.display='flex';refresh();picker.querySelector('[aria-pressed=true]')?.focus();}
+ function close(returnFocus=true){
+  if(picker)picker.style.display='none';
+  if(bar)bar.inert=false;
+  if(returnFocus)selects[side]?.focus?.();
+  error='';
+ }
+ function open(i){side=i;preview=years[i];showMissing=false;error='';bar.inert=true;picker.style.display='flex';picker.scrollTop=0;refresh();picker.querySelector('[aria-pressed=true]')?.focus();}
  function apply(){
   const old=years[side];years[side]=preview;
   const result=loadSelected();
@@ -45,6 +50,7 @@
    years[side]=old;sync();try{root.global.rbCollegeExhibitionRosterDirty=true;}catch(_){}
    error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();return;
   }
+  root.RBUExhibitionMatchup?.refreshRatings();
   close();refresh();
  }
  function refresh(){
@@ -53,12 +59,12 @@
   if(!picker||picker.style.display==='none')return;
   const choices=available(side);if(preview!==CURRENT&&!pack(side,preview))preview=CURRENT;
   picker.replaceChildren();
-  const t=nativeTeam(side);let name='';try{if(t)name=root.ds_map_find_value(t,'name');}catch(_){}
+  const t=nativeTeam(side);let name='';try{if(t!=null)name=root.ds_map_find_value(t,'name');}catch(_){}
   const header=node('div',null,{display:'flex',gap:'12px',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'});
   const heading=node('h1',String(name|| (side===0?'AWAY TEAM':'HOME TEAM')).toUpperCase(),{fontSize:'clamp(20px,3vw,36px)',margin:'0',lineHeight:'1.25',overflowWrap:'anywhere'});
   header.appendChild(heading);header.appendChild(button('BACK',close));picker.appendChild(header);
   picker.appendChild(node('div',(side===0?'AWAY':'HOME')+' • SELECT ROSTER SEASON',{color:'#e7ca80',fontSize:'clamp(11px,1.4vw,16px)'}));
-  const layout=node('div',null,{display:'flex',flexWrap:'wrap',gap:'clamp(12px,2vw,24px)',flex:'1',minHeight:'0',alignItems:'stretch'});
+  const layout=node('div',null,{display:'flex',flexWrap:'wrap',gap:'clamp(12px,2vw,24px)',flex:'1 0 auto',alignItems:'stretch'});
   const left=node('section',null,{flex:'1 1 240px',minWidth:'0',display:'flex',flexDirection:'column',gap:'12px',padding:'12px',background:'#10162cba',border:'1px solid #6c83ba',borderRadius:'9px'});
   left.appendChild(node('h2','AVAILABLE SEASONS',{fontSize:'clamp(12px,1.5vw,18px)',margin:'0',color:'#dce9ff'}));
   const grid=node('div',null,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(105px,1fr))',gap:'10px'});
@@ -86,15 +92,37 @@
     item.appendChild(node('span',p.first+' '+p.last+(p.origin==='fictional'?' (fictional)':''),{color:'#fff',fontSize:'clamp(10px,1.2vw,14px)',overflowWrap:'anywhere'}));list.appendChild(item);
    }
    right.appendChild(list);right.appendChild(node('div','Game ratings are editorial estimates.',{fontSize:'11px',color:'#bbc6dd'}));
-  }else right.appendChild(node('p','Use the current native team roster.',{fontSize:'14px',lineHeight:'1.5',color:'#dce9ff'}));
+  }else right.appendChild(node('p','Use this team’s current roster.',{fontSize:'14px',lineHeight:'1.5',color:'#dce9ff'}));
   layout.appendChild(right);picker.appendChild(layout);
   notice=node('div',error||'',{fontSize:'12px',color:'#ffd2ca',lineHeight:'1.4'});notice.setAttribute('role','status');picker.appendChild(notice);
   const use=button('USE '+seasonText(preview)+' ROSTER',apply);css(use,{background:'#f1d38d',color:'#17203a',borderColor:'#fff2c5',alignSelf:'stretch',fontSize:'clamp(13px,1.5vw,18px)'});picker.appendChild(use);
  }
+ // The game canvas is centered at a fixed aspect ratio. Anchor the buttons to
+ // its actual bounds, including when the device rotates or exits fullscreen.
+ function alignBar(){
+  if(!bar)return;
+  const rect=root.document.getElementById('canvas')?.getBoundingClientRect();
+  if(!rect?.width||!rect.height)return;
+  css(bar,{top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
+ }
  function mount(){
-  panel=node('div',null,{position:'fixed',inset:'0',zIndex:'99989',pointerEvents:'none',font:'bold clamp(10px,1.5vw,20px) RBUBoot,monospace'});
-  panel.setAttribute('aria-label','Exhibition season selection');
-  for(let i=0;i<2;i++){const e=button((i===0?'AWAY':'HOME')+' • CURRENT',()=>open(i));css(e,{position:'absolute',bottom:'17%',left:i===0?'9%':'auto',right:i===1?'9%':'auto',pointerEvents:'auto',fontSize:'clamp(9px,1.2vw,15px)',maxWidth:'26vw',minHeight:'30px',padding:'6px 10px',borderRadius:'8px',background:'linear-gradient(135deg,#142747,#30204f)',border:'1px solid #a9bfe7',boxShadow:'0 2px 10px #05081788',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});selects.push(e);panel.appendChild(e);}
+  panel=node('div');panel.id='rbe-seasons';
+  bar=node('div');bar.className='rbe-years';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','Exhibition season selection');
+  for(let i=0;i<2;i++){
+   const e=node('button');e.type='button';
+   e.setAttribute('aria-haspopup','dialog');
+   e.onclick=()=>open(i);
+   selects.push(e);bar.appendChild(e);
+  }
+  panel.appendChild(bar);
+  for(const k of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown','keyup','keypress']){
+   panel.addEventListener(k,event=>event.stopPropagation());
+  }
+  root.addEventListener('resize',alignBar);
+  const canvas=root.document.getElementById('canvas');
+  if(canvas && root.ResizeObserver)new root.ResizeObserver(alignBar).observe(canvas);
   picker=node('div',null,{position:'absolute',inset:'0',display:'none',flexDirection:'column',gap:'12px',padding:'clamp(12px,3vw,32px)',boxSizing:'border-box',background:'radial-gradient(ellipse at 14% 21%,#8b42bb55,transparent 52%),radial-gradient(ellipse at 85% 74%,#2466b965,transparent 50%),radial-gradient(circle at 19% 31%,#f5f6ff 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#ccdfff 0 1px,transparent 1.7px),radial-gradient(circle at 39% 82%,#d9bfff 0 .8px,transparent 1.5px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)',backgroundSize:'auto,auto,73px 67px,113px 97px,47px 59px,auto',color:'#fff',pointerEvents:'auto',overflowY:'auto'});
   picker.setAttribute('role','dialog');picker.setAttribute('aria-modal','true');picker.setAttribute('aria-label','Select historical roster season');
   picker.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){const buttons=[...picker.querySelectorAll('button:not([disabled])')];if(!buttons.length)return;if(e.shiftKey&&root.document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&root.document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}}});
@@ -106,8 +134,25 @@
   return native.apply(this,arguments);
  });
  function tick(){
-  const active=setup();if(active&&!wasSetup){years.fill(CURRENT);teamIds.fill(null);if(!panel)mount();close();refresh();}
-  if(panel)panel.style.display=active?'block':'none';
+  const active=setup(),g=root.global;
+  const current=g?.gmlexhibition && g.rbCollegeExhibition ? g.rbCollegeExhibitionSnapshot || g.gmlexh_fix : null;
+  // Team, roster and options rooms are part of the same exhibition. Only
+  // reset both selections for a new session. sync() handles one changed team.
+  if(current!==session){
+   session=current;years.fill(CURRENT);teamIds.fill(null);last='';
+   api.clear(0);api.clear(1);
+   if(panel)close(false);
+  }
+  if(active!==wasSetup){
+   if(active && !panel)mount();
+   if(panel){
+    close(false);panel.style.display=active?'block':'none';
+    root.document.documentElement.classList.toggle('rbe-exhibition',active);
+    // Avoid the host's floating update button covering the home season.
+    if(root.parent!==root)root.parent.postMessage({rbeExhibition:active},root.location.origin);
+   }
+   if(active){alignBar();refresh();}
+  }
   if(active){const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}}
   wasSetup=active;
  }

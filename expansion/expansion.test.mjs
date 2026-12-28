@@ -218,3 +218,102 @@ test('2020 BYU uses the native team UID and official roster player identities',(
  const p=root.RBUHistoricalPacks.find(p=>p.teamUid===97&&p.year===2020), x=root.RBUHistoricalExhibition.validate(p);
  assert.equal(x.players.length,24);assert.equal(x.players.find(v=>v.pos==='QB').name,'Zach Wilson');assert.equal(x.players.find(v=>v.pos==='RB').name,'Tyler Allgeier');assert.equal(x.players.find(v=>v.pos==='K').name,'Jake Oldroyd');
 });
+
+test('Exhibition skins live room controls, preserves their actions and leaves other rooms alone',()=>{
+ const buttons=[100785,100790,100791,100792,100793,100794,100796,100797,100798,100799,100802,100803,100804,109904,109905,109906];
+ const calls=[],labels=[],stars=[],instances=new Map();
+ const native=inst=>calls.push(inst.id);
+ const controller={pName:'obj_rm_exhibition',DrawGUI:native};
+ const objects=[controller,{DrawGUI:native},{DrawGUI:native},{DrawGUI:native}];
+ const pInstances=[];
+ const click=()=>true;
+ function add(id,index){
+  const width=id===100790?74:id===100796||id===100785?33:65;
+  const item={id,x:id===100785?8:id===100796?48:0,y:id===100785||id===100796?232:0,visible:id!==100802,gmltext:'Test',gmltitle:'Ball 1',gmlactive:true,
+   image_xscale:1,get sprite_width(){return width*this.image_xscale;},sprite_height:33,gmlonClickAction:click};
+  instances.set(id,item);pInstances.push({id,index});
+ }
+ buttons.forEach(id=>add(id,1));
+ for(const id of [100786,100787])add(id,2);
+ for(const id of [100784,100788,100789,100800,100801])add(id,3);
+ const scene={gmlteam0:{name:'Georgia'},gmlteam1:{name:'Georgia Tech'},gmloffense:[8,6],gmldefense:[9,5]};
+ let online=true;
+ const root={
+  JSON_game:{GMRooms:[{pName:'rm_exhibition',pInstances}],GMObjects:objects},
+  RBC27:{online:()=>online,master:()=>({})},global:{gmlexhibition:true,rbCollegeExhibition:true},
+  yyInst:(_a,_b,id)=>instances.get(id),YYASSET_REF:id=>id,ds_map_find_value:(map,k)=>map[k],
+  draw_rectangle_color(){},draw_set_font(){},draw_set_halign(){},draw_set_valign(){},
+  gml_Script_s_str:(_a,_b,s)=>s.slice(3),gml_Script_string_hd_width:(_a,_b,s)=>s.length*8,
+  gml_Script_draw_hd_text_transformed_color:(_a,_b,x,y,s)=>labels.push([s,x,y]),
+  draw_sprite_ext:(_a,sprite,value)=>{if(sprite===0x01000073)stars.push(value);},
+  gml_Script_s_get_team_offense_exh:()=>4,gml_Script_s_get_team_defense_exh:()=>7
+ };
+ runInNewContext(readFileSync(new URL('./exhibition-matchup.js',import.meta.url),'utf8'),{window:root});
+ controller.DrawGUIBegin(scene,scene);
+ assert.equal(instances.get(100799).x,0);
+ online=false;
+ controller.DrawGUIBegin(scene,scene);controller.DrawGUI(scene,scene);
+ for(const {id,index} of pInstances)if(instances.get(id).visible)objects[index].DrawGUI(instances.get(id));
+ assert.deepEqual(calls,[100786,100787],'uniform sprites must still draw through the native shader');
+ objects[1].DrawGUI({id:100799});
+ assert.equal(calls.at(-1),100799,'a different room instance must keep its own draw event');
+ assert.deepEqual(stars,[8,9,6,5]);
+ assert.ok(labels.some(([s])=>s==='VS')&&labels.some(([s])=>s==='PLAY'));
+ assert.ok(labels.filter(([s])=>s==='DEFENSE'||s==='OFFENSE').every(([,x,y])=>y>185&&y<220));
+ const live=buttons.map(id=>instances.get(id)).filter(item=>item.visible);
+ for(const a of live){
+  assert.equal(a.gmlonClickAction,click);
+  assert.ok(a.x>=0 && a.y>=0 && a.x+a.sprite_width<=480 && a.y+a.sprite_height<=270);
+  for(const b of live)if(a!==b)assert.ok(a.x+a.sprite_width<=b.x||b.x+b.sprite_width<=a.x||
+   a.y+a.sprite_height<=b.y||b.y+b.sprite_height<=a.y,'Overlapping controls '+a.id+' and '+b.id);
+ }
+ root.RBUExhibitionMatchup.refreshRatings();
+ assert.deepEqual(scene.gmloffense,[4,4]);assert.deepEqual(scene.gmldefense,[7,7]);
+});
+
+test('Season controls track the canvas and keep the unchanged team through navigation',()=>{
+ const rect={left:82,top:0,width:1744,height:981};
+ let tick,room='rm_exhibition',resize;
+ function element(){
+  return {style:{},children:[],setAttribute(){},addEventListener(){},querySelector(){return null;},
+   appendChild(child){this.children.push(child);},replaceChildren(){this.children=[];}};
+ }
+ const fixture={away_team:142,home_team:97};
+ const body=element(),g={gmlexh_fix:fixture,gmlexhibition:true,rbCollegeExhibition:true,rbCollegeExhibitionSnapshot:{}};
+ const selected=[null,null];
+ const root={global:g,RBC27:{online:()=>false,master:()=>({}),hook(){}},
+  RBUHistoricalExhibition:{
+   summary:i=>selected[i],select:(i,p)=>selected[i]=p,clear:i=>selected[i]=null,verifyLoaded:()=>({ok:true})},
+  g_pBuiltIn:{get_current_room:()=>room},room_get_name:r=>r,
+  ds_map_find_value:(m,k)=>m[k],ds_exists:()=>true,
+  gml_Script_s_get_team_by_id:(_a,_b,uid)=>({uid,name:'Team '+uid}),
+  rb_college_exh_rosters(){},
+  setInterval(fn){tick=fn;},addEventListener(k,fn){if(k==='resize')resize=fn;},
+  document:{createElement:element,body,documentElement:{classList:{toggle(){}}},
+   getElementById:()=>({getBoundingClientRect:()=>rect})}};
+ root.parent=root;
+ for(const file of ['historical-rosters.js','exhibition-year-ui.js'])
+  runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ tick();
+ const panel=body.children[0], [bar,picker]=panel.children;
+ assert.equal(bar.style.left,'82px');assert.equal(bar.style.width,'1744px');
+ Object.assign(rect,{left:0,top:60,width:1920,height:1080});resize();
+ assert.equal(bar.style.top,'60px');assert.equal(bar.style.width,'1920px');
+ function click(box,text){
+  const find=node=>node.textContent===text?node:node.children.map(find).find(Boolean);
+  const button=find(box);assert.ok(button,'Missing '+text);button.onclick();
+ }
+ function choose(i,year){
+  bar.children[i].onclick();assert.ok(bar.inert);
+  click(picker,String(year));click(picker,'USE '+year+' ROSTER');assert.ok(!bar.inert);
+ }
+ choose(0,2022);choose(1,2020);tick();
+ const years=()=>Array.from(root.RBUExhibitionYearUI.years());
+ assert.deepEqual(years(),[2022,2020]);
+ room='rm_options_exh';tick();assert.equal(panel.style.display,'none');
+ room='rm_exhibition';tick();assert.deepEqual(years(),[2022,2020]);
+ fixture.away_team=36;tick();assert.deepEqual(years(),[2026,2020]);
+ assert.equal(selected[0],null);assert.equal(selected[1].year,2020);
+ g.rbCollegeExhibitionSnapshot={};tick();assert.deepEqual(years(),[2026,2026]);
+ assert.deepEqual(selected,[null,null]);
+});
