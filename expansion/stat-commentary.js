@@ -127,7 +127,7 @@
   if(!line)return !!(speaking&&speechPriority>=2&&speechPriority>=pri);
   // A second action call can arrive in the same frame as a catch. Don't cut
   // the player's name off for incidental running commentary.
-  if(speaking&&speechPriority===pri&&pri<3&&root.performance.now()-lastAt<350)return true;
+  if(speaking&&speechPriority===pri&&pri<3&&root.performance.now()-lastAt<350&&!(offensiveName&&line.includes(offensiveName)&&!lastText.includes(offensiveName)))return true;
   stopAudio();interrupt();const handled=speak(line,S,root.performance.now(),profile,false,true,true,pri);
   if(handled)nativeDriven=true;
   return handled;
@@ -168,8 +168,8 @@
   if(!play||play.finished)return;
   if(pendingCatch&&now-pendingCatch.at<850&&!S.cur&&!speaking){if(speak(pendingCatch.line,S,now,null,false,true))pendingCatch=null;}
   if(pendingCatch&&now-pendingCatch.at>=850)pendingCatch=null;
-  if(S.passed&&!play.passed){play.passed=true;if(!nativeDriven)speak(intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
-  if(S.caught&&!play.caught){play.caught=true;if(!nativeDriven){interrupt();const receiver=namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null; const line=receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.');if(!speak(line,S,now,null,false,true))pendingCatch={line,at:now};}}
+  if(S.passed&&!play.passed){play.passed=true;if(!nativeDriven)speak(passer?passer+' releases the pass.':intensity(c)>=.85?'Looking downfield! The pass is away!':'The pass is away.',S,now,null,false,true);}
+  if(S.caught&&!play.caught){play.caught=true;if(!nativeDriven){interrupt();const receiver=carrierSnapshot?.side===side&&carrierSnapshot.kind==='catch'?carrierSnapshot.name:(namedPlayer?.controller===c&&now-namedPlayer.at<350&&namedPlayer.player?.gmloffense?namedPlayer.name:null); const line=receiver?(intensity(c)>=.85?'Caught by '+receiver+'!':'Completion to '+receiver+'.'):(intensity(c)>=.85?'Caught! Here we go!':'Makes the catch.');if(!speak(line,S,now,null,false,true))pendingCatch={line,at:now};}}
   if([4,6,7,8,9,11,13].includes(state)){pendingCatch=null;if(state===9&&!nativeDriven){interrupt();speak(intensity(c)>=.85?'INTERCEPTED! A huge turnover!':'That pass is intercepted.',S,now,null,false,true);}finish(play,state,b,c);return;}
   if(!nativeDriven&&state===5&&play.caught&&now-play.start>1200){
    const gain=Math.floor((Number(b.x)-play.los)*play.direction/20);
