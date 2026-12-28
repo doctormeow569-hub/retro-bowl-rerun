@@ -10,4 +10,6 @@ replace('now-S.lineupAt<2500||now-(S.spokeAt||0)<2500||now-(S.filledAt||-1e9)<22
 replace('var loud=hype(keys);','root.RBUStatCommentary?.interrupt();\n  var loud=hype(keys);');
 replace('function stop(){\n  var c=S.cur;','function stop(){\n  root.RBUStatCommentary?.interrupt();\n  var c=S.cur;');
 replace('setInterval(function(){ try{ watch(); }catch(e){ S.err=\'watch \'+(e&&e.stack||e); } },60);','setInterval(function(){ try{ watch(); root.RBUStatCommentary?.observe(match(),ball(),S,enabled()); }catch(e){ S.err=\'watch \'+(e&&e.stack||e); } },60);');
+replace("var chance=0.12, m=match();","var chance=0.12, m=match(); if(m&&m.gmlteam_score&&Math.abs(num(m.gmlteam_score[0])-num(m.gmlteam_score[1]))>=28)return false;");
+replace("if(st!==S.state) result(st);","if(st!==S.state){root.RBUStatCommentary?.nativeEvent?.(m,b,st,S.state,carrier(b),S); result(st);}");
 writeFileSync(path,s);
