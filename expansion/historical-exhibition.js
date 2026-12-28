@@ -1,4 +1,4 @@
-/* Experimental historical exhibition packs. No built-in roster data yet.
+/* Historical and all-time exhibition packs.
    Uses the native temporary roster loader, not dynasty save tables. */
 (function(root){
  'use strict';
@@ -6,7 +6,7 @@
  const selected=[null,null];let serial=0;
  const stats=['speed','strength','skill','stamina'];
  function validate(pack){
-  if(!pack||pack.version!==1||!Number.isInteger(pack.year)||pack.year<1998||pack.year>2026||!Number.isSafeInteger(pack.teamUid)||pack.teamUid<0||typeof pack.teamName!=='string'||!pack.teamName.trim()||!['historical','mixed','fictional'].includes(pack.coverage)||!Array.isArray(pack.players)||pack.players.length!==24)throw Error('Invalid roster pack (24 players required)');
+  if(!pack||pack.version!==1||(pack.year!=='all-time'&&(!Number.isInteger(pack.year)||pack.year<1998||pack.year>2026))||!Number.isSafeInteger(pack.teamUid)||pack.teamUid<0||typeof pack.teamName!=='string'||!pack.teamName.trim()||!['historical','mixed','fictional'].includes(pack.coverage)||!Array.isArray(pack.players)||pack.players.length!==24)throw Error('Invalid roster pack (24 players required)');
   const ids=new Set();
   const counts=Object.create(null);
   const players=pack.players.map(p=>{
