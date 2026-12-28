@@ -20,7 +20,7 @@
  function seasonText(y){return y==='all-time'?'ALL-TIME':y===2026?'2026 (CURRENT)':String(y);}
  let picker=null,side=0;
  const css=(e,v)=>Object.assign(e.style,v);
- function button(label,fn){const e=root.document.createElement('button');e.type='button';e.textContent=label;css(e,{background:'#36264e',color:'#fff',border:'3px solid white',borderRadius:'5px',boxShadow:'-3px 4px #777',font:'inherit',cursor:'pointer',padding:'8px'});e.onclick=fn;return e;}
+ function button(label,fn){const e=root.document.createElement('button');e.type='button';e.textContent=label;css(e,{background:'linear-gradient(135deg,#273658,#201b38)',color:'#fff',border:'2px solid #a9bfe7',borderRadius:'3px',boxShadow:'0 3px 0 #080d21',font:'inherit',cursor:'pointer',padding:'8px'});e.onclick=fn;return e;}
  function close(){if(picker)picker.style.display='none';}
  function open(i){side=i;picker.style.display='flex';refresh();}
  function refresh(){
@@ -32,10 +32,10 @@
   let name='';try{const m=R.master(),t=root.gml_Script_s_get_team_by_id(m,m,uid(side));name=root.ds_map_find_value(t,'name')||'';}catch(_){}
   const heading=root.document.createElement('div');heading.textContent=String(name|| (side===0?'AWAY TEAM':'HOME TEAM')).toUpperCase();css(heading,{fontSize:'clamp(20px,4vw,48px)',textAlign:'center'});picker.appendChild(heading);
   const sub=root.document.createElement('div');sub.textContent='PICK A YEAR';css(sub,{color:'#f4d477',textAlign:'center',fontSize:'clamp(12px,2vw,24px)'});picker.appendChild(sub);
-  const grid=root.document.createElement('div');css(grid,{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:'clamp(5px,1vw,14px)',width:'100%',flex:'1',alignContent:'center'});
+  const grid=root.document.createElement('div');css(grid,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(clamp(69px,11vw,132px),1fr))',gap:'clamp(5px,1vw,14px)',width:'100%',flex:'1',alignContent:'center'});
   for(const y of [2026,...Array.from({length:28},(_,j)=>2025-j),'all-time']){
    const available=y===2026||(root.RBUHistoricalPacks||[]).some(p=>p.teamUid===uid(side)&&p.year===y);
-   const e=button(y===2026?'NOW':seasonText(y),()=>{years[side]=y;close();refresh();});e.disabled=!available;e.title=available?'Select season':'Roster not available yet';css(e,{minHeight:'clamp(32px,8vh,85px)',fontSize:'clamp(10px,2.5vw,32px)',opacity:available?1:.35,cursor:available?'pointer':'not-allowed'});if(years[side]===y)css(e,{background:'#d9bc76',color:'#21182e'});grid.appendChild(e);
+   const e=button(y===2026?'NOW':seasonText(y),()=>{years[side]=y;close();refresh();});e.disabled=!available;e.title=available?'Select season':'Roster not available yet';css(e,{minHeight:'clamp(30px,7vh,72px)',fontSize:'clamp(10px,2.5vw,32px)',opacity:available?1:.35,cursor:available?'pointer':'not-allowed'});if(years[side]===y)css(e,{background:'#d9bc76',color:'#21182e',borderColor:'#fff2bc',boxShadow:'0 0 15px #f7d68b66'});e.setAttribute('aria-pressed',String(years[side]===y));grid.appendChild(e);
   }
   picker.appendChild(grid);
   notice=root.document.createElement('div');notice.textContent='Dimmed years: roster not available yet';css(notice,{fontSize:'clamp(9px,1.2vw,14px)',textAlign:'center'});picker.appendChild(notice);
@@ -44,7 +44,7 @@
  function mount(){
   panel=root.document.createElement('div');panel.setAttribute('aria-label','Exhibition season selection');css(panel,{position:'fixed',inset:'0',zIndex:'99989',pointerEvents:'none',font:'bold clamp(10px,1.5vw,20px) RBUBoot,monospace'});
   for(let i=0;i<2;i++){const e=button('YEAR NOW',()=>open(i));css(e,{position:'absolute',bottom:'18%',left:i===0?'9%':'78%',pointerEvents:'auto'});selects.push(e);panel.appendChild(e);}
-  picker=root.document.createElement('div');css(picker,{position:'absolute',inset:'0',display:'none',flexDirection:'column',gap:'8px',padding:'4% 4% 3%',boxSizing:'border-box',background:'#36264e',color:'#fff',pointerEvents:'auto'});panel.appendChild(picker);
+  picker=root.document.createElement('div');css(picker,{position:'absolute',inset:'0',display:'none',flexDirection:'column',gap:'8px',padding:'4% 4% 3%',boxSizing:'border-box',background:'radial-gradient(ellipse at 14% 21%,#8b42bb55,transparent 52%),radial-gradient(ellipse at 85% 74%,#2466b965,transparent 50%),radial-gradient(circle at 19% 31%,#f5f6ff 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#ccdfff 0 1px,transparent 1.7px),radial-gradient(circle at 39% 82%,#d9bfff 0 .8px,transparent 1.5px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)',backgroundSize:'auto,auto,73px 67px,113px 97px,47px 59px,auto',color:'#fff',pointerEvents:'auto',overflowY:'auto'});panel.appendChild(picker);
   root.document.body.appendChild(panel);refresh();
  }
  R.hook('btn_click_Exhibition_Play','expansion/exhibition-year',function(native){return function(){
@@ -61,3 +61,4 @@
  root.RBUExhibitionYearUI={years:()=>years.slice(),ready};
  root.setInterval(tick,200);
 })(window);
+

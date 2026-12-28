@@ -1,6 +1,8 @@
 name: Build Retro Bowl Expansion
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '17 10 * * *'
   push:
@@ -74,10 +76,13 @@ jobs:
           cp expansion/host.html site/index.html
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: site
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -148,3 +148,41 @@ test('dynamic result calls protect named interceptions from routine native audio
  root.speechSynthesis.getVoices=()=>[];
  assert.equal(api.nativeCall(['intercepted'],c,b,holder,S,stop,3),false);
 });
+
+
+test('scoring snapshots carry actual names, kick distance, and two point results independently of audio',()=>{
+ const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUStatCommentary;
+ const qb={gmlpmap:{fname:'Gunner',lname:'Stockton'},gmloffense:1,gmlposition:1};
+ const te={gmlpmap:{fname:'Lawson',lname:'Luckie'},gmloffense:1,gmlposition:3};
+ const kicker={fname:'Peyton',lname:'Woodring',position:10};
+ const c={gmlpossession:0,gmldown:2,gmlkicking:0,gmlx_scrim:2240,gmldrivedir:1,gmlteam_roster:[[kicker],[]]};
+ const ev=(state,holder,x)=>api.nativeEvent(c,{gmlstate:state,x},state,-1,holder,{});
+ ev(0,null,2240);ev(5,qb,2160);ev(3,null,2180);ev(5,te,2290);ev(6,null,2300);
+ assert.equal(api.scoringPlay(c,0).name,'Lawson Luckie');assert.equal(api.scoringPlay(c,0).yards,3);assert.equal(api.scoringPlay(c,0).kind,'catch');assert.equal(api.scoringPlay(c,1),null);
+ c.gmldown=6;ev(0,null,2260);ev(5,te,2280);ev(6,null,2300);assert.equal(api.scoringPlay(c,0).kind,'conversion');
+ c.gmldown=4;c.gmlkicking=1;c.gmlscrimmage=16;ev(0,null,1620);ev(2,null,1540);ev(3,null,1540);ev(14,null,2500);
+ assert.equal(api.scoringPlay(c,0).name,'Peyton Woodring');assert.equal(api.scoringPlay(c,0).yards,48);assert.equal(api.scoringPlay(c,0).kind,'field-goal');
+ assert.equal(api.scoringPlay({},0),null);
+});
+
+test('broadcast graphics distinguish real scoring results and avoid inventing a conversion or kicker',()=>{
+ const root={setInterval:()=>1,clearInterval(){},addEventListener(){},ds_exists:x=>!!x,ds_list_size:x=>x.length,ds_list_find_value:(x,i)=>x[i],ds_map_exists:(x,k)=>Object.hasOwn(x,k),ds_map_find_value:(x,k)=>x[k]};
+ runInNewContext(readFileSync(new URL('./broadcast-presentation.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUBroadcastPresentation,g={away:{name:'Georgia',code:'UGA',color:'#ba0c2f'},home:{name:'BYU',code:'BYU',color:'#002255'},awayScore:10,homeScore:0};
+ const play={side:0,name:'Peyton Woodring',kind:'field-goal',yards:48};
+ assert.equal(a.scoreEvent([7,0],[10,0],play).kind,'field-goal');
+ assert.equal(a.message('field-goal',g,0,play).detail,'48-YARD FIELD GOAL');
+ assert.equal(a.message('field-goal',g,0,play).name,'Peyton Woodring');
+ assert.equal(a.message('field-goal',g,1,play).name,'BYU');
+ assert.equal(a.scoreEvent([0,0],[2,0],null),null);
+ assert.equal(a.scoreEvent([6,0],[8,0],{side:0,kind:'conversion'}).kind,'conversion');
+ assert.equal(a.scoreEvent([0,0],[6,0],null).kind,'td');
+ assert.equal(a.scoreEvent([7,0],[8,0],null),null);
+ assert.equal(new Set(['nbc','fox','espn','classic-1990s'].map(a.family)).size,4);
+ const p={fname:'Actual',lname:'Player',condition:90},c={gmlteam_roster:[[p],[]]},known=new Map();
+ assert.equal(a.scanInjuries(c,known),null);p.condition=-2;
+ assert.equal(a.scanInjuries(c,known).name,'Actual Player');assert.equal(a.scanInjuries(c,known),null);
+ assert.equal(a.message('injury',g,0,{side:0,kind:'injury',name:'Actual Player'}).name,'Actual Player');
+});
