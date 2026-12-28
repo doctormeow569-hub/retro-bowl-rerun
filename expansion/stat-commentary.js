@@ -89,7 +89,7 @@
   if(current!==c||!totals)reset(c);
   if(eventController!==c)nativeEvent(c,b,Number(b.gmlstate),-1,holder,S);
   const k=keys.join(' '), side=Number(c.gmlpossession), down=Number(c.gmldown), state=Number(b.gmlstate);
-  if(![0,1].includes(side)||down<1||down>4||Number(c.gmlkicking))return false;
+  if(![0,1].includes(side))return false;
   const name=playerName(holder), offense=team(c,side);
   const offensiveName=holder?.gmloffense?name:'';
   const defensiveName=holder&&(holder.gmloffense===false||holder.gmloffense===0)?name:'';
@@ -99,9 +99,18 @@
   const style=crewProfiles[profile]||crewProfiles.espn, fast=style[0]>1.05, energy=intensity(c);
   const gain=Math.round((Number(b.gmlxdead??b.x)-Number(c.gmlx_scrim))*(Number(c.gmldrivedir)||1)/20);
   let line='';
-  if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
+  const ordinary=down>=1&&down<=4&&!Number(c.gmlkicking);
+  const snapshot=scoringSnapshot?.side===side&&root.performance.now()-scoringSnapshot.at<6000?scoringSnapshot:null;
+  if(state===14&&snapshot?.kind==='field-goal'&&/\b(good|downmid)\b/.test(k)){
+   line=(snapshot.name||'The kicker')+' makes '+(snapshot.yards?'a '+snapshot.yards+'-yard field goal':'the field goal')+'!';
+  }else if(state===15&&kickSnapshot?.side===side&&down>=1&&down<=4&&/\b(nogood|missed|justwide)\b/.test(k)){
+   line=(kickSnapshot.name||'The kicker')+' misses '+(kickSnapshot.yards?'the '+kickSnapshot.yards+'-yard attempt':'the field goal')+'. No good.';
+  }else if(state===6&&snapshot?.kind==='conversion'&&/\bgood\b/.test(k)){
+   line=(snapshot.name?snapshot.name+' gets in! ':'')+'The two-point conversion is good!';
+  }else if(!ordinary)return false;
+  else if(/\b(intercepted|pickedoff|pickeddef)\b/.test(k))line='Intercepted'+(defensiveName?' by '+defensiveName:'')+'! '+(energy>.8?'What a huge turnover!':'The defense takes it away.');
   else if(/\b(td[123]|t_a|t_in|t_six|t_house|t_end|t_scores|t_what)\b/.test(k)){
-   const scorer=defensiveName||runner;
+   const scorer=defensiveName||(['catch','run'].includes(snapshot?.kind)?snapshot.name:'')||runner;
    line=defensiveName?defensiveName+' takes it in for a defensive touchdown!':(scorer?scorer+', ':'')+'touchdown, '+offense+'!'+(gain>0&&gain<=100?' From '+gain+' yards out.':'');
   }
   else if(/\b(heresthrow|letsfly|fires|quick)\b/.test(k))line=(qb||'The quarterback')+(fast?' fires downfield!':' releases the pass.');
@@ -122,7 +131,7 @@
   return handled;
  }
  function observe(c,b,S,audioOn){
-  if(!enabled||!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online()||root.RBC27CareerStart?.practice?.()){
+  if(!enabled||!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()){
    interrupt();if(!c||c!==current){reset(null);}return;
   }
   if(c!==current||!totals)reset(c);

@@ -199,3 +199,15 @@ test('year picker resolves the real team UID and shows only available historical
  // A leftover historical map from a previous choice cannot be silently called current.
  away[0].rb_expansion_historical_key=123;assert.equal(ui.loadSelected().ok,false);
 });
+
+
+test('native commentary names field goal attempts and conversions without confusing extra points',()=>{
+ const calls=[];const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m?.[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),speechSynthesis:{getVoices:()=>[{name:'Test',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUStatCommentary,k={fname:'Peyton',lname:'Woodring',position:10},c={gmlpossession:0,gmldown:4,gmlkicking:1,gmlscrimmage:16,gmlteam_roster:[[k],[]],gmlteam:[{name:'Georgia'},{name:'BYU'}],gmlteam_score:[7,0],gmlx_scrim:2240,gmldrivedir:1};
+ const b={x:2300,gmlstate:0},ev=(st,holder=null)=>{b.gmlstate=st;a.nativeEvent(c,b,st,-1,holder,{})},call=k=>a.nativeCall([k],c,b,null,{},()=>a.interrupt(),3);
+ ev(0);ev(3);ev(14);assert.equal(call('good'),true);assert.match(calls.at(-1).text,/Peyton Woodring makes a 48-yard field goal/);calls.at(-1).onend();
+ ev(0);ev(3);ev(15);assert.equal(call('nogood'),true);assert.match(calls.at(-1).text,/Peyton Woodring misses the 48-yard attempt/);calls.at(-1).onend();
+ c.gmldown=6;c.gmlkicking=0;ev(0);ev(5,{gmlpmap:{fname:'Lawson',lname:'Luckie'},gmloffense:1,gmlposition:3});ev(6);assert.equal(call('good'),true);assert.match(calls.at(-1).text,/Lawson Luckie gets in! The two-point conversion/);calls.at(-1).onend();
+ c.gmlkicking=1;ev(0);ev(14);assert.equal(call('xpgood'),false);
+});

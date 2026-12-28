@@ -102,7 +102,7 @@
   panel.appendChild(picker);root.document.body.appendChild(panel);refresh();
  }
  R.hook('btn_click_Exhibition_Play','expansion/exhibition-year',native=>function(){
-  if(setup()){sync();if(years.some(y=>y!==CURRENT)){const result=loadSelected();if(!result.ok){if(panel){open(result.side);error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();}return;}}}
+  if(setup()){sync();if(years.some(y=>y!==CURRENT)||[0,1].some(i=>!api.verifyLoaded(i,i===0?root.global.gmlexh_roster_p0:root.global.gmlexh_roster_p1).ok)){const result=loadSelected();if(!result.ok){if(panel){open(result.side);error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();}return;}}}
   return native.apply(this,arguments);
  });
  function tick(){
