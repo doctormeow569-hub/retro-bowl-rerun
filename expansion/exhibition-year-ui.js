@@ -178,7 +178,14 @@
   panel.appendChild(picker);root.document.body.appendChild(panel);refresh();
  }
  R.hook('btn_click_Exhibition_Play','expansion/exhibition-year',native=>function(){
+  if(setup()&&request){
+   if(request.phase!=='ready'||!matches(request))return;
+   const g=root.global;
+   g.gmlexh_use_roster_p0=g.gmlexh_use_roster_p1=true;
+   if(!request.custom)R.master().gmlplayerteamindex=request.scenario.offense;
+  }
   if(setup()){sync();if(years.some(y=>y!==CURRENT)||[0,1].some(i=>!api.verifyLoaded(i,i===0?root.global.gmlexh_roster_p0:root.global.gmlexh_roster_p1).ok)){const result=loadSelected();if(!result.ok){if(panel){open(result.side);error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();}return;}}}
+  if(setup()&&request&&!request.custom)armed=request;
   return native.apply(this,arguments);
  });
  // Cosmetic polling must not query engine state until the native loading overlay has finished.
@@ -189,46 +196,16 @@
   return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
  }
 
- const MOMENT_KEY='rbe_pending_moment';
- function pendingMoment(){try{const raw=root.sessionStorage?.getItem?.(MOMENT_KEY);if(!raw)return null;const v=JSON.parse(raw);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch(_){return null;}}
- function nflUid(club){try{const m=root.RBC27?.master?.();const list=m?.gmlteamlist;if(!list||!root.ds_exists(list,2))return null;for(let i=0;i<root.ds_list_size(list);i++){const t=root.ds_list_find_value(list,i);if(String(root.ds_map_find_value(t,'tla')||'').toUpperCase()===String(club||'').toUpperCase())return Number(root.ds_map_find_value(t,'uid'));}}catch(_){}return null;}
- function tick(){
-  if(booting()||root.document?.hidden)return;
-  const active=setup(),g=root.global;
-  const current=g?.gmlexhibition && g.rbCollegeExhibition ? g.rbCollegeExhibitionSnapshot || g.gmlexh_fix : null;
-  // Team, roster and options rooms are part of the same exhibition. Only
-  // reset both selections for a new session. sync() handles one changed team.
-  if(current!==session){
-   session=current;years.fill(CURRENT);teamIds.fill(null);last='';
-   api.clear(0);api.clear(1);lastKeys[0]=null;lastKeys[1]=null;
-   if(panel)close(false);
-  }
-  if(active!==wasSetup){
-   if(active && !panel)mount();
-   if(panel){
-    close(false);panel.style.display=active?'block':'none';
-    root.document.documentElement.classList.toggle('rbe-exhibition',active);
-    // Avoid the host's floating update button covering the home season.
-    if(root.parent!==root)root.parent.postMessage({rbeExhibition:active},root.location.origin);
-   }
-   if(active){alignBar();refresh();}
-  }
-  if(active){
-   const pm=pendingMoment();
-   if(pm){
-    // Consume each request, including a repeat of the same catalog entry.
-    try{root.sessionStorage?.removeItem?.(MOMENT_KEY);}catch(_){}
-    const previous=[fixtureId(0),fixtureId(1)],previousYears=years.slice();
-    try{
-     if(!g?.gmlexh_fix||previous.some(id=>id<0))throw Error('Fixture not ready');
-     const resolve=t=>{
-      if(t?.kind==='nfl') {
-       // NFL teams only exist in the native scratch list after entering Pro exhibition.
-       if(!root.RBC27HighSchools?.proSelection?.())return null;
-       const id=nflUid(t.club);
-       return Number.isSafeInteger(id)&&id>=0?id:null;
-      }
-      if(t?.kind!=='college'||root.RBC27HighSchools?.active?.())return null;
+ let request=null, armed=null;
+ function cancelMoment(){request=null;armed=null;}
+ function queueMoment(sc){
+  cancelMoment();
+  const scenario=sc.custom?sc:root.RBUHistoricalMoments?.getCatalogScenario(sc.id);
+  if(!scenario)return false;
+  request={scenario,custom:!!sc.custom,message:'Loading matchup…',phase:'pending'};
+  return true;
+ }
+ function collegeId(t){
       const normalize=name=>String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       const aliases={appalachianstate:'appstate'};
       const key=normalize(t.name),wanted=aliases[key]||key;
@@ -244,30 +221,104 @@
        if(Number.isSafeInteger(id)&&id>=0)ids.push(id);
       }
       return ids.length===1?ids[0]:null;
-     };
-     const au=resolve(pm.teams?.away),hu=resolve(pm.teams?.home);
-     if(au===null||hu===null||au===hu)throw Error('Teams require manual selection');
-     root.ds_map_set(g.gmlexh_fix,'away_team',au);
-     root.ds_map_set(g.gmlexh_fix,'home_team',hu);
-     sync();
-     const desired=pm.year;
-     if(!Number.isInteger(desired)||!available(0).some(p=>p.year===desired)||!available(1).some(p=>p.year===desired))throw Error('Historical roster unavailable');
-     years.fill(desired);
-     const result=loadSelected();
-     if(!result.ok)throw Error(result.reason);
-     root.RBUExhibitionMatchup?.refreshRatings();
-    }catch(_){
-     if(g?.gmlexh_fix&&previous.every(id=>id>=0)){
-      root.ds_map_set(g.gmlexh_fix,'away_team',previous[0]);
-      root.ds_map_set(g.gmlexh_fix,'home_team',previous[1]);
-      sync();years.splice(0,2,...previousYears);loadSelected();
-     }
-    }
+ }
+ function matches(job){
+  return job.session===session&&job.ids.every((id,i)=>fixtureId(i)===id&&years[i]===job.years[i]);
+ }
+ function fail(job,e){
+  if(job!==request)return;
+  job.phase='failed';job.message=String(e.message||e)+' • Dismiss to use regular Exhibition';
+ }
+ async function prepare(job){
+  const sc=job.scenario,g=root.global,m=R.master(),hs=root.RBC27HighSchools;
+  job.session=session;job.phase='loading';
+  try{
+   const teams=[sc.teams.away,sc.teams.home];
+   if(sc.sport==='nfl'){
+    const clubs=root.RBUNFLHistory.clubs();
+    const ids=teams.map(t=>clubs.indexOf(t.club));
+    if(ids.includes(-1)||ids[0]===ids[1])throw Error('Unknown NFL matchup');
+    job.ids=ids.map(id=>900000+id);
+    if(!hs?.startHistoricPro)throw Error('Reload to update Pro Exhibition');
+    await hs.startHistoricPro(job.ids,()=>request===job&&session===job.session);
+    if(request!==job)return;
+   }else{
+    const ids=teams.map(collegeId);
+    if(hs?.active?.()||ids.includes(null)||ids[0]===ids[1])throw Error('College matchup unavailable');
+    job.ids=ids;
+    root.ds_map_set(g.gmlexh_fix,'away_team',ids[0]);
+    root.ds_map_set(g.gmlexh_fix,'home_team',ids[1]);
+    root.room_goto(root.YYASSET_REF(0x0300002f));
    }
+   m.gmlplayerteamindex=sc.offense===1?1:0;
+   g.gmlexh_use_roster_p0=g.gmlexh_use_roster_p1=true;
+   job.phase='lineups';
+  }catch(e){fail(job,e);}
+ }
+ function finish(job){
+  const sc=job.scenario;
+  try{
+   if(!job.ids.every((id,i)=>id===uid(i)&&id===fixtureId(i)))throw Error('Team selection changed');
+   sync();
+   const complete=[0,1].every(i=>pack(i,sc.year)?.coverage==='historical');
+   years.fill(complete?sc.year:CURRENT);
+   const result=loadSelected();
+   if(!result.ok)throw Error(result.reason);
+   job.years=years.slice();
+   root.RBUExhibitionMatchup?.refreshRatings?.();
+   job.phase=complete?'ready':'missing';
+   job.message=complete?sc.year+' lineups loaded • Press Play Game':sc.year+' lineups incomplete • Choose current rosters or dismiss';
+   refresh();
+  }catch(e){years.fill(CURRENT);sync();loadSelected();fail(job,e);}
+ }
+ function beginMoment(c){
+  const job=armed;armed=null;
+  if(!job||job!==request||!root.global?.gmlexhibition||!root.global.rbCollegeExhibition||R.online()||
+     !matches(job)||!job.ids.every((id,i)=>Number(root.ds_map_find_value(c.gmlteam[i],'uid'))===id))return false;
+  const sc=job.scenario;
+  cancelMoment();
+  c.gmlteam_score[0]=sc.score.away;c.gmlteam_score[1]=sc.score.home;
+  c.gmlquarter=sc.quarter;c.gmlminutes=Math.floor(sc.clockSeconds/60);c.gmlseconds=sc.clockSeconds%60;
+  c.gmldown=sc.down;c.gmlyards=sc.distance;c.gmlscrimmage=sc.fieldPosition-50;
+  c.gmlpossession=sc.offense;c.gmltimeouts=sc.offense?sc.timeouts.home:sc.timeouts.away;
+  c.gmltimeouts_p2=sc.offense?sc.timeouts.away:sc.timeouts.home;
+  c.gmlbtn_kickoff=-1;c.gmlcomm_txt='';c.gmlstate=2;
+  return true;
+ }
+ function tick(){
+  if(booting()||root.document?.hidden)return;
+  const active=setup(),g=root.global;
+  const current=g?.gmlexhibition && g.rbCollegeExhibition ? g.rbCollegeExhibitionSnapshot || g.gmlexh_fix : null;
+  // Team, roster and options rooms are part of the same exhibition. Only
+  // reset both selections for a new session. sync() handles one changed team.
+  if(current!==session){
+   if(request?.session&&request.session!==current)cancelMoment();
+   session=current;years.fill(CURRENT);teamIds.fill(null);last='';
+   api.clear(0);api.clear(1);lastKeys[0]=null;lastKeys[1]=null;
+   if(panel)close(false);
+  }
+  if(active!==wasSetup){
+   if(active && !panel)mount();
+   if(panel){
+    close(false);panel.style.display=active?'block':'none';
+    root.document.documentElement.classList.toggle('rbe-exhibition',active);
+    // Avoid the host's floating update button covering the home season.
+    if(root.parent!==root)root.parent.postMessage({rbeExhibition:active},root.location.origin);
+   }
+   if(active){alignBar();refresh();}
+  }
+  if(active){
+   const job=request;
+   if(job?.phase==='pending')prepare(job);
+   else if(job?.phase==='lineups')finish(job);
+   else if(job?.years&&!matches(job))fail(job,Error('Teams or seasons changed'));
    const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}
   }
   wasSetup=active;
  }
- root.RBUExhibitionYearUI={years:()=>years.slice(),ready,available,loadSelected,method:i=>methods[i],allTimeMethods:()=>root.RBUAllTime?root.RBUAllTime.methods.slice():[]};
+ root.RBUExhibitionYearUI={queueMoment,cancelMoment,beginMoment,
+ momentStatus:()=>request&&({phase:request.phase,message:request.message}),
+ acceptCurrent(){if(request?.phase==='missing'){request.phase='ready';request.message='Current rosters • Press Play Game';}},
+ years:()=>years.slice(),ready,available,loadSelected,method:i=>methods[i],allTimeMethods:()=>root.RBUAllTime?root.RBUAllTime.methods.slice():[]};
  root.setInterval(tick,200);
 })(window);
