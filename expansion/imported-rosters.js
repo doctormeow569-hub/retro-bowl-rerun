@@ -6,6 +6,25 @@
  function available(uid){
   if(uid==null)return [];uid=Number(uid);if(!Number.isSafeInteger(uid))return [];
   if(cache.has(uid))return cache.get(uid);
+  const club=root.RBUNFLHistory?.clubs?.()[uid-900000];
+  if(club){
+   const packs=[];
+   for(const [key,teams] of Object.entries({...root.RBENFLPartial,...root.RBUNFLRosterIndex})){
+    const rows=teams?.[uid-900000],year=Number(key);
+    if(!Array.isArray(rows)||rows.length!==slots.length||!Number.isInteger(year)||year<2002||year>2025)continue;
+    const source='https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_'+year+'.csv.gz';
+    const players=rows.map(([id,full,surname,age],i)=>{
+     const last=full.endsWith(' '+surname)?surname:full.split(' ').slice(1).join(' ');
+     const first=full.slice(0,-last.length).trim(),pos=slots[i];
+     const [speed,strength,skill,stamina]=ratings[pos];
+     return {id,first,last,pos,age,source,origin:'historical',ratings:{speed,strength,skill,stamina}};
+    });
+    packs.push({version:1,teamUid:uid,teamName:club,year,coverage:'historical',imported:true,source,players,
+     ratingsMethod:'NFL weekly roster selection. Estimated ratings. Game-day starters may differ.'});
+   }
+   if(packs.length)cache.set(uid,packs);
+   return packs;
+  }
   const packs=(root.RBUImportedRosterIndex?.[uid]||[]).map(([year,name,kind,players])=>{
    const source=kind==='cfbd'?'https://github.com/sportsdataverse/cfbfastR-data/blob/46a492118e895fa9bd9540cb6233bf85cdfac41f/rosters/csv/cfb_rosters_'+year+'.csv':kind==='ncaa-history'?'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_rosters/ncaa_mfb_rosters_'+year+'.csv.gz':'https://github.com/Dharit13/NCAA_2025-26-Season-Dataset/tree/00548eb1acc3e7d0d459830b05a1e67d8a2c04c4/by_sport/football';
    return {version:1,year,teamUid:uid,teamName:name,coverage:'historical',source,imported:true,ratingsMethod:'Source roster selection, not verified starters. Approximate ages; position-based gameplay ratings.',
