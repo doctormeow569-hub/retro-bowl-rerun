@@ -1,3 +1,7 @@
+## Practice Mode sandbox
+
+- Practice Mode now has a Free Play Sandbox button that launches exhibition without changing franchise records, stats or schedules.
+
 ## Practice Mode historic moment drills
 
 - Practice Mode now lists every Historic Moment and can open exhibition with that moment's teams and season where roster data exists.
