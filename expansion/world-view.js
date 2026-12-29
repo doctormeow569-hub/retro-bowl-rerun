@@ -2,7 +2,7 @@
    drawn on a canvas. Off by default. Opens existing management screens only. */
 (function(root){
  'use strict';
- const KEY='rb_expansion_world_v1', GRID_W=30, GRID_H=18, TILE=24;
+ const KEY='rb_expansion_world_v1', GRID_W=38, GRID_H=24, TILE=24;
  const bool=v=>typeof v==='boolean';
  const defaultSettings={campusView:false,cityView:false,defaultView:'auto',animatedCrowds:true,animatedVehicles:true,weatherEffects:true,dayNightCycle:true,constructionAnimations:true,championshipCelebrations:true,interiorScenes:true,ambientSound:false,cameraSpeed:1,zoomLevel:1,graphicsQuality:'high',reducedMotion:false,lowPerformance:false};
  const settingSpec={campusView:'bool',cityView:'bool',defaultView:['auto','campus','city'],animatedCrowds:'bool',animatedVehicles:'bool',weatherEffects:'bool',dayNightCycle:'bool',constructionAnimations:'bool',championshipCelebrations:'bool',interiorScenes:'bool',ambientSound:'bool',cameraSpeed:['0.5','1','1.5','2'],zoomLevel:['0.75','1','1.25'],graphicsQuality:['low','medium','high'],reducedMotion:'bool',lowPerformance:'bool'};
@@ -24,45 +24,45 @@
   'large-market':{name:'LARGE-MARKET FRANCHISE',stadium:5,accent:'#8a2f3f'}
  };
  const campusBuildings=[
-  ['stadium','FOOTBALL STADIUM','Schedule, game day and stadium operations',5,5,8,5,'collegeRules'],
-  ['ops','FOOTBALL OPERATIONS','Team operations and program management',15,3,5,3,'collegeOps'],
-  ['athletics','ATHLETICS OFFICE','Rules, conferences and program settings',22,3,4,3,'collegeRules'],
-  ['recruiting','RECRUITING CENTER','Recruiting board, visits and commitments',14,8,4,3,'recruit'],
-  ['indoor','INDOOR PRACTICE FACILITY','Practice and preparation',21,8,5,3,'collegeRules'],
-  ['practice','OUTDOOR PRACTICE FIELDS','Practice fields and drills',2,13,7,3,'collegeRules'],
-  ['weight','WEIGHT ROOM','Strength, conditioning and development',10,13,3,3,'collegeOps'],
-  ['medical','MEDICAL CENTER','Recovery and player support',14,13,3,3,'collegeOps'],
-  ['academic','ACADEMIC CENTER','Academic support and eligibility',18,13,4,3,'recruit'],
-  ['dorms','STUDENT DORMITORIES','Student housing',24,13,4,4,'collegeOps'],
-  ['dining','DINING HALL','Team dining and nutrition',0,13,2,3,'collegeOps'],
-  ['alumni','ALUMNI CENTER','Alumni relations and events',28,13,2,3,'collegeRules'],
-  ['union','STUDENT UNION','Student life and campus activity',25,3,4,3,'collegeRules'],
-  ['store','TEAM STORE','Team merchandise and fan activity',1,3,3,3,'collegeRules'],
-  ['museum','TROPHY MUSEUM','Championships, awards and records',24,8,4,3,'collegeRules'],
-  ['media','MEDIA CENTER','News, rankings and broadcasts',10,8,3,3,'collegeRules'],
-  ['tailgate','STUDENT TAILGATING','Game-day student tailgating',2,17,8,2,'recruit'],
-  ['parking','PARKING AREAS','Campus parking and buses',17,17,9,2,'collegeRules'],
-  ['entrance','CAMPUS ENTRANCE','Campus gateway and alumni walk',1,1,4,2,'collegeOps']
+  ['stadium','FOOTBALL STADIUM','Schedule, game day and stadium operations',2,3,10,7,'collegeRules'],
+  ['ops','FOOTBALL OPERATIONS','Team operations and program management',15,2,5,4,'collegeOps'],
+  ['athletics','ATHLETICS OFFICE','Rules, conferences and program settings',22,2,5,4,'collegeRules'],
+  ['recruiting','RECRUITING CENTER','Recruiting board, visits and commitments',29,2,5,4,'recruit'],
+  ['indoor','INDOOR PRACTICE FACILITY','Practice and preparation',15,8,6,4,'collegeRules'],
+  ['practice','OUTDOOR PRACTICE FIELDS','Practice fields and drills',2,13,10,5,'collegeRules'],
+  ['weight','WEIGHT ROOM','Strength, conditioning and development',23,8,4,4,'collegeOps'],
+  ['medical','MEDICAL CENTER','Recovery and player support',29,8,5,4,'collegeOps'],
+  ['academic','ACADEMIC CENTER','Academic support and eligibility',15,14,5,4,'recruit'],
+  ['dorms','STUDENT DORMITORIES','Student housing',23,14,5,4,'collegeOps'],
+  ['dining','DINING HALL','Team dining and nutrition',30,14,5,3,'collegeOps'],
+  ['alumni','ALUMNI CENTER','Alumni relations and events',29,19,5,3,'collegeRules'],
+  ['union','STUDENT UNION','Student life and campus activity',22,19,5,3,'collegeRules'],
+  ['store','TEAM STORE','Team merchandise and fan activity',2,20,4,3,'collegeRules'],
+  ['museum','TROPHY MUSEUM','Championships, awards and records',15,19,5,3,'collegeRules'],
+  ['media','MEDIA CENTER','News, rankings and broadcasts',8,20,4,3,'collegeRules'],
+  ['tailgate','STUDENT TAILGATING','Game-day student tailgating',2,0,10,2,'recruit'],
+  ['parking','PARKING AREAS','Campus parking and buses',2,11,10,1,'collegeRules'],
+  ['entrance','CAMPUS ENTRANCE','Campus gateway and alumni walk',15,0,19,1,'collegeOps']
  ];
  const cityBuildings=[
-  ['stadium','NFL STADIUM','Schedule, game day and stadium operations',4,4,9,5,'nflSchedule'],
-  ['hq','TEAM HEADQUARTERS','Roster and football operations',16,3,5,3,'nflRoster'],
-  ['gm','GENERAL MANAGER OFFICE','Contracts, cap, trades and free agency',22,3,4,3,'nflContracts'],
-  ['owner','OWNERSHIP OFFICE','Franchise setup, finances and staff',25,7,4,3,'nflSetup'],
-  ['training','TRAINING FACILITY','Practice, conditioning and player development',20,7,4,3,'nflDepth'],
-  ['practice','PRACTICE FIELDS','Outdoor practice fields',1,10,5,3,'nflDepth'],
-  ['scouting','SCOUTING HEADQUARTERS','Prospect scouting and draft boards',15,7,4,3,'nflNative'],
-  ['medical','MEDICAL CENTER','Injuries, recovery and roster status',10,13,4,3,'nflRoster'],
-  ['warroom','DRAFT WAR ROOM','Draft board, prospects and draft day',22,12,4,3,'nflNative'],
-  ['store','TEAM STORE','Merchandise and fan support',1,14,3,2,'nflHome'],
-  ['media','SPORTS MEDIA STUDIO','News, rankings and broadcasts',26,12,3,3,'nflStandings'],
-  ['hall','HALL OF FAME MUSEUM','Championships, records and history',26,2,3,2,'nflNative'],
-  ['fan','FAN ENTERTAINMENT DISTRICT','Outdoor fan plaza and viewing area',9,11,7,2,'nflHome'],
-  ['restaurants','RESTAURANTS','Team district dining and fan traffic',6,14,3,2,'nflHome'],
-  ['hotel','HOTELS','Visiting fans and game-day travel',17,12,3,2,'nflSchedule'],
-  ['parking','PARKING FACILITIES','Stadium parking and traffic',1,1,4,2,'nflSchedule'],
-  ['transit','TRANSPORTATION AREA','Team buses and transit access',7,2,6,2,'nflSchedule'],
-  ['plaza','CHAMPIONSHIP PLAZA','Monuments and championship celebrations',10,17,10,2,'nflHome']
+  ['stadium','NFL STADIUM','Schedule, game day and stadium operations',2,3,10,7,'nflSchedule'],
+  ['hq','TEAM HEADQUARTERS','Roster and football operations',15,2,5,4,'nflRoster'],
+  ['gm','GENERAL MANAGER OFFICE','Contracts, cap, trades and free agency',22,2,5,4,'nflContracts'],
+  ['owner','OWNERSHIP OFFICE','Franchise setup, finances and staff',29,2,5,4,'nflSetup'],
+  ['training','TRAINING FACILITY','Practice, conditioning and player development',15,8,6,4,'nflDepth'],
+  ['practice','PRACTICE FIELDS','Outdoor practice fields',2,13,10,5,'nflDepth'],
+  ['scouting','SCOUTING HEADQUARTERS','Prospect scouting and draft boards',23,8,4,4,'nflNative'],
+  ['medical','MEDICAL CENTER','Injuries, recovery and roster status',29,8,5,4,'nflRoster'],
+  ['warroom','DRAFT WAR ROOM','Draft board, prospects and draft day',15,14,5,4,'nflNative'],
+  ['store','TEAM STORE','Merchandise and fan support',23,14,5,4,'nflHome'],
+  ['media','SPORTS MEDIA STUDIO','News, rankings and broadcasts',30,14,5,3,'nflStandings'],
+  ['hall','HALL OF FAME MUSEUM','Championships, records and history',29,19,5,3,'nflNative'],
+  ['fan','FAN ENTERTAINMENT DISTRICT','Outdoor fan plaza and viewing area',2,20,10,3,'nflHome'],
+  ['restaurants','RESTAURANTS','Team district dining and fan traffic',22,19,5,3,'nflHome'],
+  ['hotel','HOTELS','Visiting fans and game-day travel',15,19,5,3,'nflSchedule'],
+  ['parking','PARKING FACILITIES','Stadium parking and traffic',2,11,10,1,'nflSchedule'],
+  ['transit','TRANSPORTATION AREA','Team buses and transit access',15,0,19,1,'nflSchedule'],
+  ['plaza','CHAMPIONSHIP PLAZA','Monuments and championship celebrations',2,0,10,2,'nflHome']
  ];
  const ACTIONS={
   nflSchedule:()=>root.RBUNFLFranchise?.open('SCHEDULE'),
@@ -99,12 +99,26 @@
   }
   if(out.buildings.length<3)return null;return out;
  }
+ const oldPresets={"campus":{"stadium":[5,5,8,5],"ops":[15,3,5,3],"athletics":[22,3,4,3],"recruiting":[14,8,4,3],"indoor":[21,8,5,3],"practice":[2,13,7,3],"weight":[10,13,3,3],"medical":[14,13,3,3],"academic":[18,13,4,3],"dorms":[24,13,4,4],"dining":[0,13,2,3],"alumni":[28,13,2,3],"union":[25,3,4,3],"store":[1,3,3,3],"museum":[24,8,4,3],"media":[10,8,3,3],"tailgate":[2,17,8,2],"parking":[17,17,9,2],"entrance":[1,1,4,2]},"city":{"stadium":[4,4,9,5],"hq":[16,3,5,3],"gm":[22,3,4,3],"owner":[25,7,4,3],"training":[20,7,4,3],"practice":[1,10,5,3],"scouting":[15,7,4,3],"medical":[10,13,4,3],"warroom":[22,12,4,3],"store":[1,14,3,2],"media":[26,12,3,3],"hall":[26,2,3,2],"fan":[9,11,7,2],"restaurants":[6,14,3,2],"hotel":[17,12,3,2],"parking":[1,1,4,2],"transit":[7,2,6,2],"plaza":[10,17,10,2]}};
+ function repairLayout(m,raw){
+  const next=presetLayout(m,raw?.preset);
+  if(!raw||!Array.isArray(raw.buildings))return next;
+  // Only replace an unchanged legacy preset. Preserve manually edited positions.
+  const legacy=oldPresets[m];
+  if(raw.buildings.length>3&&raw.buildings.every(b=>legacy[b.id]&&!b.rot&&[b.x,b.y,b.w,b.h].every((v,i)=>v===legacy[b.id][i])))return next;
+  const l=validLayout(raw);if(!l)return next;
+  l.preset=next.preset;
+  for(const def of next.buildings)if(!l.buildings.some(b=>b.id===def.id)){
+   let pos=null;
+   if(canPlace(l,def.id,def.x,def.y,def.w,def.h))pos=[def.x,def.y];
+   else for(let y=0;y<=GRID_H-def.h&&!pos;y++)for(let x=0;x<=GRID_W-def.w;x++)if(canPlace(l,def.id,x,y,def.w,def.h)){pos=[x,y];break;}
+   if(pos)l.buildings.push({...def,x:pos[0],y:pos[1]});
+  }
+  return l;
+ }
  function valid(v){
   if(!v||typeof v!=='object'||v.version!==1)return null;
-  const layouts={};
-  for(const mode of ['campus','city']){const l=validLayout(v.layouts?.[mode]);if(l)layouts[mode]=l;}
-  if(!layouts.campus)layouts.campus=presetLayout('campus','modern-fbs');
-  if(!layouts.city)layouts.city=presetLayout('city','downtown-stadium');
+  const layouts={campus:repairLayout('campus',v.layouts?.campus),city:repairLayout('city',v.layouts?.city)};
   return {version:1,settings:validSettings(v.settings),layouts};
  }
  function initial(){return {version:1,settings:{...defaultSettings},layouts:{campus:presetLayout('campus','modern-fbs'),city:presetLayout('city','downtown-stadium')}};}
@@ -213,7 +227,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
 .rbu-world select{display:block;width:100%;margin-top:4px;min-height:36px;background:#182643;color:#fff;border:2px solid #93a6cf;border-radius:0!important;box-shadow:inset 2px 2px 0 #080e1c;padding:6px 8px;font:10px RBUBoot,monospace!important}
 .rbu-world .w-msg{font-size:10px;color:#ffe5a6;line-height:1.5;min-height:1em}
 .rbu-world footer.w-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0}
-.rbu-world footer.w-foot .w-msg{flex:1}
+.rbu-world footer.w-foot .w-msg{flex:1}.rbu-world .w-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rbu-world select.w-directory{width:auto;min-width:180px;margin-top:0}.rbu-world .w-bar{align-items:center;flex-wrap:wrap;overflow:visible}.rbu-world .w-bar .w-msg{margin-right:auto;font-size:10px}.rbu-world header.w-head{border-width:1px;box-shadow:none}.rbu-world .w-stage{border-width:1px;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.rbu-world *{animation:none!important;transition:none!important}}
 @media(max-width:700px){.rbu-world .w-shell{padding:5px;gap:5px}.rbu-world header.w-head{padding:6px 8px}.rbu-world .w-meta{text-align:left}.rbu-world button{font-size:9px;padding:6px 7px;min-height:34px}.rbu-world canvas.w-mini{width:84px;height:50px}.rbu-world .w-hint{display:none}}
 `;doc.head.appendChild(st);
@@ -268,17 +282,17 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    const qual=field('GRAPHICS QUALITY','graphicsQuality',[['low','LOW'],['medium','MEDIUM'],['high','HIGH']]);
    const presetMode=m==='campus'?'campus':'city';const presetSel=field('WORLD LAYOUT PRESET',presetMode,Object.entries(presetOptions(m)).map(([k,v])=>[k,v.name]));
    const row=h('div',null,'w-row');box.appendChild(row);
-   const saveBtn=h('button','SAVE AND OPEN WORLD','primary');saveBtn.type='button';row.appendChild(saveBtn);
+   const saveBtn=h('button','EXPLORE '+(m==='campus'?'CAMPUS':'CITY'),'primary');saveBtn.type='button';row.appendChild(saveBtn);
    const saveOnly=h('button','SAVE SETTINGS');saveOnly.type='button';row.appendChild(saveOnly);
    const closeS=h('button','CLOSE');closeS.type='button';row.appendChild(closeS);
    const sMsg=h('div','','w-msg');box.appendChild(sMsg);
    function save(openAfter){
     const patch={defaultView:def.value,cameraSpeed:camSel.value,zoomLevel:zoomSel.value,graphicsQuality:qual.value};for(const [k,cb] of Object.entries(checks))patch[k]=cb.checked;
-    const r=settings(patch);if(!r.ok){sMsg.textContent=r.reason;return;}Object.assign(prefs.settings,r.settings);sMsg.textContent='Settings saved for this franchise slot.';
+    const r=settings(patch);if(!r.ok){sMsg.textContent=r.reason;return;}if(presetSel.value!==layout.preset){const change=setPreset(m,presetSel.value);if(change.ok)layout=change.layout;}Object.assign(prefs.settings,r.settings);sMsg.textContent='Settings saved for this franchise slot.';
     if(openAfter){if(viewEnabled(m)){close(true);open(false);}else sMsg.textContent='Settings saved. Turn on Campus View or City View to open the world.';}
    }
-   saveBtn.onclick=()=>save(true);saveOnly.onclick=()=>save(false);closeS.onclick=()=>close();
-   presetSel.onchange=()=>{const r=setPreset(presetMode,presetSel.value);sMsg.textContent=r.ok?'Layout preset applied. Facility levels and progress were kept.':r.reason;if(r.ok)layout=r.layout;};
+   saveBtn.onclick=()=>{checks[m==='campus'?'campusView':'cityView'].checked=true;save(true);};saveOnly.onclick=()=>save(false);closeS.onclick=()=>close();
+   presetSel.onchange=()=>{sMsg.textContent='Select Save to apply the visual layout. Facility progress is retained.';};
   }
   function worldModeLabel(){
    try{const s=root.RBC27ProLeague?.state?.();if(m==='city'&&s){const sum=root.RBUNFLFranchise?.summary(s,s.user);return 'Season '+s.year+'  •  '+(s.phase==='season'?'Week '+s.week:String(s.phase).toUpperCase())+'  •  '+(sum?sum.recordText+'  •  CAP $'+sum.cap.room+'M':'');}
@@ -289,52 +303,69 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    const s=prefs.settings,hour=timeHour(),weather=weatherFor(),phase=dayPhase(hour);
    meta.replaceChildren();meta.appendChild(h('div',worldModeLabel()));meta.appendChild(h('div',(phase+'  •  '+weather+(s.lowPerformance?'  •  LOW POWER':'')).toUpperCase()));
   }
-  function timeHour(){const w=(m==='city'?root.RBC27ProLeague?.state?.()?.week:null)||3;return [9,14,17,20,22,13,10,15][w%8];}
+  function timeHour(){const w=(m==='city'?root.RBC27ProLeague?.state?.()?.week:root.RBC27?.master?.()?.gmlweek)||1;return [9,14,17,20,22,13,10,15][w%8];}
   function dayPhase(h){if(h<7)return 'night';if(h<12)return 'morning';if(h<17)return 'afternoon';if(h<19)return 'sunset';return 'night';}
   function weatherFor(){if(!prefs.settings.weatherEffects)return 'sunny';const key=(m==='city'?root.RBC27ProLeague?.state?.()?.week:1)||1;return ['sunny','overcast','rain','sunny','fog','sunny','snow','sunny'][key%8];}
   function roundRect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
   function drawBuilding(c,b,def,level,night,time){
-   const x=b.x*TILE,y=b.y*TILE,w=b.w*TILE,h=b.h*TILE,team=(m==='campus'?campusPresets[layout.preset]?.accent:cityPresets[layout.preset]?.accent)||'#2d598f',gold='#ffdc8a';
-   c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x+4,y+5,w-2,h-2);
-   if(def.id==='stadium'){
-    const tiers=Math.min(5,Math.max(1,level||1));
-    c.fillStyle='#59677d';c.fillRect(x+3,y+3,w-6,h-6);
-    c.fillStyle='#8b99ad';c.fillRect(x+6,y+6,w-12,h-12);
-    c.fillStyle='#315f3a';c.fillRect(x+w*.20,y+h*.24,w*.60,h*.52);
-    c.fillStyle='#5b9b58';for(let i=0;i<5;i++)c.fillRect(x+w*.24,y+h*(.28+i*.10),w*.52,2);
-    c.strokeStyle='#f3f4f6';c.lineWidth=1;c.strokeRect(x+w*.20,y+h*.24,w*.60,h*.52);c.beginPath();c.moveTo(x+w*.50,y+h*.24);c.lineTo(x+w*.50,y+h*.76);c.stroke();
-    c.fillStyle=team;c.fillRect(x+4,y+4,w-8,3);c.fillRect(x+4,y+h-7,w-8,3);
-    if(tiers>=3){c.fillStyle='#a7b3c4';c.fillRect(x+2,y-5,w-4,6);c.fillRect(x+2,y+h-1,w-4,6);}
-    if(tiers>=4){c.fillStyle='#4c5d75';c.fillRect(x-2,y+2,5,h-4);c.fillRect(x+w-3,y+2,5,h-4);}
-    for(let i=0;i<tiers;i++){c.fillStyle=i%2?'#ffdc8a':'#dbe4f5';c.fillRect(x+6+i*6,y+1,3,2);c.fillRect(x+w-9-i*6,y+1,3,2);}
-    if(tiers>=4){c.fillStyle=night?'#fff2b0':'#aac4dd';c.fillRect(x+w*.36,y+1,10,6);c.fillRect(x+w*.58,y+1,10,6);}
-    if(night){c.fillStyle='rgba(255,236,170,.16)';c.beginPath();c.moveTo(x+8,y+2);c.lineTo(x-w*.15,y+h);c.lineTo(x+w*.45,y+h);c.closePath();c.fill();c.beginPath();c.moveTo(x+w-8,y+2);c.lineTo(x+w*1.15,y+h);c.lineTo(x+w*.55,y+h);c.closePath();c.fill();}
-    return;
+   const x=b.x*TILE,y=b.y*TILE,w=b.w*TILE,h=b.h*TILE,team=(m==='campus'?campusPresets[layout.preset]?.accent:cityPresets[layout.preset]?.accent)||'#2d598f';
+   const rect=(x,y,w,h,color)=>roundRect(c,x,y,w,h,color);
+   const poly=(points,color)=>{c.fillStyle=color;c.beginPath();points.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fill();};
+   const txt=(t,px,py,max)=>{c.font='bold 7px monospace';c.textAlign='center';c.textBaseline='middle';while(c.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+'…';const tw=c.measureText(t).width;rect(px-tw/2-3,py-6,tw+6,12,'#172436e8');c.fillStyle='#fff4d8';c.fillText(t,px,py);};
+   const pad=4;rect(x+1,y+1,w-2,h-2,'#b9b19b');rect(x+3,y+3,w-6,h-6,'#6b8e65');
+   if(def.id==='stadium'||def.id==='practice'){
+    const isStadium=def.id==='stadium',inset=isStadium?22:7,fx=x+inset,fy=y+inset,fw=w-inset*2,fh=h-inset*2;
+    if(isStadium){
+     rect(x+8,y+12,w-12,h-12,'#2b3c46');rect(x+4,y+4,w-8,h-8,'#cbd0c7');
+     for(let i=0;i<Math.min(5,level+1);i++){const d=7+i*3;rect(x+d,y+d,w-d*2,h-d*2,i%2?'#a8b3b6':'#526674');}
+     rect(x+15,y+15,w-30,h-30,team);
+     if(prefs.settings.animatedCrowds)for(let i=0;i<Math.floor(w/4);i++){rect(x+10+i*4,y+10+(i%3)*3,2,2,['#f0d89c','#eae8e0','#677d93'][i%3]);rect(x+10+i*4,y+h-20+(i%3)*3,2,2,['#f0d89c','#eae8e0','#677d93'][i%3]);}
+    }
+    rect(fx,fy,fw,fh,'#387a42');
+    for(let i=0;i<10;i++)rect(fx+i*fw/10,fy,fw/10,fh,i%2?'#4d9250':'#43854a');
+    rect(fx,fy,fw*.1,fh,team);rect(fx+fw*.9,fy,fw*.1,fh,team);
+    c.strokeStyle='#e6ead7';c.lineWidth=.8;c.strokeRect(fx,fy,fw,fh);
+    for(let i=1;i<10;i++){const px=fx+fw*i/10;rect(px,fy,1,fh,'#dbe6ca');for(const py of [fy+fh*.33,fy+fh*.66])rect(px+fw*.04,py,2,1,'#f4eedc');}
+    rect(fx+fw*.49,fy+fh*.46,fw*.02,fh*.08,'#f4e9bf');
+    for(const px of [fx+fw*.09,fx+fw*.91]){rect(px,fy+fh*.40,2,fh*.2,'#ffda73');rect(px-3,fy+fh*.4,7,2,'#ffda73');rect(px-3,fy+fh*.6,7,2,'#ffda73');}
+    if(isStadium){for(const [px,py] of [[x+8,y+8],[x+w-9,y+8],[x+8,y+h-12],[x+w-9,y+h-12]]){rect(px,py-5,2,10,'#4e6473');rect(px-3,py-6,8,3,night?'#fff5b0':'#e3e9e8');}}
+    txt(isStadium?'STADIUM':'PRACTICE FIELDS',x+w/2,y+h-9,w-14);return;
    }
-   const roof=(def.id==='store'||def.id==='fan'||def.id==='hotel'||def.id==='union'||def.id==='dining')?'#8a5a3c':team;
-   c.fillStyle=b.rot?roof:'#d8dfeb';c.fillRect(x+1,y+1,w-2,h-2);
-   c.fillStyle='#2a3850';c.fillRect(x+5,y+5,w-10,h-10);
-   c.fillStyle=roof;c.fillRect(x+1,y+1,w-2,7);
-   if(b.rot)c.fillStyle='#d8dfeb';c.fillRect(x+1,y+1,w-2,7);
-   const cols=Math.max(2,Math.floor((w-10)/9)),rows=Math.max(1,Math.floor((h-16)/9));
-   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const lit=night&&((i*7+j*5+b.x)%3!==0);c.fillStyle=lit?'#ffe08a':(night?'#24344f':'#7ea4c7');c.fillRect(x+6+i*9,y+11+j*9,4,4);}
-   if(def.id==='plaza'||def.id==='parking'||def.id==='tailgate'||def.id==='practice'){c.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<Math.min(5,Math.floor(w/18));i++)c.fillRect(x+6+i*18,y+5,2,h-10);}
-   const lvl=Math.min(5,level||1);for(let i=0;i<lvl;i++){c.fillStyle=gold;c.fillRect(x+3+i*5,y+h-4,3,2);}
+   const open=['parking','transit','entrance','plaza','tailgate','fan'].includes(def.id);
+   if(open){
+    rect(x+3,y+3,w-6,h-6,def.id==='parking'||def.id==='transit'?'#68717c':'#c5b69a');
+    if(def.id==='parking'||def.id==='transit'){for(let i=0;i<Math.floor((w-10)/12);i++){rect(x+6+i*12,y+4,1,h-8,'#c4c9cb');rect(x+8+i*12,y+5,7,Math.min(13,h-10),['#903c40','#e5e2d3','#4f6f99','#344652'][i%4]);}}
+    else{for(let i=0;i<Math.floor((w-8)/18);i++){rect(x+7+i*18,y+4,12,Math.min(10,h-8),i%2?team:'#fff1cc');rect(x+10+i*18,y+5,6,Math.min(6,h-9),'#aabcc2');}}
+    txt(def.name,x+w/2,y+h-7,w-10);return;
+   }
+   const hx=x+8,hy=y+7,ww=w-16,hh=h-19,depth=10;
+   const roof=['store','hotel','union','dining','restaurants','dorms'].includes(def.id)?'#a35e46':['medical','academic','museum','hall'].includes(def.id)?'#9a9d95':team;
+   rect(hx+6,hy+8,ww,hh+depth,'#26362f88');
+   poly([[hx,hy+hh],[hx+ww,hy+hh],[hx+ww,hy+hh+depth],[hx,hy+hh+depth]],'#ad9c88');
+   poly([[hx+ww,hy],[hx+ww+5,hy+5],[hx+ww+5,hy+hh+depth],[hx+ww,hy+hh+depth]],'#827566');
+   rect(hx,hy,ww,hh,roof);rect(hx+3,hy+3,ww-6,hh-6,'#d4d2ba');rect(hx+6,hy+6,ww-12,hh-12,roof);
+   if(['indoor','training','weight'].includes(def.id)){for(let i=0;i<Math.floor((ww-12)/9);i++)rect(hx+7+i*9,hy+8,2,hh-16,'#c1d2d3');}
+   else{rect(hx+ww*.35,hy+hh*.30,ww*.30,hh*.28,'#929c9b');rect(hx+ww*.39,hy+hh*.34,ww*.22,hh*.20,'#4e626b');rect(hx+ww*.44,hy+hh*.34,1,hh*.20,'#c4d0cc');}
+   for(let i=0;i<Math.floor((ww-8)/10);i++){rect(hx+4+i*10,hy+hh+2,6,5,night?'#f1cf83':'#52788b');rect(hx+6+i*10,hy+hh+2,1,5,'#cbd3c9');}
+   rect(hx+ww/2-4,hy+hh+3,8,7,'#354955');rect(hx+ww/2-5,hy+hh+depth,10,3,'#dcd3bc');
+   if(b.rot){rect(hx+1,hy+1,3,hh,'#f2d58d');}else rect(hx+1,hy+1,ww,3,'#e5d8ad');
+   txt(def.name,x+w/2,y+h-4,w-7);
   }
   function drawWorld(c,w,h,dt){
    const scale=Math.min(w/(GRID_W*TILE),h/(GRID_H*TILE));const z=cam.zoom*scale;
-   c.save();c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;c.fillStyle='#203c2c';c.fillRect(0,0,w,h);
+   c.save();c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;c.fillStyle='#263b38';c.fillRect(0,0,w,h);
    c.translate(w/2,h/2);c.scale(z,z);c.translate(-(GRID_W*TILE/2+cam.x),-(GRID_H*TILE/2+cam.y));
-   // ground, roads, ponds
-   roundRect(c,0,0,GRID_W*TILE,GRID_H*TILE,'#2d5a38');
-   const campus=m==='campus';roundRect(c,0,8*TILE,GRID_W*TILE,TILE*2,campus?'#8a8f98':'#555b66');
-   roundRect(c,0,8*TILE+3,GRID_W*TILE,3,'#d8c36b');c.fillStyle='#d8c36b';for(let x=0;x<GRID_W*TILE;x+=32)c.fillRect(x,8*TILE+TILE-3,15,2);
-   for(const [rx,ry,rw,rh] of campus?[[0,0,TILE*30,10],[0,TILE*15,TILE*16,TILE],[TILE*18,TILE*7,TILE*2,TILE*11]]:[[0,2*TILE,TILE*30,TILE*1.2],[TILE*14,TILE*2,TILE*1.4,TILE*10],[0,16*TILE,TILE*30,TILE*1.2]])roundRect(c,rx,ry,rw,rh,'#8a8f98');
-   for(let i=0;i<34;i++){const tx=(i*37+11)%GRID_W,ty=(i*53+7)%GRID_H;if(tx>=0&&ty>=0)drawTree(c,tx*TILE+4,ty*TILE+6,i);}
+   // landscaped grounds, asphalt lanes, paths, shaded trees, parking.
+   roundRect(c,0,0,GRID_W*TILE,GRID_H*TILE,'#51804d');
+   for(let i=0;i<GRID_W;i++)for(let j=0;j<GRID_H;j++)if((i+j)%2===0)roundRect(c,i*TILE,j*TILE,TILE,TILE,'#568752');
+   const campus=m==='campus',edge=GRID_W*TILE;
+   const road=(x,y,w,h)=>{roundRect(c,x-3,y-3,w+6,h+6,'#bfbca5');roundRect(c,x,y,w,h,'#606a72');if(w>h){for(let i=x+5;i<x+w-6;i+=24)roundRect(c,i,y+h/2,w>200?12:8,1,'#ddd19d');}else{for(let i=y+5;i<y+h-5;i+=24)roundRect(c,x+w/2,i,1,12,'#ddd19d');}};
+   road(13*TILE,0,1.2*TILE,GRID_H*TILE);road(0,6.4*TILE,GRID_W*TILE,1.0*TILE);road(0,12.1*TILE,GRID_W*TILE,.7*TILE);road(0,18.2*TILE,GRID_W*TILE,.6*TILE);
+   for(let i=0;i<95;i++){const tx=(i*37+11)%GRID_W,ty=(i*53+7)%GRID_H;if(!buildingAt(layout,tx,ty)&&![6,7,12,18].includes(ty)&&tx!==13&&tx!==14)drawTree(c,tx*TILE+6,ty*TILE+6,i);}
    const defs=defsFor(m);
-   for(const b of layout.buildings){const d=defs[b.id];if(!d)continue;const fi=facilityInfo(m,b.id);let lvl=fi?Math.max(1,Math.min(5,Math.ceil(fi.level/2))):((m==='campus'?campusPresets[layout.preset]?.stadium:cityPresets[layout.preset]?.stadium)||2);if(d.id==='stadium')lvl=Math.max(lvl,m==='campus'?campusPresets[layout.preset]?.stadium:cityPresets[layout.preset]?.stadium||2);drawBuilding(c,b,d,lvl,dayPhase(timeHour())==='night',timeHour());}
+   for(const b of layout.buildings){const d=defs[b.id];if(!d)continue;const fi=facilityInfo(m,b.id);let lvl=fi?Math.max(1,Math.min(5,Math.ceil(fi.level/2))):((m==='campus'?campusPresets[layout.preset]?.stadium:cityPresets[layout.preset]?.stadium)||2);if(d.id==='stadium')lvl=Math.max(lvl,m==='campus'?campusPresets[layout.preset]?.stadium:cityPresets[layout.preset]?.stadium||2);drawBuilding(c,b,d,lvl,prefs.settings.dayNightCycle&&dayPhase(timeHour())==='night',timeHour());}
    if(prefs.settings.animatedCrowds||prefs.settings.animatedVehicles){
-    const list=crowdAgents(dt);for(const a of list){c.fillStyle=a.color;c.fillRect(a.x,a.y,a.w,a.h);if(a.type==='vehicle'){c.fillStyle='#dbe7ff';c.fillRect(a.x+2,a.y+1,2,1);}}
+    const list=crowdAgents(dt);for(const a of list){if(buildingAt(layout,a.x/TILE,a.y/TILE))continue;c.fillStyle=a.color;c.fillRect(a.x,a.y,a.w,a.h);if(a.type==='vehicle'){c.fillStyle='#dbe7ff';c.fillRect(a.x+2,a.y+1,2,1);}}
    }
    if(selected){const b=layout.buildings.find(q=>q.id===selected);if(b){c.strokeStyle=moveMode?'#ffdc8a':'#fff';c.lineWidth=3;c.strokeRect(b.x*TILE-2,b.y*TILE-2,b.w*TILE+4,b.h*TILE+4);}}
    // flags
@@ -342,7 +373,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    c.restore();
    // weather and lighting overlays (screen space)
    const phase=dayPhase(timeHour());
-   if(prefs.settings.dayNightCycle){const alpha=phase==='night'?.36:phase==='sunset'?.15:0;if(alpha){c.fillStyle=phase==='sunset'?'rgba(255,125,60,'+alpha+')':'rgba(4,10,30,'+alpha+')';c.fillRect(0,0,w,h);}}
+   if(prefs.settings.dayNightCycle){const alpha=phase==='night'?.17:phase==='sunset'?.08:0;if(alpha){c.fillStyle=phase==='sunset'?'rgba(255,125,60,'+alpha+')':'rgba(4,10,30,'+alpha+')';c.fillRect(0,0,w,h);}}
    const weather=weatherFor(),now=performance.now();
    if(weather==='rain'){c.strokeStyle='rgba(180,215,255,.5)';c.lineWidth=1;for(let i=0;i<40;i++){const x=(i*41+now*.08)%w,y=(i*67+now*.22)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+7);c.stroke();}}
    else if(weather==='snow'){c.fillStyle='rgba(240,248,255,.85)';for(let i=0;i<40;i++){const x=(i*53+now*.015)%w,y=(i*31+now*.04)%h;c.fillRect(x,y,2,2);}}
@@ -352,13 +383,13 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    for(const b of layout.buildings){const d=defsFor(m)[b.id];mx.fillStyle=b.id===selected?'#ffdc8a':'#92a6c7';mx.fillRect(2+b.x/GRID_W*116,2+b.y/GRID_H*68,Math.max(2,b.w/GRID_W*116),Math.max(2,b.h/GRID_H*68));}
    const viewW=w/(z*TILE),viewH=h/(z*TILE),cx=GRID_W/2+cam.x/TILE,cy=GRID_H/2+cam.y/TILE;mx.strokeStyle='#6ee6ff';mx.lineWidth=1;mx.strokeRect(Math.max(1,2+(cx-viewW/2)/GRID_W*116),Math.max(1,2+(cy-viewH/2)/GRID_H*68),Math.min(118,viewW/GRID_W*116),Math.min(70,viewH/GRID_H*68));
   }
-  function drawTree(c,x,y,i){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x+1,y+7,7,3);c.fillStyle='#4a2f1b';c.fillRect(x+3,y+4,2,5);c.fillStyle=i%2?'#2f6b3c':'#3a7a40';c.fillRect(x,y,8,5);c.fillRect(x+1,y-2,6,4);}
+  function drawTree(c,x,y,i){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x+1,y+7,7,3);c.fillStyle='#5e4731';c.fillRect(x+4,y+5,2,6);c.fillStyle='#244f37';c.fillRect(x-2,y,14,9);c.fillStyle=i%2?'#397447':'#509156';c.fillRect(x,y-4,10,10);c.fillStyle='#73a75b';c.fillRect(x+2,y-4,5,3);}
   function crowdAgents(){
    const t=performance.now()/1000,out=[];const low=prefs.settings.lowPerformance||prefs.settings.reducedMotion;const n=low?10:26;
    const active=prefs.settings.animatedCrowds,veh=prefs.settings.animatedVehicles;const speed=prefs.settings.reducedMotion?0:1;
    for(let i=0;i<n;i++){
-    if(i%5===0&&veh){const dir=i%2?1:-1,x=((t*30*speed*dir+i*97)% (GRID_W*TILE)+GRID_W*TILE)%(GRID_W*TILE),y=8*TILE+TILE+(i%3?0:15);out.push({type:'vehicle',x,y,w:12,h:6,color:['#d84a4a','#3f7fd6','#ffd35a','#e8edf8'][i%4]});}
-    else if(active){const path=i%2?(8*TILE+TILE/2):(8*TILE+TILE*1.5);const dir=i%3?1:-1,x=((t*12*speed*dir+i*61)% (GRID_W*TILE)+GRID_W*TILE)%(GRID_W*TILE);out.push({type:'fan',x,y:path+(i%4-1.5)*4,w:2,h:3,color:i%3?'#ffdc8a':'#8fd7ff'});}
+    if(i%5===0&&veh){const dir=i%2?1:-1,x=((t*30*speed*dir+i*97)% (GRID_W*TILE)+GRID_W*TILE)%(GRID_W*TILE),y=6.7*TILE+(i%3?0:8);out.push({type:'vehicle',x,y,w:12,h:6,color:['#d84a4a','#3f7fd6','#ffd35a','#e8edf8'][i%4]});}
+    else if(active){const path=i%2?(6.25*TILE):(7.55*TILE);const dir=i%3?1:-1,x=((t*12*speed*dir+i*61)% (GRID_W*TILE)+GRID_W*TILE)%(GRID_W*TILE);out.push({type:'fan',x,y:path+(i%4-1.5)*4,w:2,h:3,color:i%3?'#ffdc8a':'#8fd7ff'});}
    }
    return out;
   }
@@ -381,14 +412,14 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    }
    const action=def.action,row=h('div',null,'w-row');panel.appendChild(row);
    const labels={nflSchedule:'OPEN SCHEDULE',nflRoster:'OPEN ROSTER',nflContracts:'OPEN CONTRACTS',nflSetup:'OPEN FRANCHISE SETUP',nflDepth:'OPEN DEPTH CHART',nflHome:'OPEN HOME',nflStandings:'OPEN STANDINGS',nflNative:'OPEN NFL FRANCHISE',collegeRules:'OPEN LEAGUE RULES',collegeOps:'OPEN PROGRAM MENU',recruit:'OPEN RECRUITING'};
-   const act=h('button',labels[action]||'OPEN MANAGEMENT','primary');act.type='button';act.onclick=()=>{if(action==='recruit'&&!root.RBC27RecruitScreen?.open){msg.textContent='Recruiting opens in the native college season screen.';return;}if(!openAction(action))msg.textContent='Open this from the active franchise season.';};row.appendChild(act);
+   const act=h('button',labels[action]||'OPEN MANAGEMENT','primary');act.type='button';act.onclick=()=>{if(action==='recruit'&&!root.RBURecruitingCentral?.open&&!root.RBC27RecruitScreen?.open){msg.textContent='Recruiting opens in the native college season screen.';return;}if(!openAction(action))msg.textContent='Open this from the active franchise season.';};row.appendChild(act);
    if(moveMode){
-    const rot=h('button','ROTATE');rot.type='button';rot.onclick=()=>{const r=rotateBuilding(m,b.id);if(r.ok){layout=get().layouts[m];render();showPanel(b);msg.textContent='Building rotated.';}else msg.textContent=r.reason;};row.appendChild(rot);
+    const rot=h('button','ROTATE');rot.type='button';rot.onclick=()=>{const before=JSON.parse(JSON.stringify(get().layouts[m]));const r=rotateBuilding(m,b.id);if(r.ok){undo.push(before);redo.length=0;layout=get().layouts[m];render();showPanel(b);msg.textContent='Building rotated.';}else msg.textContent=r.reason;};row.appendChild(rot);
     const undoB=h('button','UNDO');undoB.type='button';undoB.disabled=!undo.length;undoB.onclick=()=>{const prev=undo.pop();if(prev){redo.push(JSON.parse(JSON.stringify(get().layouts[m])));saved=get();saved.layouts[m]=prev;persist();layout=get().layouts[m];render();msg.textContent='Layout change undone.';}};row.appendChild(undoB);
     const redoB=h('button','REDO');redoB.type='button';redoB.disabled=!redo.length;redoB.onclick=()=>{const next=redo.pop();if(next){undo.push(JSON.parse(JSON.stringify(get().layouts[m])));saved=get();saved.layouts[m]=next;persist();layout=get().layouts[m];render();msg.textContent='Layout change redone.';}};row.appendChild(redoB);
    }
    if(fi&&m==='city'){
-    const up=h('button','UPGRADE FACILITY');up.type='button';up.disabled=fi.level>=10||fi.credits<fi.level+1;up.onclick=()=>{const before=JSON.parse(JSON.stringify(get()));const r=upgradeFacility(b.id);if(r.ok){undo.push(before);redo.length=0;render();showPanel(b);msg.textContent='Facility upgraded with native coaching credits. Level '+facilityInfo(m,b.id).level+'.';}else msg.textContent=r.reason;};row.appendChild(up);
+    const up=h('button','UPGRADE FACILITY');up.type='button';up.disabled=fi.level>=10||fi.credits<fi.level+1;up.onclick=()=>{const r=upgradeFacility(b.id);if(r.ok){render();showPanel(b);msg.textContent='Facility upgraded with native coaching credits. Level '+facilityInfo(m,b.id).level+'.';}else msg.textContent=r.reason;};row.appendChild(up);
    }
    const closeP=h('button','CLOSE PANEL');closeP.type='button';closeP.onclick=()=>{selected=null;panel.hidden=true;};row.appendChild(closeP);
   }
@@ -403,7 +434,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    const presetBtn=h('button','LAYOUT PRESET');presetBtn.type='button';presetBtn.onclick=()=>{const cur=layout.preset,keys=Object.keys(presetOptions(m));const next=keys[(keys.indexOf(cur)+1)%keys.length];const r=setPreset(m,next);layout=get().layouts[m];selected=null;panel.hidden=true;undo.length=redo.length=0;msg.textContent='Preset: '+presetOptions(m)[next].name+' (facility progress kept).';render();};bar.appendChild(presetBtn);
    const resetBtn=h('button','RESET LAYOUT');resetBtn.type='button';resetBtn.onclick=()=>{const before=JSON.parse(JSON.stringify(get().layouts[m]));resetLayout(m);layout=get().layouts[m];undo.push(before);redo.length=0;selected=null;panel.hidden=true;msg.textContent='Visual layout reset. Facility upgrades and franchise progress were kept.';render();};bar.appendChild(resetBtn);
    const setBtn=h('button','WORLD SETTINGS');setBtn.type='button';setBtn.onclick=()=>{close(true);open(true);};bar.appendChild(setBtn);
-   footActions.replaceChildren();const closeF=h('button','TRADITIONAL VIEW','primary');closeF.type='button';closeF.onclick=()=>{close();};footActions.appendChild(closeF);
+   footActions.replaceChildren();const directory=h('select',null,'w-directory');directory.setAttribute('aria-label','Find a facility');const placeholder=h('option','FIND A FACILITY');placeholder.value='';directory.appendChild(placeholder);for(const b of layout.buildings){const o=h('option',defsFor(m)[b.id]?.name||b.id);o.value=b.id;directory.appendChild(o);}directory.onchange=()=>{const b=layout.buildings.find(q=>q.id===directory.value);if(b){selectBuilding(b);cam.x=(b.x+b.w/2)*TILE-GRID_W*TILE/2;cam.y=(b.y+b.h/2)*TILE-GRID_H*TILE/2;cam.zoom=Math.max(cam.zoom,1.45);}};footActions.appendChild(directory);const closeF=h('button','TRADITIONAL VIEW','primary');closeF.type='button';closeF.onclick=()=>{close();};footActions.appendChild(closeF);
    settingsBox.hidden=true;stage.hidden=false;bar.hidden=false;foot.hidden=false;closeBtn.textContent='TRADITIONAL VIEW';
    drawSettings(); // keep settings DOM ready for later opens
   }
@@ -411,7 +442,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   function tick(t){
    if(!dialog)return;
    if(!visible||stage.hidden||root.document?.hidden){raf=requestAnimationFrame(tick);return;}
-   const delay=prefs.settings.lowPerformance?150:prefs.settings.reducedMotion?200:33;
+   const delay=prefs.settings.lowPerformance?150:prefs.settings.reducedMotion?200:prefs.settings.graphicsQuality==='low'?100:prefs.settings.graphicsQuality==='medium'?60:33;
    if(t-lastT>=delay){lastT=t;const rect=stage.getBoundingClientRect();const dpr=Math.min(2,root.devicePixelRatio||1);if(canvas.width!==Math.floor(rect.width*dpr)||canvas.height!==Math.floor(rect.height*dpr))resize();drawWorld(canvas.getContext('2d'),canvas.width,canvas.height,t);}
    raf=requestAnimationFrame(tick);
   }
@@ -420,7 +451,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   function onDown(e){if(!visible)return;const p=canvasPoint(e);dragging=true;moved=false;px=p.x;py=p.y;points.clear();if(e.touches)for(const t of e.touches)points.set(t.identifier,{x:t.clientX,y:t.clientY});else points.set('m',{x:e.clientX,y:e.clientY});}
   function onMove(e){
    if(!visible)return;if(e.touches){if(e.touches.length===2){const a=e.touches[0],b=e.touches[1],dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch&&dist>0){cam.zoom=Math.max(.45,Math.min(4,cam.zoom*dist/pinch));moved=true;}pinch=dist;return;}if(!dragging)return;const t=e.touches[0];const dx=t.clientX-lastPointer.x,dy=t.clientY-lastPointer.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;cam.x-=dx/(cam.zoom*Math.min(canvas.getBoundingClientRect().width/(GRID_W*TILE),canvas.getBoundingClientRect().height/(GRID_H*TILE)));cam.y-=dy/(cam.zoom*Math.min(canvas.getBoundingClientRect().width/(GRID_W*TILE),canvas.getBoundingClientRect().height/(GRID_H*TILE)));lastPointer={x:t.clientX,y:t.clientY};e.preventDefault();return;}
-   if(!dragging)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/(GRID_W*TILE),r.height/(GRID_H*TILE))*cam.zoom;cam.x-=dx/s;cam.y-=dy/s;lastPointer={x:e.clientX,y:e.clientY};
+   if(!dragging)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/(GRID_W*TILE),r.height/(GRID_H*TILE))*cam.zoom;cam.x-=dx/s*Number(prefs.settings.cameraSpeed||1);cam.y-=dy/s*Number(prefs.settings.cameraSpeed||1);lastPointer={x:e.clientX,y:e.clientY};
   }
   let pinch=0,lastPointer={x:0,y:0};
   function onUp(e){
@@ -438,7 +469,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   canvas.addEventListener?.('pointerdown',e=>{if(!visible)return;canvas.setPointerCapture?.(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPointer={x:e.clientX,y:e.clientY};dragging=true;moved=false;});
   canvas.addEventListener?.('pointermove',e=>{if(!visible||!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(ptrs.size===2){const [a,b]=[...ptrs.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDist>0)cam.zoom=Math.max(.45,Math.min(4,cam.zoom*dist/pinchDist));pinchDist=dist;moved=true;return;}
-   if(!dragging)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/(GRID_W*TILE),r.height/(GRID_H*TILE))*cam.zoom;cam.x-=dx/s;cam.y-=dy/s;});
+   if(!dragging)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;const r=canvas.getBoundingClientRect(),s=Math.min(r.width/(GRID_W*TILE),r.height/(GRID_H*TILE))*cam.zoom;cam.x-=dx/s*Number(prefs.settings.cameraSpeed||1);cam.y-=dy/s*Number(prefs.settings.cameraSpeed||1);});
   canvas.addEventListener?.('pointerup',e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);pinchDist=0;if(ptrs.size)return;dragging=false;if(!visible||moved)return;
    const pt=tileAtEvent(e),b=buildingAt(layout,pt.tileX,pt.tileY);
    if(moveMode&&editorId){
@@ -453,7 +484,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   closeBtn.onclick=()=>close();frame.addEventListener('cancel',e=>{e.preventDefault();close();});frame.addEventListener('close',()=>{if(dialog===frame)close();});
   for(const type of ['keydown','keyup','keypress'])frame.addEventListener(type,e=>e.stopPropagation());
   keyHandler=e=>{
-   if(!visible)return;const step=48/(cam.zoom||1);if(e.key==='ArrowLeft')cam.x-=step;else if(e.key==='ArrowRight')cam.x+=step;else if(e.key==='ArrowUp')cam.y-=step;else if(e.key==='ArrowDown')cam.y+=step;else if(e.key==='+'||e.key==='=')cam.zoom=Math.min(4,cam.zoom*1.15);else if(e.key==='-')cam.zoom=Math.max(.45,cam.zoom/1.15);else if(e.key==='0')resetCamera();else if(e.key==='Escape'&&panel&&!panel.hidden){selected=null;panel.hidden=true;}else return;e.preventDefault();
+   if(!visible)return;const step=48*Number(prefs.settings.cameraSpeed||1)/(cam.zoom||1);if(e.key==='ArrowLeft')cam.x-=step;else if(e.key==='ArrowRight')cam.x+=step;else if(e.key==='ArrowUp')cam.y-=step;else if(e.key==='ArrowDown')cam.y+=step;else if(e.key==='+'||e.key==='=')cam.zoom=Math.min(4,cam.zoom*1.15);else if(e.key==='-')cam.zoom=Math.max(.45,cam.zoom/1.15);else if(e.key==='0')resetCamera();else if(e.key==='Escape'&&panel&&!panel.hidden){selected=null;panel.hidden=true;}else return;e.preventDefault();
   };
   root.addEventListener('keydown',keyHandler);
   doc.body.appendChild(frame);try{frame.showModal();}catch(_){close();return false;}

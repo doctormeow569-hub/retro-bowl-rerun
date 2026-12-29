@@ -32,9 +32,10 @@ replace("saved = {side: p.side, role: p.role};","saved = {side: p.side, role: p.
 replace("if (v && SIDES[v.side]) saved = {side: v.side, role: ROLES[v.role] ? v.role : ''};","if (v && SIDES[v.side]) saved = {side: v.side, role: ROLES[v.role] ? v.role : '', year:Number.isInteger(v.year)&&v.year>=1998&&v.year<=2026?v.year:2026};");
 replace("saved: function () { return saved ? {side: saved.side, role: saved.role} : null; }","historicalYear: function () { var p=pending();return p?(p.year||2026):saved?(saved.year||2026):2026; },\n    saved: function () { return saved ? {side: saved.side, role: saved.role,year:saved.year||2026} : null; }");
 replace("if (p.side === 'nfl') return {id: 'NFL', club: p.club, role: p.role};", "if (p.side === 'nfl') return {id: 'NFL', club: p.club, role: p.role, fantasy:p.fantasy===true};");
-replace('    keep(null);','    root.RBEAlign?.apply(ctx.master,p);\n    keep(null);');
+replace('    keep(null);','    root.RBEAlign?.apply(ctx.master,p);\n    root.RBUDynastyRules?.markSetup?.();\n    keep(null);');
 replace('    if (!pending()) return;', '    if (!pending()) return;\n    root.RBEAlign?.apply(R.master(),pending());');
 replace('    enabled: enabled,','    applyOpening: function(m,building){root.RBEAlign?.apply(m,pending(),building);},\n    enabled: enabled,');
 writeFileSync(path,s);
 await import('./patch-coach-tools.mjs');
+
 

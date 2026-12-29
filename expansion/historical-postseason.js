@@ -21,10 +21,11 @@
   return start+(Number.isFinite(n)&&n>=1?Math.floor(n)-1:0);
  }
  function sizeFor(master){
+  if(root.RBUDynastyRules?.state?.()?.collegePolicy==='modern')return null;
   if(!master||!master.gmlco_mode||master.rbHS||Number(master.gmlqb_mode)||
      root.global?.gmlexhibition||root.global?.rbCollegeExhibition||root.RBC27?.online?.())return null;
   const saved=root.RBC27CoachMode?.saved?.();
-  if(!saved||saved.side!=='college')return null;
+  if(!saved||(root.RBC27CoachMode?.side?.()||saved.side)!=='college')return null;
   const start=root.RBC27CoachMode?.historicalYear?.();
   if(!Number.isInteger(start)||start>=2026)return null;
   return target(seasonYear(master));
@@ -39,3 +40,4 @@
   root.addEventListener?.('pagehide',()=>root.clearInterval(timer));
  }
 })(typeof window!=='undefined'?window:globalThis);
+

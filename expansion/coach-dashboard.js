@@ -21,7 +21,7 @@
   try{
    const m=root.RBC27?.master?.(),save=root.RBC27CoachMode?.saved?.();
    if(!m||!save||!m.gmlco_mode||m.rbHS||Number(m.gmlqb_mode)||root.RBC27Career?.signedPlayer?.(m)||root.global?.gmlexhibition||root.global?.rbCollegeExhibition||root.RBC27?.online?.())return null;
-   return save.side==='college'||save.side==='nfl'?save.side:null;
+   const side=root.RBC27CoachMode?.side?.()||save.side;return side==='college'||side==='nfl'?side:null;
   }catch(_){return null;}
  }
  function activeSide(){
