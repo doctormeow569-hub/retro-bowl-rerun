@@ -92,6 +92,34 @@ Updated: 2026-12-29
 - Interactive Presentation Controls: Not Started
 - Television Event Engine: Not Started
 
+## Game Modes, Challenges & Replayability
+- Main Menu Redesign: Not Started
+- Play Now 2.0: Not Started
+- Historic Season Mode: Not Started
+- Historic Moments 2.0: Partially Functional
+- Rewrite History Challenges: Not Started
+- Rebuild Challenges: Not Started
+- Coaching Journey Mode: Not Started
+- Career Mode Story Paths: Not Started
+- Road to the Championship: Not Started
+- All-Time Tournament: Not Started
+- Fantasy Draft Mode: Not Started
+- Expansion Franchise Mode: Not Started
+- Owner and Athletic Director Mode: Not Started
+- General Manager Mode: Not Started
+- Spectator and Broadcast Mode: Not Started
+- RedZone-Style Coverage: Not Started
+- Two-Minute Drill Mode: Not Started
+- Practice and Training Center: Not Started
+- Skills Challenge: Not Started
+- Rivalry Week Mode: Not Started
+- Daily and Weekly Challenges: Not Started
+- Achievements and Milestones: Not Started
+- Personal Legacy and Trophy Room: Not Started
+- New Game Plus: Not Started
+- Challenge Creator: Not Started
+- Replayability Settings: Not Started
+
 ## Status Legend
 - Not Started
 - In Development
