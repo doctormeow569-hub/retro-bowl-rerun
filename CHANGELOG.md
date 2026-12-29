@@ -1,3 +1,9 @@
+## Practice Mode historic moment drills
+
+- Practice Mode now lists every Historic Moment and can open exhibition with that moment's teams and season where roster data exists.
+- Free practice and scenario practice both track the local practice session count.
+- Exact score, clock, down, distance and field position are still not injected into the engine.
+
 ## Historic Moments catalog and auto setup (batch)
 
 - Added 5 historical moments to the catalog (Super Bowl LI, 2014 NFC Championship, 2005 Bush Push, 2013 Kick Six, 2007 Appalachian State at Michigan). The catalog now has 9 entries.

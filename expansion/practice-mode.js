@@ -38,6 +38,17 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
   row.appendChild(free);
   const dismiss=doc.createElement('button');dismiss.textContent='CLOSE';dismiss.onclick=close;row.appendChild(dismiss);
+  const scenarios=root.RBUHistoricalMoments?.listCatalog?.()||[];
+  if(scenarios.length){
+    const h2=doc.createElement('h2');h2.textContent='PRACTICE A HISTORIC MOMENT';shell.appendChild(h2);
+    const p2=doc.createElement('p');p2.textContent='Pick a moment to open exhibition with its teams and season where roster data exists. Exact score, clock, down, distance and field position are not injected yet.';shell.appendChild(p2);
+    const list=doc.createElement('div');list.style.cssText='display:grid;gap:8px';shell.appendChild(list);
+    scenarios.forEach(sc=>{
+      const b=doc.createElement('button');b.textContent=sc.title+' ('+sc.year+')';
+      b.onclick=()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
+      list.appendChild(b);
+    });
+  }
   d.addEventListener('cancel',e=>{e.preventDefault();close();});
   d.addEventListener('close',()=>{if(panel===d)close();});
   for(const ev of ['keydown','keyup','keypress','pointerdown','pointerup','mousedown','mouseup'])d.addEventListener(ev,e=>e.stopPropagation());
