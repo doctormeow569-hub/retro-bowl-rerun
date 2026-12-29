@@ -95,9 +95,13 @@
    const profile=recordingProfile;
    const style=crewProfiles[profile]||crewProfiles.espn;u.rate=style[0];u.pitch=style[1];
    if(live){const energy=intensity(current);u.rate*=.92+energy*.23;u.pitch*=.85+energy*.35;u.volume=.65+energy*.35;}
-   const v=selectVoice(profile,root.speechSynthesis.getVoices(),live||pregame,!live);
+   // Stat analysis uses a separate, explicitly selected natural male voice.
+   // Never substitute an unidentified or basic system voice for this role.
+   const inventory=root.speechSynthesis.getVoices();
+   const analystVoices=inventory.filter(v=>naturalVoice(v)&&/\b(male|alex|fred|daniel|aaron|gordon|lee|oliver|tom|ralph|reed|rocko|eddy|albert|bruce|david|mark|guy|ryan|christopher|eric|roger|brian|andrew|steffan|davis|jason|tony|jacob|george|james)\b/i.test(v.name||'')&&!/\bfemale\b/i.test(v.name||''));
+   const v=live?selectVoice(profile,inventory,true,false):selectVoice(profile,analystVoices,false,true);
    if(!v)return false;
-   if(!live){u.rate=.94+(style[0]-1)*.52;u.pitch=1+(style[1]-1)*.35;
+   if(!live){u.rate=1.02+(style[0]-1)*.22;u.pitch=1;
     if(/natural|neural|online|premium|enhanced/i.test(v.name||''))u.pitch=1;
    }
    if(live&&/uprights|kick is on its way|field goal attempt|ball is in the air|kick away|kick is away/i.test(line)){u.rate=Math.max(1.02,u.rate);u.pitch=Math.max(1.04,u.pitch);u.volume=.9;}
