@@ -67,7 +67,35 @@
   const bottom=Math.min(r.bottom,(Number.isFinite(root.innerHeight)?root.innerHeight:r.bottom))-inset;
   return {width,height,left:Math.max(2,Math.min(r.left+(r.width-width)/2,vw-width-2)),top:Math.max(0,bottom-height),bottom};
  }
+ // Original CW-inspired motion treatment, aligned to the live native scorebug.
+ // This is not a claim that CW broadcasts use this exact event sequence.
+ function cwResult(kind,g,side,m,color,dock){
+  const routine=['out-of-bounds','incomplete','sack','first-down','turnover'].includes(kind);
+  const points=({td:6,'field-goal':3,conversion:2,'extra-point':1,safety:2})[kind];
+  const height=routine?30:Math.min(68,Math.max(40,dock.height*1.05));
+  if(dock.top<height+3)return false;
+  const width=routine?Math.min(dock.width,300):dock.width;
+  Object.assign(layer.style,{left:(dock.left+(side===1?dock.width-width:0))+'px',top:(dock.top-height-3)+'px',bottom:'auto',width:width+'px',height:height+'px',transform:'none',border:'0',borderRadius:'5px 5px 0 0',background:'#f4f3ef',padding:'0',fontFamily:'Impact, Arial Narrow, Arial, sans-serif',textAlign:'left',boxShadow:'0 2px 6px #0006'});
+  const rail=node('',{display:'grid',gridTemplateColumns:side===0?'minmax(38px,.8fr) minmax(0,4fr) minmax(38px,.8fr)':'minmax(38px,.8fr) minmax(0,4fr) minmax(38px,.8fr)',height:'100%',overflow:'hidden'});
+  const brand=node('CW',{background:'#111',color:'#ff5a12',display:'grid',placeItems:'center',fontFamily:'Arial Black, Arial, sans-serif',fontWeight:'900',fontSize:'clamp(13px,2vw,24px)'});
+  const mark=node(m.code,{background:color,color:'#fff',display:'grid',placeItems:'center',fontWeight:'900',fontSize:'clamp(12px,2vw,23px)',overflow:'hidden'});
+  const copy=node('',{display:'flex',flexDirection:'column',justifyContent:'center',padding:'2px 7px',minWidth:'0',borderBottom:'4px solid '+color,color:'#111'});
+  const title=node(m.title,{fontWeight:'900',fontSize:routine?'clamp(12px,2vw,18px)':'clamp(16px,2.8vw,32px)',lineHeight:'1',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});
+  copy.appendChild(title);
+  const detail=['halftime','final'].includes(kind)?team(g.away)+' '+g.awayScore+'  •  '+team(g.home)+' '+g.homeScore:[m.name!==m.team?m.name.toUpperCase():'',m.detail!==m.title?m.detail:''].filter(Boolean).join(' • ');
+  if(!routine&&detail)copy.appendChild(node(detail,{fontFamily:'Arial Narrow, Arial, sans-serif',fontWeight:'bold',fontSize:'clamp(9px,1.25vw,14px)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}));
+  if(side===0){rail.appendChild(mark);rail.appendChild(copy);rail.appendChild(brand);}else{rail.appendChild(brand);rail.appendChild(copy);rail.appendChild(mark);}
+  layer.appendChild(rail);layer.hidden=false;
+  const duration=routine?1400:2900;
+  if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+   layer.animate?.([{clipPath:'inset(100% 0 0 0)',offset:0},{clipPath:'inset(0)',offset:.13},{clipPath:'inset(0)',offset:.88},{clipPath:'inset(100% 0 0 0)',offset:1}],{duration,easing:'linear'});
+   title.animate?.([{translate:side===0?'-25px 0':'25px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:300,delay:160,fill:'both',easing:'ease-out'});
+   if(points)mark.animate?.([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:400});
+  }
+  shownUntil=Date.now()+duration;active={id:++sequence,profile:'cw',kind,side,points:points||0,until:shownUntil};return true;
+ }
  function collegeResult(kind,g,side,m,color,dock,id='espn'){
+  if(id==='cw'&&cwResult(kind,g,side,m,color,dock))return true;
   const routine=['out-of-bounds','incomplete','sack','first-down','turnover'].includes(kind);
   const points=({td:6,'field-goal':3,conversion:2,'extra-point':1,safety:2})[kind];
   const height=routine?32:Math.min(92,Math.max(52,dock.height*1.45));
@@ -105,7 +133,9 @@
   if(play?.nativeDetail&&(!play.yards||!['td','field-goal','field-goal-missed'].includes(kind)))m.detail=play.nativeDetail;
   if(!id.startsWith('classic-')){
    const currentBug=root.document?.getElementById?.('rbu-classic-scorebug'),r=currentBug&&!currentBug.hidden?currentBug.getBoundingClientRect?.():null;
-   const dock=r&&r.width>100&&r.height>10?{left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.bottom}:collegeDock();
+   const upstream=root.RBCScorebug?.build&&root.document?.querySelector?.('canvas#rbc-scorebug')?.getBoundingClientRect?.();
+   const liveRect=r&&r.width>100&&r.height>10?r:upstream;
+   const dock=liveRect&&liveRect.width>100&&liveRect.height>10?{left:liveRect.left,top:liveRect.top,width:liveRect.width,height:liveRect.height,bottom:liveRect.bottom}:collegeDock();
    if(dock&&collegeResult(kind,g,side,m,color,dock,id))return;
   }
   active=null;
