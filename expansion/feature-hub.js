@@ -59,7 +59,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   ['EXHIBITION','Play a single matchup, with historical and all-time roster selection where data is available. No dynasty save required.','QUICK PLAY',3],
   ['PRACTICE MODE','Practice with the existing exhibition engine. Exhibition games do not change franchise records, stats or schedules.','PRACTICE',null],
   ['TROPHY ROOM','View scenario completions and record championships.','TROPHIES',null],
-  ['HISTORIC MOMENTS','Explore famous matchups, scenario details and custom scenario records. Exact-start challenges are still under development.','SCENARIO ARCHIVE','moments'],
+  ['HISTORIC MOMENTS','Take over at the deciding snap or browse custom scenarios.','PLAY MOMENTS','moments'],
   ['CONTINUE','Return to your coaching or player saves using the save-slot menus.','YOUR SAVES',0],
   ['GAME SETTINGS','Adjust broadcast, commentary, weather, difficulty and other presentation controls. Mode-specific features appear in their own dashboards.','OPTIONS',5]
  ];
@@ -71,17 +71,26 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
  }
  function history(){
   const api=moments(),s=screen('HISTORIC MOMENTS','EXTRAS / FOOTBALL ARCHIVE');if(!s)return false;
-  add(s,'p','Explore legendary games or import a custom scenario. Exact score, clock, play position and authentic roster injection are not yet wired into the game engine. You can play a full exhibition inspired by a matchup now.');
+  add(s,'p','Choose a moment, then press Play Game. Season selections use 24 players per team. Custom scenarios open Exhibition setup. Custom snap settings are not yet wired into gameplay.');
   const controls=add(s,'div',null,'fh-row'),filter=add(controls,'select');filter.setAttribute('aria-label','Filter historical moments');Object.assign(filter.style,{maxWidth:'225px'});
   for(const [v,t] of [['all','All matchups'],['nfl','NFL'],['college','College'],['custom','Custom scenarios']]){const o=add(filter,'option',t);o.value=v;}filter.value='all';
   const g=add(s,'div',null,'fh-grid'),status=add(s,'p','');status.setAttribute('role','status');
   function render(){
    g.replaceChildren();const entries=[...(api?.listCatalog?.()||[]).map(x=>({...x,custom:false})),...(api?.listCustom?.()||[]).map(x=>({...x,custom:true}))].filter(x=>filter.value==='all'||filter.value==='custom'&&x.custom||filter.value===x.sport);
    if(!entries.length)add(g,'p','No scenarios match this filter.');
-   for(const sc of entries){const c=card(g,sc.title,sc.background||'Custom matchup record.',sc.sport.toUpperCase()+' • '+sc.year+' • '+(sc.custom?'CUSTOM':'PREVIEW'));
+   for(const sc of entries){const c=card(g,sc.title,sc.background||'Custom matchup record.',sc.sport.toUpperCase()+' • '+sc.year+' • '+(sc.custom?'CUSTOM':'CHALLENGE'));
     add(c,'div',sc.teams?.away?.name+' vs '+sc.teams?.home?.name,'fh-stat');
     if(sc.incomplete?.length)add(c,'p','Pending: '+sc.incomplete.join(', '));
-    btn(c,'OPEN EXHIBITION SETUP',()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}preview={title:sc.title,year:sc.year,away:sc.teams?.away?.name,home:sc.teams?.home?.name,score:sc.score,quarter:sc.quarter,clockSeconds:sc.clockSeconds};if(!native(3)){preview=null;status.textContent='Exhibition is not available yet.';try{root.sessionStorage?.removeItem?.('rbe_pending_moment');}catch(_){}}},true);
+    const ui=root.RBUExhibitionYearUI;
+    const clock=Math.floor(sc.clockSeconds/60)+':'+String(sc.clockSeconds%60).padStart(2,'0');
+    const spot=sc.fieldPosition===50?'MIDFIELD':sc.fieldPosition<50?'OWN '+sc.fieldPosition:'OPP '+(100-sc.fieldPosition);
+    const situation=sc.custom?'':sc.score.away+'–'+sc.score.home+' • Q'+sc.quarter+' '+clock+' • '+sc.down+' & '+sc.distance+' • '+spot;
+    if(situation)add(c,'div',situation,'fh-stat');
+    btn(c,sc.custom||!ui?'OPEN EXHIBITION SETUP':'PLAY MOMENT',()=>{
+     if(!ui?.queueMoment?.(sc)){status.textContent='Moment setup unavailable. Reload the game.';return;}
+     preview={title:sc.title,situation};
+     if(!native(3)){preview=null;ui.cancelMoment();status.textContent='Exhibition is not available yet.';}
+    },true);
    }
   }
   filter.onchange=render;render();
@@ -135,8 +144,20 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   if(!side)setupShown=false;
   if(side&&!panel&&!setupShown&&rules()?.needsSetup?.()){setupShown=setup(side);}
   if(preview&&currentRoom()==='rm_exhibition'&&root.global?.gmlexhibition){
-   if(!previewBar){const targetScore=preview.score?(preview.away+' '+preview.score.away+' - '+preview.home+' '+preview.score.home):'';const clock=preview.clockSeconds!=null?(Math.floor(preview.clockSeconds/60)+':'+String(preview.clockSeconds%60).padStart(2,'0')):'';const target=[targetScore,preview.quarter?'Q'+preview.quarter:'',clock].filter(Boolean).join(' ');previewBar=node('div',preview.title+' • '+preview.year+' • '+(target?target+' • ':'')+'Select teams if auto setup did not apply','');previewBar.id='rbe-moment-preview';btn(previewBar,'DISMISS',()=>{preview=null;previewBar.remove();previewBar=null;});doc.body.appendChild(previewBar);}
-  }else if(previewBar){previewBar.remove();previewBar=null;preview=null;}
+   const ui=root.RBUExhibitionYearUI,job=ui?.momentStatus?.();
+   if(!job){previewBar?.remove();previewBar=preview=null;return;}
+   if(!previewBar||previewBar.message!==job.message){
+    previewBar?.remove();
+    previewBar=node('div',[preview.title,preview.situation,job.message].filter(Boolean).join(' • '),'');
+    previewBar.message=job.message;previewBar.id='rbe-moment-preview';
+    if(job.phase==='missing')btn(previewBar,'USE CURRENT',()=>ui.acceptCurrent());
+    btn(previewBar,job.phase==='ready'?'EXIT MOMENT':'DISMISS',()=>{
+     ui.cancelMoment();
+     preview=null;previewBar.remove();previewBar=null;
+    });
+    doc.body.appendChild(previewBar);
+   }
+  }else if(previewBar){previewBar.remove();previewBar=null;if(!root.global?.gmlexhibition)preview=null;}
  }
  root.RBEFeatureHub={guide,history,setup,overview,update,close};
  if(doc?.body&&root.setInterval){update();const timer=root.setInterval(update,250);root.addEventListener?.('pagehide',()=>{root.clearInterval?.(timer);close();});}
