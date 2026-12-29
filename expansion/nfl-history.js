@@ -19,7 +19,7 @@
    }
    // Stable IDs pick collision-free native portrait indexes for this roster.
    // These are generic fallbacks, not verified likenesses.
-   const faces=root.RBUAppearance?.allocate?root.RBUAppearance.allocate(team.map(([id])=>({id:String(id)})),{kind:'nfl'}):null;
+   const faces=root.RBUAppearance?.allocate?root.RBUAppearance.allocate(team.map(([id,name],i)=>({id:String(id),preferredSkin:root.RBUAppearance.historicalSkin?.(name,slots[i],y)})),{kind:'nfl'}):null;
    for(let i=0;i<team.length;i++){
     const [id,name,last,age]=team[i],pos=slots[i];
     const face=faces?.get(String(id))||{portrait:(i+team.length*0)%96,skin:(i+team.length*0)%3,face_x:i%8,face_y:Math.floor(i/8),quality:'fallback'};
