@@ -42,7 +42,15 @@
    last[i]=root.performance.now();return true;
   }catch(_){hide(i);return false;}
  }
- const timer=root.setInterval(()=>{for(let i=0;i<2;i++)if(root.performance.now()-last[i]>300||!root.RBCScorebug?.inspect?.()?.visible||root.RBUPregame?.active?.())hide(i);},100);
+  // Cosmetic polling must not query engine state until the native loading overlay has finished.
+ function booting(){
+  const boot=root.document?.getElementById?.('rbu-boot');
+  if(boot?.id!=='rbu-boot'||boot.hidden||boot.getAttribute?.('aria-hidden')==='true')return false;
+  const css=root.getComputedStyle?.(boot);
+  return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
+ }
+
+ const timer=root.setInterval(()=>{if(booting()||root.document?.hidden)return;for(let i=0;i<2;i++)if(root.performance.now()-last[i]>300||!root.RBCScorebug?.inspect?.()?.visible||root.RBUPregame?.active?.())hide(i);},100);
  root.RBUPlayerStats={capture,profile,layout};
  root.addEventListener('pagehide',()=>{root.clearInterval(timer);strips.forEach(e=>e?.remove());});
 })(window);

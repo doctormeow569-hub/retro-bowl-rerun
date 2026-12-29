@@ -8,8 +8,8 @@
  let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,previewMethod='best-season',showMissing=false,customEdit=false,error='';
  const css=(e,v)=>Object.assign(e.style,v);
  const node=(tag,text,style)=>{const e=root.document.createElement(tag);if(text!=null)e.textContent=text;if(style)css(e,style);return e;};
- const fixtureId=i=>{try{return Number(root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team'));}catch(_){return -1;}};
- const nativeTeam=i=>{try{const m=R.master(),id=fixtureId(i);if(!m||!Number.isFinite(id))return null;const t=root.gml_Script_s_get_team_by_id(m,m,id);return root.ds_exists(t,1)?t:null;}catch(_){return null;}};
+ const fixtureId=i=>{try{const raw=root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team');if(raw==null||raw==='')return -1;const id=Number(raw);return Number.isSafeInteger(id)&&id>=0?id:-1;}catch(_){return -1;}};
+ const nativeTeam=i=>{try{const m=R.master(),id=fixtureId(i);if(!m||typeof m!=='object'||!Number.isSafeInteger(id)||id<0)return null;const t=root.gml_Script_s_get_team_by_id(m,m,id);return root.ds_exists(t,1)?t:null;}catch(_){return null;}};
  const uid=i=>{try{const t=nativeTeam(i);return t==null?fixtureId(i):Number(root.ds_map_find_value(t,'uid'));}catch(_){return fixtureId(i);}};
  const teamName=i=>{try{const t=nativeTeam(i);return t==null?'':String(root.ds_map_find_value(t,'name')||'');}catch(_){return '';}};
  function allTime(i,method){const team=uid(i),A=root.RBUAllTime,name=teamName(i);if(A){const p=A.available(team,method||methods[i],name?{name}:undefined);if(p)return p;}return (root.RBUHistoricalPacks||[]).find(p=>p.teamUid===team&&p.year==='all-time')||null;}
@@ -17,7 +17,7 @@
  function available(i){const list=regular(i).slice(),ap=allTime(i);if(ap)list.push(ap);return list;}
  const pack=(i,y=years[i])=>y==='all-time'?allTime(i,methods[i]):regular(i).find(p=>p.year===y);
  function packKey(p){return p?[p.teamUid,p.year,p.allTimeMethod||'',(p.players||[]).map(x=>x.id).join(',')].join('|'):null;}
- function setup(){try{return !R.online()&&!!root.global?.gmlexhibition&&!!root.global?.rbCollegeExhibition&&!root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}}
+ function setup(){try{return !!root.global?.gmlexhibition&&!!root.global?.rbCollegeExhibition&&!R.online()&&!root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}}
  function sync(){
   for(let i=0;i<2;i++){
    const t=uid(i);if(teamIds[i]!==null&&teamIds[i]!==t){years[i]=CURRENT;if(side===i)preview=CURRENT;}
@@ -181,7 +181,16 @@
   if(setup()){sync();if(years.some(y=>y!==CURRENT)||[0,1].some(i=>!api.verifyLoaded(i,i===0?root.global.gmlexh_roster_p0:root.global.gmlexh_roster_p1).ok)){const result=loadSelected();if(!result.ok){if(panel){open(result.side);error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();}return;}}}
   return native.apply(this,arguments);
  });
+ // Cosmetic polling must not query engine state until the native loading overlay has finished.
+ function booting(){
+  const boot=root.document?.getElementById?.('rbu-boot');
+  if(boot?.id!=='rbu-boot'||boot.hidden||boot.getAttribute?.('aria-hidden')==='true')return false;
+  const css=root.getComputedStyle?.(boot);
+  return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
+ }
+
  function tick(){
+  if(booting()||root.document?.hidden)return;
   const active=setup(),g=root.global;
   const current=g?.gmlexhibition && g.rbCollegeExhibition ? g.rbCollegeExhibitionSnapshot || g.gmlexh_fix : null;
   // Team, roster and options rooms are part of the same exhibition. Only
