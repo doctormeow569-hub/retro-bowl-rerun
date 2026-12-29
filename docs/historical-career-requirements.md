@@ -42,3 +42,5 @@ Finish the oldest incomplete year across I-A, I-AA and II before historical note
 ### Completion tracker
 
 The deployed `historical-coverage.html` page uses `historical-completion.json`, which separates known school leads, parsed published lists, source gaps, missing player fields and independently verified full rosters. It covers every requested starting year (1998–2026); unreviewed years are explicitly incomplete and never treated as having zero participating schools. Newly added source URLs are registered in `expansion/historical-1998-sources.json`. The current focus remains 1998. No gameplay or save integration has been changed.
+
+1998 D2 secondary membership leads: https://en.wikipedia.org/wiki/1998_NCAA_Division_II_football_season . The separate lead register contains 148 school entries from conference and independent standings, including discontinued programs. They are a research queue, not certified membership. Mixed NCAA/NAIA members without evidence of NCAA D2 status are not included. Verify historical classifications and reconcile duplicate names before certification.

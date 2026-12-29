@@ -134,10 +134,22 @@ def audit(registry,game,out):
     manifest={"year":1998,"membershipSource":MEMBERSHIP,"membershipSourceCounts":dict(counts),"membershipError":membership_error,"membershipComplete":False,"fullRosterVerified":False,"coachModeReady":False,"parsedRosterCounts":dict(parsed),"schools":membership,"rosters":records,"unavailable":issues}
     # Include source-discovered schools absent from the initial membership feed,
     # but do not mistake a source registry for a complete participating-school list.
-    def canonical(n):return H.school_key(n)
+    aliases={"albanyny":"albany","universityat Albany":"albany","southernconnecticutstate":"southernconnecticut","cwpost":"liupost","centralmissouristate":"centralmissouri","missourirolla":"missourisandt","nebraskaomaha":"omaha","minnesotastate":"minnesotastatemankato","southweststatemn":"southwestminnesotastate","moorheadstate":"msumoorhead","westernstateco":"westerncolorado","mesastate":"coloradomesa","westlibertystate":"westliberty","indianapa":"iup","nwmissouristate":"northwestmissouristate","seoklahomastate":"southeasternoklahomastate","swoklahomastate":"southwesternoklahomastate","samhoustonstate":"samhouston","massachusetts":"umass","tennesseechattanooga":"chattanooga","texasamcommerce":"easttexasam","texasamkingsville":"texasamkingsville","centralwashington":"centralwashington"}
+    def canonical(n):
+        k=H.school_key(n);return aliases.get(k,k)
     roster_by_school={canonical(r["school"]):r for r in records}
     issues_by_school={canonical(r["school"]):r for r in issues}
     inventory={(r["division"],canonical(r["school"])):r for r in membership}
+    # Secondary standings identify research leads including defunct programs;
+    # do not certify membership or replace source data with modern affiliations.
+    leads=json.loads(Path(__file__).with_name("historical-1998-d2-membership-leads.json").read_text())
+    for lead in leads:
+        k=(lead["division"],canonical(lead["school"]))
+        if k not in inventory:
+            native=teams.get(canonical(lead["school"])) or teams.get(H.school_key(lead["school"]))
+            inventory[k]={**lead,"nativeUid":native[0] if native else None,"sourceId":None}
+        else:
+            inventory[k]["secondaryMembershipSource"]=lead["membershipSource"]
     for entry in registry:
         k=(entry["division"],canonical(entry["school"]))
         if k not in inventory:
