@@ -54,9 +54,22 @@
   if(o.face_set===1)out.face_set=1;
   return out;
  }
+ // Explicit, photo-referenced approximations for retired quarterbacks.
+ // Scope by position and NFL career seasons; never derive skin from a name.
+ // Reference: https://www.giants.com/photos/photos-qb-eli-manning
+ // Reference: https://www.giants.com/photos/photos-eli-peyton-manning
+ // A native generic face is not a verified facial likeness.
+ function historicalSkin(name,pos,year){
+  const key=String(name||'').trim().toLowerCase();
+  if(pos!=='QB'||!Number.isInteger(year))return undefined;
+  if(key==='eli manning'&&year>=2004&&year<=2019)return 2;
+  if(key==='peyton manning'&&year>=1998&&year<=2015)return 2;
+  if(key==='tom brady'&&year>=2000&&year<=2022)return 2;
+  return undefined;
+ }
  function matches(id,kind,preferredSkin){
   const slot=hash(id)%96;
-  if(kind==='nfl'){const a=nflPortrait(slot);return {...a,quality:'fallback'};}
+  if(kind==='nfl'){const span=skinSpan[preferredSkin];const a=nflPortrait(span?span[0]+hash(id)%span[1]:slot);return {...a,quality:span?'approximate':'fallback'};}
   let base;
   if(preferredSkin===0||preferredSkin===1||preferredSkin===2){const [lo,n]=skinSpan[preferredSkin];base=lo+hash(id)%n;}
   else base=slot;
@@ -121,20 +134,19 @@
     used.add(visibleKey(kind,a));
    }else pending.push({id,preferredSkin:item.preferredSkin});
   }
-  pending.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  pending.sort((a,b)=>Number([0,1,2].includes(b.preferredSkin))-Number([0,1,2].includes(a.preferredSkin))||(a.id<b.id?-1:a.id>b.id?1:0));
   for(const item of pending){
    const preferred=[0,1,2].includes(item.preferredSkin)?item.preferredSkin:null;
    let chosen=null;
    for(let n=0;n<96&&!chosen;n++){
     let base;
-    if(kind==='nfl')base=(hash(item.id)+n*37)%96;
-    else if(preferred!=null)base=skinSpan[preferred][0]+(hash(item.id)+n*37)%skinSpan[preferred][1];
+    if(preferred!=null)base=skinSpan[preferred][0]+(hash(item.id)+n*37)%skinSpan[preferred][1];
     else base=(hash(item.id)+n*37)%96;
     const a=kind==='nfl'?nflPortrait(base):collegeSlot(base);
     const key=visibleKey(kind,a);
     if(used.has(key))continue;
     used.add(key);
-    const out=kind==='nfl'?{...a,quality:'fallback'}:{skin:a.skin,face_x:a.face_x,face_y:a.face_y,face_set:1,quality:'fallback'};
+    const out=kind==='nfl'?{...a,quality:preferred!=null?'approximate':'fallback'}:{skin:a.skin,face_x:a.face_x,face_y:a.face_y,face_set:1,quality:'fallback'};
     chosen=out;
    }
    if(!chosen)throw Error('No free portrait slot for '+item.id);
@@ -160,7 +172,7 @@
   }
   return {rosters:(rosters||[]).length,players,quality,duplicates,ok:duplicates.length===0};
  }
- const api={rows:Object.freeze(rows.map(r=>r.slice())),hash,slots:96,quality:QUALITIES.slice(),appearanceFor,allocate,override,setOverride,resetOverride,allOverrides,visibleKey,audit};
+ const api={rows:Object.freeze(rows.map(r=>r.slice())),hash,historicalSkin,slots:96,quality:QUALITIES.slice(),appearanceFor,allocate,override,setOverride,resetOverride,allOverrides,visibleKey,audit};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  if(root)root.RBUAppearance=api;
 })(typeof window!=='undefined'?window:null);
