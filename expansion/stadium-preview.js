@@ -33,16 +33,18 @@
   const room=(()=>{try{return root.room_get_name(root.g_pBuiltIn.get_current_room());}catch(_){return '';}})();
   if(room!=='rm_exhibition'){remove();return;}
   const g=root.global||{};
+  if(root.RBUExhibitionYearUI?.momentStatus?.()){remove();return;}
   if(!g.gmlexhibition){remove();return;}
   const key=room+':'+(g.gmlexhibition?1:0);
-  if(shownFor===key&&card)return;
+  if(shownFor===key)return;
   remove();
   const st=readState();
+  if(!st.home&&!st.away&&!st.weather&&!st.broadcast&&!st.stadium)return;
   card=doc.createElement('div');card.id='rbe-stadium-preview';
   const h=doc.createElement('h3');h.textContent='GAME PREVIEW';card.appendChild(h);
   const rows=[['Stadium',text(st.stadium)],['Away',text(st.away)],['Home',text(st.home)],['Weather',text(st.weather)],['Broadcast',text(st.broadcast)]];
   for(const [l,v] of rows){const r=doc.createElement('div');r.className='row';const a=doc.createElement('span');a.className='label';a.textContent=l+':';const b=doc.createElement('span');b.textContent=v;r.appendChild(a);r.appendChild(b);card.appendChild(r);}
-  const btn=doc.createElement('button');btn.textContent='DISMISS';btn.onclick=remove;card.appendChild(btn);
+  const btn=doc.createElement('button');btn.textContent='DISMISS';btn.onclick=()=>{remove();shownFor=key;};card.appendChild(btn);
   doc.body.appendChild(card);shownFor=key;
  }
  function update(){try{show();}catch(_){}}
