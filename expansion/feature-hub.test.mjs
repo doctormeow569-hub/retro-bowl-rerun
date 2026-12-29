@@ -38,3 +38,22 @@ test('production workflow ships and tests feature hub',()=>{
  assert.match(pages,/cp expansion\/feature-hub.js/);assert.match(pages,/js\/expansion-feature-hub.js/);assert.match(pages,/node --test expansion\/feature-hub.test.mjs/);
  const patch=read('patch-coach-year.mjs');assert.match(patch,/RBUDynastyRules\?\.markSetup/);
 });
+
+test('standalone practice uses a temporary fixture and consumes exactly one sandbox launch',()=>{
+ const g={},m={},ticks=[];let plays=0;
+ const teams=[{uid:142},{uid:36}],fix={away_team:142,home_team:36};
+ const root={global:g,RBC27:{master:()=>m,online:()=>false},
+  document:{getElementById:()=>({querySelector:()=>({click(){Object.assign(g,{gmlexhibition:true,rbCollegeExhibition:true,gmlexh_fix:fix});}})})},
+  setInterval:f=>{ticks.push(f);return 1},ds_map_find_value:(map,k)=>map?.[k],
+  room_get_name:()=> 'rm_exhibition',g_pBuiltIn:{get_current_room:()=>1},
+  gml_Script_s_set_up_uniforms_exhibition:()=>{m.gmlteam=teams;},
+  gml_Script_btn_click_Exhibition_Play:()=>{plays++;},
+  RBUExhibitionYearUI:{cancelMoment(){},loadSelected:()=>({ok:true})}};
+ run('practice-mode.js',root);const api=root.RBEPracticeMode;
+ assert.equal(api.launchSandbox(),true);ticks[0]();assert.equal(plays,1);assert.equal(api.venueActive(),true);
+ const c={gmlteam:teams};
+ assert.equal(api.beginSandbox(c),true);assert.equal(c.gmlscrimmage,-25);assert.equal(c.gmldown,1);assert.equal(c.gmlyards,10);assert.equal(c.rbExpansionSandbox,true);
+ assert.equal(api.beginSandbox(c),false);assert.equal(api.sessions(),1);
+ root.RBC27.controller=()=>c;assert.equal(api.active(),true);assert.equal(api.venueActive(),true);
+ g.gmlexhibition=false;assert.equal(api.active(),false);assert.equal(api.venueActive(),false);
+});
