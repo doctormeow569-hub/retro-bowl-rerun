@@ -94,3 +94,24 @@ test('all modern network scoring packages render verified result text without ob
  assert.equal(a.scoringLayout('fox')[0],a.scoringLayout('big-ten-style')[0]);
  assert.notEqual(a.scoringLayout('fox')[0],a.scoringLayout('nflfox')[0]);
 });
+
+test('automatic Coach Mode scorebugs advance across historical seasons and respect manual overrides',()=>{
+ const el=()=>({style:{},hidden:false,children:[],textContent:'',setAttribute(k,v){this[k]=v},appendChild(n){this.children.push(n)},replaceChildren(...v){this.children=v}});
+ const body=el(),native=el(),ticks=[],m={gmlco_mode:1,gmlyear:1};
+ const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
+ native.getBoundingClientRect=()=>({left:100,width:760,height:50,bottom:500});
+ const g={away:{code:'NYG',color:'#173b85'},home:{code:'DAL',color:'#374760'},awayScore:10,homeScore:7,quarterText:'2nd',clock:'2:39',down:'1st & 10',downPossession:0,scorebug:'nflfox'};
+ const league={year:1};
+ const root={innerWidth:960,innerHeight:540,global:{},RBC27:{online:()=>false,master:()=>m},RBC27CoachMode:{saved:()=>({side:'nfl'}),historicalYear:()=>2009},RBC27ProLeague:{state:()=>league},RBCScorebug:{inspect:()=>({visible:true,game:g})},document:{body,querySelector:()=>native,createElement:el,getElementById:id=>id==='canvas'?canvas:null},setInterval:f=>{ticks.push(f);return 1},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./classic-broadcast.js',import.meta.url),'utf8'),{window:root});
+ const api=root.RBUClassicBroadcast;
+ ticks[0]();const bug=body.children[0];
+ assert.equal(bug['data-layout'],'fox-2006');assert.equal(bug['data-season'],'2009');
+ assert.equal(bug.children[1].textContent,'10');
+ league.year=2;ticks[0]();assert.equal(bug['data-layout'],'fox-2010');assert.equal(bug['data-season'],'2010');
+ assert.equal(api.eraPackage('college',2015,'espn').layout,'stack');
+ assert.equal(api.eraPackage('college',2018,'espn').layout,'bottom');
+ assert.equal(api.eraPackage('nfl',2025,'nflfox'),null);
+ api.setStyle('classic-1990s');ticks[0]();assert.equal(bug['data-layout'],'classic-1990s');
+ api.setStyle('native');root.global.gmlexhibition=true;assert.equal(api.coachEra(),null);
+});
