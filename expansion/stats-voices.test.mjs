@@ -41,19 +41,19 @@ test('live network switch changes booth selection and full-name calls alternate 
 });
 
 
-test('studio audio is selected only for authorized ESPN season story and other networks use speech',()=>{
+test('pregame uses recognized male speech instead of unaudited studio recordings',()=>{
  const calls=[],clips=[];
  const root={RBUClassicBroadcast:{getStyle:()=> 'espn'},performance:{now:()=>10000},speechSynthesis:{getVoices:()=>[{name:'Natural English David',lang:'en-US'},{name:'Natural English Ryan',lang:'en-US'}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},Audio:class{constructor(path){clips.push(path)}play(){return Promise.resolve()}pause(){}},addEventListener(){}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary;
  assert.equal(a.pregame('verified story','espn','stockton-2025'),true);
- assert.equal(clips[0],'assets/broadcast/stockton-2025.mp3');
+ assert.equal(clips.length,0);assert.equal(calls[0].text,'verified story');
  assert.equal(a.pregame('new dynamic story','cbs','stockton-2025'),true);
- assert.equal(calls[0].text,'new dynamic story');
- assert.equal(clips.length,1);
+ assert.equal(calls.at(-1).text,'new dynamic story');
+ assert.equal(clips.length,0);
  assert.match(calls[0].voice.name,/David|Ryan/);
  assert.equal(a.pregame('different verified story','espn','stockton-2025'),true);
- assert.equal(calls.at(-1).text,'different verified story');assert.equal(clips.length,1);
+ assert.equal(calls.at(-1).text,'different verified story');assert.equal(clips.length,0);
  root.rbuCommentary={cur:{pri:2}};assert.equal(a.pregame('must not overlap','espn'),false);
 });
 
@@ -61,8 +61,11 @@ test('studio chooses a natural voice and does not pick basic robotic system voic
  const root={setInterval:()=>1,addEventListener(){},speechSynthesis:{getVoices:()=>[]}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary;
- const basic={name:'English David',lang:'en-US',localService:true},natural={name:'Natural English Maya',lang:'en-US',localService:false};
+ const basic={name:'English David',lang:'en-US',localService:true},natural={name:'Natural English David',lang:'en-US',localService:false},female={name:'Natural English Maya',lang:'en-US',localService:false},unknown={name:'Google US English',lang:'en-US',localService:false};
  assert.equal(a.selectVoice('espn',[basic],true,true),null);
  assert.equal(a.selectVoice('espn',[basic,natural],false,true),natural);
- assert.equal(a.selectVoice('espn',[basic],true,false),basic);
+ assert.equal(a.selectVoice('espn',[basic],true,false),null);
+ assert.equal(a.selectVoice('espn',[female,unknown,basic],true,false),null);
+ assert.equal(a.selectVoice('espn',[female,unknown],false,true),null);
+ assert.equal(a.selectVoice('espn',[female,unknown,natural],true,false),natural);
 });

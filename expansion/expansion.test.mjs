@@ -128,7 +128,7 @@ test('pregame historical era labels and native team color normalization',()=>{
 test('dynamic result calls protect named interceptions from routine native audio',()=>{
  const calls=[];
  const root={
-  speechSynthesis:{getVoices:()=>[{name:'Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
+  speechSynthesis:{getVoices:()=>[{name:'Natural Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel:()=>calls.push('cancel')},
   SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
   performance:{now:()=>10000},ds_map_find_value:(m,k)=>m[k],addEventListener(){}
  };
@@ -202,7 +202,7 @@ test('year picker resolves the real team UID and shows only available historical
 
 
 test('native commentary names field goal attempts and conversions without confusing extra points',()=>{
- const calls=[];const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m?.[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),speechSynthesis:{getVoices:()=>[{name:'Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},addEventListener(){}};
+ const calls=[];const root={performance:{now:()=>10000},ds_map_find_value:(m,k)=>m?.[k],gml_Script_s_get_player_by_position_from_roster:(_a,_b,pos,_n,r)=>r.find(x=>x.position===pos),speechSynthesis:{getVoices:()=>[{name:'Natural Test male voice',lang:'en-US',localService:true}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},addEventListener(){}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary,k={fname:'Peyton',lname:'Woodring',position:10},c={gmlpossession:0,gmldown:4,gmlkicking:1,gmlscrimmage:16,gmlteam_roster:[[k],[]],gmlteam:[{name:'Georgia'},{name:'BYU'}],gmlteam_score:[7,0],gmlx_scrim:2240,gmldrivedir:1};
  const b={x:2300,gmlstate:0},ev=(st,holder=null)=>{b.gmlstate=st;a.nativeEvent(c,b,st,-1,holder,{})},call=k=>a.nativeCall([k],c,b,null,{},()=>a.interrupt(),3);
@@ -549,19 +549,19 @@ test('live network switch changes booth selection and full-name calls alternate 
  assert.equal(calls.at(-1),intro);assert.match(intro.text,/2894 passing yards/);
 });
 
-test('studio audio is selected only for authorized ESPN season story and other networks use speech',()=>{
+test('pregame uses recognized male speech instead of unaudited studio recordings',()=>{
  const calls=[],clips=[];
  const root={RBUClassicBroadcast:{getStyle:()=> 'espn'},performance:{now:()=>10000},speechSynthesis:{getVoices:()=>[{name:'Natural English David',lang:'en-US'},{name:'Natural English Ryan',lang:'en-US'}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},Audio:class{constructor(path){clips.push(path)}play(){return Promise.resolve()}pause(){}},addEventListener(){}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary;
  assert.equal(a.pregame('verified story','espn','stockton-2025'),true);
- assert.equal(clips[0],'assets/broadcast/stockton-2025.mp3');
+ assert.equal(clips.length,0);assert.equal(calls[0].text,'verified story');
  assert.equal(a.pregame('new dynamic story','cbs','stockton-2025'),true);
- assert.equal(calls[0].text,'new dynamic story');
- assert.equal(clips.length,1);
+ assert.equal(calls.at(-1).text,'new dynamic story');
+ assert.equal(clips.length,0);
  assert.match(calls[0].voice.name,/David|Ryan/);
  assert.equal(a.pregame('different verified story','espn','stockton-2025'),true);
- assert.equal(calls.at(-1).text,'different verified story');assert.equal(clips.length,1);
+ assert.equal(calls.at(-1).text,'different verified story');assert.equal(clips.length,0);
  root.rbuCommentary={cur:{pri:2}};assert.equal(a.pregame('must not overlap','espn'),false);
 });
 
@@ -569,10 +569,13 @@ test('studio chooses a natural voice and does not pick basic robotic system voic
  const root={setInterval:()=>1,addEventListener(){},speechSynthesis:{getVoices:()=>[]}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary;
- const basic={name:'English David',lang:'en-US',localService:true},natural={name:'Natural English Maya',lang:'en-US',localService:false};
+ const basic={name:'English David',lang:'en-US',localService:true},natural={name:'Natural English David',lang:'en-US',localService:false},female={name:'Natural English Maya',lang:'en-US',localService:false},unknown={name:'Google US English',lang:'en-US',localService:false};
  assert.equal(a.selectVoice('espn',[basic],true,true),null);
  assert.equal(a.selectVoice('espn',[basic,natural],false,true),natural);
- assert.equal(a.selectVoice('espn',[basic],true,false),basic);
+ assert.equal(a.selectVoice('espn',[basic],true,false),null);
+ assert.equal(a.selectVoice('espn',[female,unknown,basic],true,false),null);
+ assert.equal(a.selectVoice('espn',[female,unknown],false,true),null);
+ assert.equal(a.selectVoice('espn',[female,unknown,natural],true,false),natural);
 });
 
 test('modern network variants have distinct score geometry, live scores and native restoration',()=>{
