@@ -26,15 +26,16 @@
   // the persistent appearance registry keyed by stable player ID; older packs
   // without the registry keep deterministic, collision-free team defaults.
   const missing=[];
+  const sourcedSkin=i=>pack.players[i].origin==='historical'?root.RBUAppearance?.historicalSkin?.(players[i].name,pack.players[i].pos,pack.year):undefined;
   pack.players.forEach((p,i)=>{
-   if(p.portrait==null)missing.push(i);
+   if(p.portrait==null||sourcedSkin(i)!=null)missing.push(i);
    else{
     if(!Number.isInteger(p.portrait)||p.portrait<0||p.portrait>=portraitCount)throw Error('Invalid or repeated portrait for '+players[i].name);
     place(i,slotFace(p.portrait));
    }
   });
   if(root.RBUAppearance?.allocate&&missing.length){
-   const allocated=root.RBUAppearance.allocate(missing.map(i=>({id:players[i].id,preferredSkin:pack.players[i].skin})),{kind:'college',used:[...used]});
+   const allocated=root.RBUAppearance.allocate(missing.map(i=>({id:players[i].id,preferredSkin:sourcedSkin(i)??pack.players[i].skin})),{kind:'college',used:[...used]});
    for(const i of missing){
     const a=allocated.get(String(players[i].id));
     if(!a)throw Error('Missing appearance for '+players[i].name);
