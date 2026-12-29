@@ -285,6 +285,7 @@
   c.gmlpossession=sc.offense;c.gmltimeouts=sc.offense?sc.timeouts.home:sc.timeouts.away;
   c.gmltimeouts_p2=sc.offense?sc.timeouts.away:sc.timeouts.home;
   c.gmlbtn_kickoff=-1;c.gmlcomm_txt='';c.gmlstate=2;
+  c.rbExpansionHistoricMomentId=sc.id;
   return true;
  }
  function tick(){
