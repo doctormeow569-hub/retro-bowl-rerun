@@ -1,0 +1,17 @@
+/* Expand compact historical data only for the selected team. */
+(function(root){
+ const slots=['QB','RB','WR','WR','WR','TE','OL','OL','OL','OL','OL','DL','DL','DL','DL','OLB','OLB','MLB','DB','DB','S','S','K','P'];
+ const ratings={QB:[6,5,7,7],RB:[7,6,7,7],WR:[7,5,7,7],TE:[6,7,6,7],OL:[4,8,6,7],DL:[5,8,6,7],OLB:[6,7,6,7],MLB:[6,7,6,7],DB:[7,5,7,7],S:[7,6,7,7],K:[4,6,6,6],P:[4,6,6,6]};
+ const cache=new Map();
+ function available(uid){
+  if(uid==null)return [];uid=Number(uid);if(!Number.isSafeInteger(uid))return [];
+  if(cache.has(uid))return cache.get(uid);
+  const packs=(root.RBUImportedRosterIndex?.[uid]||[]).map(([year,name,kind,players])=>{
+   const source=kind==='cfbd'?'https://github.com/sportsdataverse/cfbfastR-data/blob/46a492118e895fa9bd9540cb6233bf85cdfac41f/rosters/csv/cfb_rosters_'+year+'.csv':'https://github.com/Dharit13/NCAA_2025-26-Season-Dataset/tree/00548eb1acc3e7d0d459830b05a1e67d8a2c04c4/by_sport/football';
+   return {version:1,year,teamUid:uid,teamName:name,coverage:'historical',source,ratingsMethod:'Source roster selection, not verified starters. Approximate ages; position-based gameplay ratings.',
+    players:players.map(([id,first,last,age],i)=>{const pos=slots[i],[speed,strength,skill,stamina]=ratings[pos];return {id,pos,first,last,age,origin:'historical',source,ratings:{speed,strength,skill,stamina}};})};
+  });
+  cache.set(uid,packs);return packs;
+ }
+ root.RBUImportedRosters={available};
+})(window);

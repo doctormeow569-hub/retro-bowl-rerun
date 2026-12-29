@@ -11,7 +11,7 @@
  const fixtureId=i=>{try{return Number(root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team'));}catch(_){return -1;}};
  const nativeTeam=i=>{try{const m=R.master(),id=fixtureId(i);if(!m||!Number.isFinite(id))return null;const t=root.gml_Script_s_get_team_by_id(m,m,id);return root.ds_exists(t,1)?t:null;}catch(_){return null;}};
  const uid=i=>{try{const t=nativeTeam(i);return t==null?fixtureId(i):Number(root.ds_map_find_value(t,'uid'));}catch(_){return fixtureId(i);}};
- function available(i){return (root.RBUHistoricalPacks||[]).filter(p=>p.teamUid===uid(i)).sort((a,b)=>a.year==='all-time'?1:b.year==='all-time'?-1:b.year-a.year);}
+ function available(i){const team=uid(i),authored=(root.RBUHistoricalPacks||[]).filter(p=>p.teamUid===team),known=new Set(authored.map(p=>p.year));return [...authored,...(root.RBUImportedRosters?.available(team)||[]).filter(p=>!known.has(p.year))].sort((a,b)=>a.year==='all-time'?1:b.year==='all-time'?-1:b.year-a.year);}
  const pack=(i,y=years[i])=>available(i).find(p=>p.year===y);
  function setup(){try{return !R.online()&&!!root.global?.gmlexhibition&&!!root.global?.rbCollegeExhibition&&!root.RBC27CareerStart?.practice?.()&&root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}catch(_){return false;}}
  function sync(){
