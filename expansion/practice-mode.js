@@ -22,6 +22,52 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
 `;doc.head.appendChild(st);}
  function close(){if(!panel)return;const old=panel;panel=null;try{if(old.open)old.close();}catch(_){}old.remove?.();}
  function native(row){const menu=doc.getElementById('rbm');const target=menu?.querySelector('[data-row=\"'+row+'\"]');if(!target)return false;close();target.click();return true;}
+ // Use the native temporary exhibition fixture for the two practice squads,
+ // then start at a scrimmage snap and draw the existing indoor training hall.
+ // Never set global practice mode or write a dynasty save.
+ let sandboxJob=null;
+ function fixture(){const g=root.global;return g?.gmlexhibition&&g.rbCollegeExhibition?(g.rbCollegeExhibitionSnapshot||g.gmlexh_fix):null;}
+ function active(){try{return !!fixture()&&!root.RBC27?.online?.()&&!!root.RBC27?.controller?.()?.rbExpansionSandbox;}catch(_){return false;}}
+ function venueActive(){return active()||!!(sandboxJob?.phase==='launching'&&sandboxJob.fixture===fixture());}
+ function launchSandbox(){
+  if(fixture()||root.RBC27?.online?.())return false;
+  root.RBUExhibitionYearUI?.cancelMoment?.();
+  sandboxJob={phase:'setup',deadline:Date.now()+15000};
+  if(!native(3)){sandboxJob=null;return false;}
+  return true;
+ }
+ function notify(message){try{root.RBC27Home?.toast?.(message);}catch(_){}}
+ function tickSandbox(){
+  const job=sandboxJob;if(!job)return;
+  if(Date.now()>job.deadline){sandboxJob=null;notify('Training facility launch timed out.');return;}
+  if(job.phase!=='setup'){if(job.fixture!==fixture())sandboxJob=null;return;}
+  try{
+   const R=root.RBC27,g=root.global,m=R?.master?.(),fix=fixture();
+   if(!fix||!m||R.online()||root.room_get_name(root.g_pBuiltIn.get_current_room())!=='rm_exhibition')return;
+   const ids=['away_team','home_team'].map(k=>Number(root.ds_map_find_value(g.gmlexh_fix,k)));
+   if(ids.some(id=>!Number.isSafeInteger(id)||id<0)||ids[0]===ids[1])return;
+   if(typeof root.gml_Script_btn_click_Exhibition_Play!=='function'||typeof root.gml_Script_s_set_up_uniforms_exhibition!=='function')throw Error('Native Play unavailable');
+   root.gml_Script_s_set_up_uniforms_exhibition(m,m);
+   if(!m.gmlteam||ids.some((id,i)=>Number(root.ds_map_find_value(m.gmlteam[i],'uid'))!==id))return;
+   const roster=root.RBUExhibitionYearUI?.loadSelected?.();
+   if(!roster?.ok)return;
+   m.gmlplayerteamindex=0;
+   job.fixture=fix;job.ids=ids;job.phase='launching';
+   root.gml_Script_btn_click_Exhibition_Play(m,m);
+  }catch(e){sandboxJob=null;notify('Training facility unavailable: '+String(e.message||e));}
+ }
+ function beginSandbox(c){
+  const job=sandboxJob;
+  if(job?.phase!=='launching'||job.fixture!==fixture()||root.RBC27?.online?.())return false;
+  if(!c?.gmlteam||!job.ids.every((id,i)=>Number(root.ds_map_find_value(c.gmlteam[i],'uid'))===id)){sandboxJob=null;return false;}
+  sandboxJob=null;
+  c.rbExpansionSandbox=true;
+  c.gmlpossession=0;c.gmldown=1;c.gmlyards=10;c.gmlscrimmage=-25;
+  c.gmlbtn_kickoff=-1;c.gmlcomm_txt='';c.gmlstate=2;
+  sessions++;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}
+  return true;
+ }
+ root.setInterval(tickSandbox,200);
  function open(){
   if(panel||!doc?.body)return false;
   css();
@@ -32,35 +78,23 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   const k=doc.createElement('div');k.textContent='PRACTICE MODE';k.style.cssText='color:#f1cb78;font-size:11px;letter-spacing:1px;font-family:RBUBoot,monospace';t.appendChild(k);
   const h=doc.createElement('h1');h.textContent='PRACTICE';t.appendChild(h);
   const back=doc.createElement('button');back.textContent='BACK';back.onclick=close;head.appendChild(back);
-  const p=doc.createElement('p');p.textContent='Practice uses the existing Retro Bowl exhibition engine. Exhibition games do not change franchise records, stats or schedules, so you can experiment freely.';shell.appendChild(p);
-  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Practice runs in the existing game engine; crowd and stadium visuals come from the engine. Down, distance, field position, score and time injection is not yet wired.';shell.appendChild(note);
+  const p=doc.createElement('p');p.textContent='Indoor Sandbox uses the native training hall and temporary practice squads. No franchise records, stats or schedules are changed.';shell.appendChild(p);
+  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Sandbox opens at your own 25-yard line. Custom drills, unlimited repetitions and field controls are still under development.';shell.appendChild(note);
   const row=doc.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:8px';shell.appendChild(row);
   const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
   row.appendChild(free);
-  const sandbox=doc.createElement('button');sandbox.textContent='FREE PLAY SANDBOX (INDOOR)';sandbox.onclick=()=>{
-   let ok=false;
-   try{
-    const m=root.RBC27?.master?.();
-    if(!m)throw Error('No master instance');
-    if(!root.global)throw Error('No global');
-    if(typeof root.gml_Script_s_set_up_uniforms_training!=='function')throw Error('No training setup');
-    root.global.gmlgamepractice=4;
-    root.gml_Script_s_set_up_uniforms_training(m,m);
-    root.room_goto(root.YYASSET_REF(0x03000011));
-    ok=true;
-   }catch(e){ok=false;note.textContent='Practice room failed: '+String(e&&e.message?e.message:e);}
-   if(!ok){note.textContent='Practice room is not available right now.'+(note.textContent?' '+note.textContent:'');return;}
-   sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}
-  };row.appendChild(sandbox);
+  const sandbox=doc.createElement('button');sandbox.textContent='INDOOR SANDBOX';
+  sandbox.onclick=()=>{if(!launchSandbox())note.textContent='Could not open the training facility. Return to the main menu and retry.';};
+  row.appendChild(sandbox);
   const dismiss=doc.createElement('button');dismiss.textContent='CLOSE';dismiss.onclick=close;row.appendChild(dismiss);
   const scenarios=root.RBUHistoricalMoments?.listCatalog?.()||[];
   if(scenarios.length){
     const h2=doc.createElement('h2');h2.textContent='PRACTICE A HISTORIC MOMENT';shell.appendChild(h2);
-    const p2=doc.createElement('p');p2.textContent='Pick a moment to open exhibition with its teams and season where roster data exists. Exact score, clock, down, distance and field position are not injected yet.';shell.appendChild(p2);
+    const p2=doc.createElement('p');p2.textContent='Pick a moment to open its historical matchup and supported starting conditions.';shell.appendChild(p2);
     const list=doc.createElement('div');list.style.cssText='display:grid;gap:8px';shell.appendChild(list);
     scenarios.forEach(sc=>{
       const b=doc.createElement('button');b.textContent=sc.title+' ('+sc.year+')';
-      b.onclick=()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
+      b.onclick=()=>{if(!root.RBUExhibitionYearUI?.queueMoment?.(sc)){note.textContent='Historical scenario unavailable.';return;}const ok=native(3);if(!ok)root.RBUExhibitionYearUI?.cancelMoment?.();if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
       list.appendChild(b);
     });
   }
@@ -70,5 +104,5 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   doc.body.appendChild(d);try{d.showModal();}catch(_){close();return false;}
   return true;
  }
- root.RBEPracticeMode={open,close,canOpen:()=>!!doc?.body,sessions:()=>sessions};
+ root.RBEPracticeMode={open,close,launchSandbox,beginSandbox,venueActive,active,canOpen:()=>!!doc?.body,sessions:()=>sessions};
 })(window);
