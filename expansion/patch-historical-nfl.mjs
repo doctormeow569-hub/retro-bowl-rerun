@@ -3,6 +3,11 @@ import {join} from 'node:path';
 const base=process.argv[2];if(!base)throw Error('Game directory required');
 function patch(name,edits){const f=join(base,'js',name+'.js');let s=readFileSync(f,'utf8');for(const [a,b] of edits){if(s.split(a).length!==2)throw Error('Historical NFL/rules anchor changed: '+a.slice(0,100));s=s.replace(a,b);}writeFileSync(f,s);}
 patch('pb7bd4e3a3472db13b75d214aa17f53f420e711eb70e6bb3d8d9df99cff424289',[
+ ["    opening=teams;",`    for(const roster of teams){
+      const next=[0,0,0],starts=[0,64,72],sizes=[64,8,24];
+      for(const p of roster){const tone=p.skin;p.portrait=starts[tone]+next[tone]++%sizes[tone];}
+    }
+    opening=teams;`],
  ['function create(user,coach,seed,difficulty=2,face=0){','function create(user,coach,seed,difficulty=2,face=0,historicalYear=2026){'],
  ["    check(opening,'Load NFL rosters first');\n    for(const team of opening){","    const historical=historicalYear!==2026?root.RBUNFLHistory?.opening(historicalYear):null;\n    if(historicalYear!==2026)check(historical,'Historical NFL roster unavailable');\n    check(historical||opening,'Load NFL rosters first');\n    if(historical)s.rbHistoricalStartYear=historicalYear;\n    for(const team of historical||opening){"]
 ]);
