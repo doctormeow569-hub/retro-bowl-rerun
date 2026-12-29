@@ -1,3 +1,8 @@
+## Stadium game-preview panel
+
+- Added `expansion/stadium-preview.js` dismissible preview panel in the exhibition room.
+- Shows stadium, teams, weather and broadcast where available; missing data is labeled “Not available”.
+
 ## Trophy Room
 
 - Added `expansion/trophy-room.js` Living Trophy Room screen reading scenario completions and a local championship log.
