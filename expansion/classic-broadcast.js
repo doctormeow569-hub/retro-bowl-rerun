@@ -278,6 +278,33 @@
   return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
  }
 
+ function historicFox(){
+  try{return !!root.global?.gmlexhibition&&!root.RBC27?.online?.()&&root.RBC27?.controller?.()?.rbExpansionHistoricMomentId==='nfl-super-bowl-xlii-giants-drive';}catch(_){return false;}
+ }
+ // Original pixel-game adaptation of the silver, top-screen FOX 2008 bar.
+ // The source of all digits remains the live native scoreboard.
+ function renderHistoricFox(g,native){
+  const r=root.document.getElementById('canvas')?.getBoundingClientRect?.();
+  if(!r||r.width<100||r.height<40){restore();return;}
+  const width=Math.floor(r.width),height=Math.max(19,Math.min(32,Math.round(r.height*.052)));
+  const left=r.left,top=r.top+Math.max(2,Math.round(r.height*.018)),F=Math.max(9,Math.min(17,height*.51));
+  const key=JSON.stringify(['fox2008',left,top,width,height,team(g.away),team(g.home),g.awayScore,g.homeScore,g.clock,g.quarterText,g.down,g.downPossession]);
+  if(key!==last){
+   applyBase('left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px;grid-template-columns:1.1fr auto auto auto auto 1fr;grid-template-rows:100%;gap:2px;padding:2px 3px 2px 0;background:linear-gradient(#e9eced 0%,#a6afb9 20%,#535d67 48%,#333b44 49%,#c4cbd1 95%);border-top:2px solid #c52f27;border-bottom:1px solid #16191d;box-shadow:0 2px 3px #0008;font-size:'+F+'px;');
+   const chrome={background:'linear-gradient(#5b646c,#14181c 44%,#343a40)',border:'1px solid #e7eaed',borderRadius:'5px',textShadow:'0 1px 1px #000',padding:'0 .36em',gap:'.35em'};
+   const brand=cell('',{justifyContent:'flex-end',gap:'.22em',padding:'0 .35em'});
+   brand.appendChild(cell('NFL',{background:'#e8be53',color:'#17191c',border:'1px solid #222',padding:'0 .15em',fontSize:'.82em'}));
+   brand.appendChild(cell('ON FOX',{background:'#17191c',color:'#fff',border:'1px solid #e5e7e9',padding:'0 .19em',fontSize:'.82em'}));
+   const side=(t,score,i)=>{const poss=g.downPossession===i;const e=cell('',{...chrome,background:poss?'linear-gradient('+mix(color(t),'#ffffff',.27)+','+mix(color(t),'#000000',.36)+')':chrome.background,borderTop:poss?'2px solid #8eaddd':chrome.border});
+    e.appendChild(cell(team(t),{padding:'0',fontWeight:'800'}));e.appendChild(cell(String(score),{padding:'0',fontWeight:'900'}));return e;};
+   const clock=cell('',chrome);clock.appendChild(cell(String(g.clock||''),{padding:'0',color:'#fff'}));clock.appendChild(cell(String(g.quarterText||''),{padding:'0',color:'#e9c15d',fontSize:'.82em'}));
+   const down=cell(String(g.down||''),{background:'linear-gradient(#fff,#a3aab1)',color:'#17191c',border:'1px solid #fff',borderRadius:'5px',fontSize:'.88em',padding:'0 .4em'});
+   const end=cell('SUPER BOWL XLII',{color:'#12171d',fontSize:'.65em',letterSpacing:'.06em',justifyContent:'flex-end',overflow:'hidden'});
+   panel.replaceChildren(brand,side(g.away,g.awayScore,0),side(g.home,g.homeScore,1),clock,down,end);
+   panel.setAttribute('data-network','nflfox');panel.setAttribute('data-layout','fox-2008-super-bowl');panel.setAttribute('aria-label',aria(g));last=key;
+  }
+  panel.hidden=false;panel.style.display='grid';native.style.opacity='0';
+ }
  function tick(){
   if(booting()||root.document?.hidden)return;
   try{
@@ -285,6 +312,11 @@
    const native=root.document.querySelector('canvas#rbc-scorebug');
    const info=root.RBCScorebug?.inspect?.(),g=info?.game;
    if(!native||!info?.visible||!g?.away||!g?.home){restore();return;}
+   if(historicFox()){
+    if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
+    if(!panel)panel=create();
+    renderHistoricFox(g,native);return;
+   }
    // Prefer the upstream artwork and its own score-roll animations whenever
    // the original renderer is present. Keep custom styles as fallbacks.
    const upstream=root.RBCScorebug;
@@ -316,6 +348,6 @@
  }
  function stop(){restore();if(panel)panel.style.display='none';}
  const timer=root.setInterval(()=>{tick();if(panel?.hidden)panel.style.display='none';},200);
- root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},getStyle:()=>selectedStyle,destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
+ root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},getStyle:()=>historicFox()?'nflfox':selectedStyle,destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
  root.addEventListener('pagehide',stop);
 })(window);
