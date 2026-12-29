@@ -81,3 +81,13 @@ test('commentary-recorded events still reach the event feed when speech synthesi
  assert.equal(log[0].yards,2);
  root.RBUBroadcastEvents.reset();
 });
+
+
+test('native commentary patch records plays even when commentary audio is disabled',()=>{
+ const pc=read('patch-commentary.mjs');
+ assert.ok(pc.includes('__rbeCommentaryAudioOn=enabled()'));
+ assert.ok(pc.includes('nativeCall?.(keys,match(),ball(),carrier(ball()),S,stop,pri,__rbeCommentaryAudioOn)'));
+ const sc=read('stat-commentary.js');
+ assert.ok(sc.includes('nativeCall(keys,c,b,holder,S,stopAudio,pri=2,audioOn=true)'));
+ assert.ok(sc.includes('if(!audioOn)return false;'));
+});

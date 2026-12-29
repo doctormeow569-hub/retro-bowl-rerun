@@ -26,7 +26,7 @@ Updated: 2026-12-29
 
 - Native engine: preserved. Upstream commit is pinned and checked in the build workflow.
 - All-time engine, historical roster imports, conference presets, historical postseason/overtime adapters, League Rules, NFL Franchise Central, Campus View/City View, Recruiting Central, broadcast event data, broadcast settings, coaching philosophies, Career Settings: code and automated tests exist; live assets were spot-checked with HTTP. Full user flows need browser verification.
-- Broadcast event bug fixed in this batch: events now reach the feed without browser speech synthesis. Remaining P2: event feed still relies on narrator audio being enabled.
+- Broadcast event bug fixed in this batch: events now reach the feed without browser speech synthesis. Remaining P2: fixed in this batch - silent event recording now runs when narrator audio is off; browser verification still open.
 - Historical coverage remains partial. No season is certified complete. Rosters keep preview labels.
 - Missing or unfinished work remains: many broadcast network packages, full gameplay sliders, Film Room, optional player home, Stats Central menu, deep historical rules UI, long-run simulation tests, mobile/Chromebook verification and browser E2E.
 - Menu music remains postponed and not started.

@@ -1,3 +1,10 @@
+## Silent broadcast event recording when commentary audio is disabled
+
+- `stat-commentary.js` `nativeCall` now accepts an `audioOn` flag. When audio is off, it still records the play to the broadcast event feed and returns without speaking.
+- `patch-commentary.mjs` calls `nativeCall` before the native commentary audio gate, passing the audio state, so recording happens even when commentary audio is disabled.
+- Added a regression test covering the patch wiring and the audio flag.
+- Remaining: browser verification of the live feed without audio.
+
 ## Historical Moments scenario framework (batch 1)
 
 - Added `expansion/historical-moments.js` with a shared scenario schema and validation.

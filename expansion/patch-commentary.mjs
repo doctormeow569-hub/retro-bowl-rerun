@@ -13,7 +13,7 @@ replace('setInterval(function(){ try{ watch(); }catch(e){ S.err=\'watch \'+(e&&e
 replace("var chance=0.12, m=match();","var chance=0.12, m=match(); if(m&&m.gmlteam_score&&Math.abs(num(m.gmlteam_score[0])-num(m.gmlteam_score[1]))>=28)return false;");
 // Capture independently of commentary sound settings, for presentation as well.
 replace('  if(!enabled()){ if(S.cur) stop();',"  var observedBall=ball(); if(observedBall) root.RBUStatCommentary?.nativeEvent?.(m,observedBall,num(observedBall.gmlstate),S.state,carrier(observedBall),S);\n  if(!enabled()){ if(S.cur) stop();");
-replace("if(!enabled()) return;\n  var a=ctx();","if(!enabled()) return;\n  if(root.RBUStatCommentary?.nativeCall?.(keys,match(),ball(),carrier(ball()),S,stop,pri))return;\n  var a=ctx();");
+replace("if(!enabled()) return;\n  var a=ctx();","var __rbeCommentaryAudioOn=enabled();\n  if(root.RBUStatCommentary?.nativeCall?.(keys,match(),ball(),carrier(ball()),S,stop,pri,__rbeCommentaryAudioOn)&&__rbeCommentaryAudioOn)return;\n  if(!enabled())return;\n  var a=ctx();");
 // Avoid legacy prerecorded introductions that assume a Friday kickoff.
 replace("say(['welcome','setkick'],2);","say('setkick',2);");
 replace("function has(k){ return CLIPS.has(k); }","function has(k){ return k!=='fridaynight' && k!=='welcome' && CLIPS.has(k); }");

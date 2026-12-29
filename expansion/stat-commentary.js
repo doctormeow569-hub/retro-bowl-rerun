@@ -222,7 +222,7 @@
   eventState=st;
 
  }
- function nativeCall(keys,c,b,holder,S,stopAudio,pri=2){
+ function nativeCall(keys,c,b,holder,S,stopAudio,pri=2,audioOn=true){
   if(root.RBUPregame?.active?.()&&speakingMode==='pregame')return true;
   if(!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.())return false;
   const selectedProfile=activeNetwork();if(speaking&&speakingProfile&&speakingProfile!==selectedProfile)interrupt(true);
@@ -303,6 +303,7 @@
   const named=[name,offensiveName,defensiveName,qb,runner,snapshot?.name,kickSnapshot?.name];
   const spokenLine=mixNames(line,named,false);
   if(eventKind){try{root.RBUBroadcastEvents?.recordCall?.({state,side,kind:eventKind,player:eventPlayer,passer:eventPasser||qb||'',receiver:eventReceiver,rusher:(eventKind==='rush'||eventKind==='rush-td')?eventPlayer:'',defender:(eventKind==='interception'||eventKind==='pick-six')?defensiveName:'',kicker:eventPlayer,yards:eventYards,line:spokenLine,keys:k,quarter:Number(c.gmlquarter)||null,score:Array.isArray(c.gmlteam_score)?c.gmlteam_score.slice(0,2):null,profile,snapshot,kickSnapshot,playKind:eventKind==='pass-td'?'catch':eventKind==='rush-td'?'run':''});}catch(_){}}
+  if(!audioOn)return false;
   stopAudio();interrupt();const handled=speak(spokenLine,S,root.performance.now(),profile,false,true,true,pri,'pbp');
   if(handled)mixNames(line,named,true);
   if(handled)nativeDriven=true;
