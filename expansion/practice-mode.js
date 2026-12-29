@@ -49,8 +49,8 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
     root.room_goto(root.YYASSET_REF(0x03000011));
     ok=true;
    }catch(e){ok=false;note.textContent='Practice room failed: '+String(e&&e.message?e.message:e);}
-   if(!ok)ok=native(3);
-   if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}}else{note.textContent='Practice room is not available right now.';}
+   if(!ok){note.textContent='Practice room is not available right now.'+(note.textContent?' '+note.textContent:'');return;}
+   sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}
   };row.appendChild(sandbox);
   const dismiss=doc.createElement('button');dismiss.textContent='CLOSE';dismiss.onclick=close;row.appendChild(dismiss);
   const scenarios=root.RBUHistoricalMoments?.listCatalog?.()||[];
