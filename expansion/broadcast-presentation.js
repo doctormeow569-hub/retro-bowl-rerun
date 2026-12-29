@@ -142,16 +142,37 @@
   if(!root.RBCScorebug?.build||!bug?.animate||dock.width<300||!Number.isFinite(dock.top))return false;
   if(root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return false;
   restoreBugMotion();
-  const duration=3200, wing=Math.round(dock.width*.34),gap=5, shift=side===0?wing/2:-wing/2;
-  const left=side===0?dock.left:dock.left+dock.width-wing;
-  Object.assign(layer.style,{left:left+'px',top:dock.top+'px',bottom:'auto',width:(wing-gap)+'px',height:dock.height+'px',transform:'none',border:'0',borderRadius:'0',background:'linear-gradient(115deg,'+color+' 0 75%,#18191e 75%)',color:'#fff',fontFamily:'Arial Black, Arial, sans-serif',padding:'0',boxShadow:'none',overflow:'hidden'});
+  // ESPN Creative Studio reference frame: Colorado at Houston, September 2025.
+  // Score remains on the opposite side; celebration fills the larger wing.
+  const field=root.document?.getElementById?.('canvas')?.getBoundingClientRect?.();
+  const vw=root.innerWidth,fieldLeft=Number.isFinite(field?.left)?Math.max(0,field.left):0;
+  const fieldRight=Number.isFinite(field?.right)?Math.min(vw,field.right):vw;
+  const span=fieldRight-fieldLeft;
+  if(!Number.isFinite(span)||span<350)return false;
+  const duration=3200,margin=Math.max(5,span*.023),gap=Math.max(4,span*.008);
+  const available=span-margin*2-gap,scoreWidth=available*.43,wing=available-scoreWidth;
+  const scale=Math.min(1,scoreWidth/dock.width),scaledWidth=dock.width*scale,scaledHeight=dock.height*scale;
+  // Keep the scoreboard's aspect ratio and baseline intact.
+  const scoreLeft=side===0?fieldRight-margin-scaledWidth:fieldLeft+margin;
+  const left=side===0?fieldLeft+margin:scoreLeft+scaledWidth+gap;
+  const width=side===0?scoreLeft-gap-left:fieldRight-margin-left;
+  const top=dock.bottom-scaledHeight;
+  const shift=scoreLeft+scaledWidth/2-(dock.left+dock.width/2),dy=(dock.height-scaledHeight)/2;
+  Object.assign(layer.style,{left:left+'px',top:top+'px',bottom:'auto',width:width+'px',height:scaledHeight+'px',transform:'none',border:'2px solid '+color,borderRadius:'5px',background:'repeating-linear-gradient(135deg,#ffffff10 0 1px,transparent 1px 5px),linear-gradient(180deg,'+color+',#111116 57%,'+color+' 145%)',color:'#fff',fontFamily:'Arial Black, Arial, sans-serif',padding:'0',boxShadow:'inset 0 0 10px #ffffff25,0 1px 5px #0008',overflow:'visible'});
   layer.setAttribute('data-event-package','espn-touchdown-wing');
-  const title=node('TOUCHDOWN',{fontSize:'clamp(12px,2vw,30px)',fontWeight:'900',fontStyle:'italic',letterSpacing:'-.04em',lineHeight:'1',whiteSpace:'nowrap'});
-  const detail=node([m.name!==m.team?m.name.toUpperCase():m.code,m.detail!=='TOUCHDOWN'?m.detail:''].filter(Boolean).join(' • '),{fontSize:'clamp(8px,1vw,13px)',fontWeight:'700',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});
-  const copy=node('',{height:'100%',display:'flex',flexDirection:'column',justifyContent:'center',padding:'0 6px',borderLeft:'4px solid #fff',overflow:'hidden'});
-  copy.appendChild(title);copy.appendChild(detail);layer.appendChild(copy);layer.hidden=false;
-  const pose='translateX('+shift+'px) scaleX(.66)';
+  const rail=node('',{height:'100%',display:'grid',gridTemplateColumns:side===0?'25% minmax(0,1fr)':'minmax(0,1fr) 25%',alignItems:'center',overflow:'visible'});
+  const copy=node('',{height:'100%',display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',padding:'0 4px',overflow:'hidden',minWidth:'0'});
+  const name=node(m.team,{fontSize:'clamp(8px,1.25vw,16px)',fontWeight:'800',letterSpacing:'.25em',lineHeight:'1',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'});
+  const title=node('TOUCHDOWN',{fontSize:Math.max(11,Math.min(scaledHeight*.49,width*.75/6.4))+'px',fontWeight:'900',fontStyle:'normal',letterSpacing:'-.045em',lineHeight:'1',whiteSpace:'nowrap',color:'#fff',textShadow:'0 2px 0 #82848a,0 4px 6px #0008'});
+  copy.appendChild(name);copy.appendChild(title);
+  const football=node('',{position:'relative',width:'78%',height:scaledHeight*1.12+'px',justifySelf:'center',background:'radial-gradient(ellipse at 35% 20%,#f0ffff,#99c9d1 40%,#30566b 80%)',border:'1px solid #b8d9e0',borderRadius:'75% 12% 75% 12% / 75% 12% 75% 12%',transform:'rotate(-12deg)',boxShadow:'inset -3px -4px 8px #183b53,0 3px 7px #0007'});
+  football.appendChild(node('╫╫╫╫',{position:'absolute',left:'27%',top:'30%',color:'#f2ffff',fontFamily:'monospace',fontSize:Math.max(7,scaledHeight*.25)+'px',lineHeight:'1',transform:'rotate(-24deg)',textShadow:'0 1px 2px #214251'}));
+  if(side===0){rail.appendChild(football);rail.appendChild(copy);}else{rail.appendChild(copy);rail.appendChild(football);}
+  layer.appendChild(rail);layer.hidden=false;
+  const pose='translate('+shift+'px,'+dy+'px) scale('+scale+')';
   bugMotion=bug.animate([{transform:'none',offset:0},{transform:pose,offset:.14},{transform:pose,offset:.85},{transform:'none',offset:1}],{duration,easing:'linear'});
+  football.animate?.([{transform:'translateY(35%) rotate(-40deg)',opacity:0},{transform:'translateY(0) rotate(-12deg)',opacity:1}],{duration:420,delay:170,fill:'both',easing:'ease-out'});
+  copy.animate?.([{opacity:0,translate:side===0?'18px 0':'-18px 0'},{opacity:1,translate:'0 0'}],{duration:260,delay:200,fill:'both'});
   const hidden=side===0?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
   layer.animate?.([{clipPath:hidden,opacity:0,offset:0},{clipPath:'inset(0)',opacity:1,offset:.18},{clipPath:'inset(0)',opacity:1,offset:.85},{clipPath:hidden,opacity:0,offset:1}],{duration,easing:'linear'});
   shownUntil=Date.now()+duration;active={id:++sequence,profile:id,kind:'td',side,points:6,until:shownUntil};return true;
