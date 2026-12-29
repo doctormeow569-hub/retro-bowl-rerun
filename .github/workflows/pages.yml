@@ -72,7 +72,7 @@ jobs:
           node --check expansion/historical-exhibition.js
           RBU_GAME_DIR=site/retro-bowl-ultimate/game node --test expansion/historical-loader.test.mjs
           cp expansion/historical-rosters.js site/retro-bowl-ultimate/game/js/expansion-historical-rosters.js
-          python3 expansion/import-historical-exhibition.py --game site/retro-bowl-ultimate/game --output site/retro-bowl-ultimate/game/js/expansion-imported-roster-index.js --start 2025 --end 2020
+          python3 expansion/import-historical-exhibition.py --game site/retro-bowl-ultimate/game --output site/retro-bowl-ultimate/game/js/expansion-imported-roster-index.js --start 2025 --end 2004
           node expansion/verify-imported-rosters.mjs site/retro-bowl-ultimate/game/js/expansion-imported-roster-index.js
           cp expansion/imported-rosters.js site/retro-bowl-ultimate/game/js/expansion-imported-rosters.js
           cp expansion/historical-exhibition.js site/retro-bowl-ultimate/game/js/expansion-historical-exhibition.js

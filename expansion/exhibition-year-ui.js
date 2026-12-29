@@ -86,6 +86,7 @@
    const real=chosen.players.filter(p=>p.origin==='historical').length;
    const coverage=real===chosen.players.length?'Historical lineup':real?'Mixed lineup':'Fictional lineup';
    right.appendChild(node('div',coverage+' • '+real+' of '+chosen.players.length+' historical players',{font:'600 clamp(13px,1.1vw,16px)/1.4 system-ui,sans-serif',color:'#dce9ff'}));
+   if(chosen.imported)right.appendChild(node('div','Real season roster selection • approximate ratings and ages • starters not guaranteed',{fontSize:'11px',lineHeight:'1.4',color:'#c6d3ea'}));
    const list=node('div');list.className='rbe-depth';
    const groups=[['OFFENSE',['QB','RB','WR','TE','OL']],['DEFENSE',['DL','OLB','MLB','DB','S']],['SPECIAL TEAMS',['K','P']]];
    for(const [title,positions] of groups){

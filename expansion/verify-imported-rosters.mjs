@@ -14,5 +14,5 @@ for(const uid of Object.keys(root.RBUImportedRosterIndex)){
   assert.equal(new Set(p.players.map(v=>v.id)).size,24);years.add(p.year);count++;
  }
 }
-assert.ok(count>=100);assert.ok(years.size>=6);
+assert.ok(count>=1087,'Previous published coverage must not shrink');for(let y=2020;y<=2025;y++)assert.ok(years.has(y));assert.ok(years.size>6,'No older season added');
 console.log('Validated',count,'imported historical lineups and distinct portraits; seasons',Array.from(years).sort().join(', '));
