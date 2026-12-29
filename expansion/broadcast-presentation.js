@@ -430,7 +430,7 @@
  function tick(){
   if(booting())return;
   try{
-   if(!enabled||!root.RBC27||root.RBC27.online()||root.RBC27CareerStart?.practice?.()||root.RBC27H2HGameplay?.suppressScorebug){match=null;previous=null;lastBallState=null;hide();return;}
+   if(!enabled||!root.RBC27||root.RBC27.online()||(root.RBC27CareerStart?.practice?.()||root.RBEPracticeMode?.active?.())||root.RBC27H2HGameplay?.suppressScorebug){match=null;previous=null;lastBallState=null;hide();return;}
    const info=root.RBCScorebug?.inspect?.(),g=info?.game;
    if(!g?.away||!g?.home){match=null;previous=null;lastBallState=null;hide();return;}
    const key=root.RBC27.controller?.();
@@ -524,7 +524,7 @@
  }
  function nativeAnnouncement(state,title,detail,c){
   try{
-   if(!enabled||!c||!root.RBC27||root.RBC27.online()||root.RBC27CareerStart?.practice?.()||root.RBC27H2HGameplay?.suppressScorebug)return false;
+   if(!enabled||!c||!root.RBC27||root.RBC27.online()||(root.RBC27CareerStart?.practice?.()||root.RBEPracticeMode?.active?.())||root.RBC27H2HGameplay?.suppressScorebug)return false;
    const g=root.RBCScorebug?.inspect?.()?.game;
    if(!g?.away||!g?.home)return false;
    const scores=[Number(g.awayScore),Number(g.homeScore)];
