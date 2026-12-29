@@ -61,7 +61,7 @@
   return side===0?'The visiting team':'The home team';
  }
  function intensity(c){const score=c?.gmlteam_score||[0,0],margin=Math.abs(Number(score[0])-Number(score[1])),q=Number(c?.gmlquarter),down=Number(c?.gmldown);return margin>=28?.2:q>=4&&margin<=8?1:down===4&&margin<=14?.85:.5;}
- const recordings=new Map();
+ const recordings=new Map(),pregameUses=new Map();
  // Original, generated sports narration. The key is the verified season line;
  // do not play it for other players or seasons. Dynamic calls use natural
  // browser voices where installed, then native commentary when unavailable.
@@ -77,7 +77,7 @@
  }
  function recordingFor(profile,line){return recordings.get(profile+'\n'+line)||null;}
  function speak(line,S,now,overrideProfile=null,pregame=false,live=false,priority=false,callPriority=0){
-  if(!line||(!priority&&(line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)))return false;
+  if(!line||(!live&&S.cur)||(!priority&&(line===lastText||S.cur||speaking||(!pregame&&now-lastAt<(live?900:7500))||now-(S.spokeAt||0)<350)))return false;
   const recordingProfile=overrideProfile||activeNetwork();
   const clip=recordingFor(recordingProfile,line);
   if(clip&&typeof root.Audio==='function'){
@@ -99,7 +99,9 @@
    // Never substitute an unidentified or basic system voice for this role.
    const inventory=root.speechSynthesis.getVoices();
    const analystVoices=inventory.filter(v=>naturalVoice(v)&&/\b(male|alex|fred|daniel|aaron|gordon|lee|oliver|tom|ralph|reed|rocko|eddy|albert|bruce|david|mark|guy|ryan|christopher|eric|roger|brian|andrew|steffan|davis|jason|tony|jacob|george|james)\b/i.test(v.name||'')&&!/\bfemale\b/i.test(v.name||''));
-   const v=live?selectVoice(profile,inventory,true,false):selectVoice(profile,analystVoices,false,true);
+   const lead=selectVoice(profile,inventory,true,false);
+   const distinct=analystVoices.filter(v=>v.name!==lead?.name);
+   const v=live?lead:selectVoice(profile,distinct,false,true);
    if(!v)return false;
    if(!live){u.rate=1.02+(style[0]-1)*.22;u.pitch=1;
     if(/natural|neural|online|premium|enhanced/i.test(v.name||''))u.pitch=1;
@@ -284,7 +286,7 @@
   if(success&&valid&&gain>=20)t.explosives++;
   if(p.down===3){t.thirdAttempts++;if(success&&(state===6||(valid&&gain>=p.need-.1)))t.thirdMade++;}
  }
- root.RBUStatCommentary={registerRecording,recordingFor,observe,interrupt,nativeEvent,nativeCall,playerName,scoringPlay(c,side){return c===eventController&&scoringSnapshot?.side===side&&root.performance.now()-scoringSnapshot.at<6000?{...scoringSnapshot}:null;},capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile,studioKey){interrupt(true);return speak(profile==='espn'&&studioScripts[studioKey]?studioScripts[studioKey]:line,root.rbuCommentary||{},root.performance.now(),profile,true,false,true,2);},setEnabled(v){enabled=!!v;},crewProfiles,activeNetwork,selectVoice,naturalVoice,mixNames,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
+ root.RBUStatCommentary={registerRecording,recordingFor,observe,interrupt,nativeEvent,nativeCall,playerName,scoringPlay(c,side){return c===eventController&&scoringSnapshot?.side===side&&root.performance.now()-scoringSnapshot.at<6000?{...scoringSnapshot}:null;},capturePlayer(controller,player,name){if(typeof name==='string'&&name.trim()&&player?.gmloffense)namedPlayer={controller,player,name:name.trim().slice(0,80),at:root.performance.now()};},pregame(line,profile,studioKey){const S=root.rbuCommentary||{};if(S.cur)return false;interrupt(true);const original=profile==='espn'&&studioScripts[studioKey];const count=studioKey?(pregameUses.get(studioKey)||0):0;if(studioKey)pregameUses.set(studioKey,count+1);return speak(original&&count===0?original:line,S,root.performance.now(),profile,true,false,true,2);},setEnabled(v){enabled=!!v;},crewProfiles,activeNetwork,selectVoice,naturalVoice,mixNames,intensity,snapshot(){return totals?totals.map(x=>({...x})):null;}};
  // Warm up the browser voice inventory and unlock speech on user interaction.
  root.speechSynthesis?.getVoices();
  function unlockSpeech(){try{const synth=root.speechSynthesis;if(!synth)return;synth.getVoices();if(synth.paused)synth.resume();}catch(_){}}
