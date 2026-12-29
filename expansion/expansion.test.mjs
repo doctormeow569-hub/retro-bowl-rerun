@@ -614,3 +614,25 @@ test('imported NCAA season records are matched by school, name and year',()=>{
  assert.equal(a.historicFeature([player],'Another school',2026),null);
  assert.equal(a.historicFeature([player],'Example D3',2024),null);
 });
+
+test('all modern network scoring packages render verified result text without obscuring the native scoreboard',()=>{
+ const mk=()=>({style:{},hidden:false,children:[],textContent:'',setAttribute(k,v){this[k]=v},appendChild(n){this.children.push(n)},replaceChildren(...v){this.children=v},animate(){return {cancel(){}}}});
+ const native=mk(),body=mk();native.getBoundingClientRect=()=>({left:100,right:900,top:530,bottom:590,width:800,height:60});
+ const g={away:{code:'UGA',name:'Georgia',color:'#ba0c2f'},home:{code:'GT',name:'Georgia Tech',color:'#a88b49'},awayScore:7,homeScore:3,quarterText:'1st',clock:'2:30',down:'1st & 10',downPossession:0,scorebug:'cw'};
+ const c={gmldown:1,gmlpossession:0,gmlstate:2};
+ const root={innerWidth:1000,innerHeight:650,RBC27:{online:()=>false,controller:()=>c},RBCScorebug:{build:'native',inspect:()=>({visible:true,game:g})},RBUStatCommentary:{scoringPlay:()=>({side:0,kind:'run',name:'Nate Frazier',yards:42})},document:{body,querySelector:()=>native,createElement:mk},setInterval:()=>1,clearInterval(){},addEventListener(){},matchMedia:()=>({matches:true})};
+ runInNewContext(readFileSync(new URL('./broadcast-presentation.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUBroadcastPresentation;
+ const text=n=>[n.textContent,...n.children.flatMap(text)].join(' ');
+ for(const id of a.profiles.filter(v=>!v.startsWith('classic-'))){
+  g.scorebug=id;assert.ok(a.scoringLayout(id),id);
+  assert.equal(a.nativeAnnouncement(6,'Touchdown','',c),true,id);
+  const layer=body.children.find(n=>n.id==='rbu-broadcast-presentation');
+  assert.match(text(layer),/TOUCHDOWN/,id);assert.match(text(layer),/NATE FRAZIER/,id);
+  assert.ok(parseFloat(layer.style.top)+parseFloat(layer.style.height)<=530,id);
+  assert.ok(parseFloat(layer.style.left)+parseFloat(layer.style.width)<=1000,id);
+  assert.equal(a.current().profile,id);assert.equal(a.current().points,6);
+ }
+ assert.equal(a.scoringLayout('fox')[0],a.scoringLayout('big-ten-style')[0]);
+ assert.notEqual(a.scoringLayout('fox')[0],a.scoringLayout('nflfox')[0]);
+});
