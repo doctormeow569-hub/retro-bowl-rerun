@@ -17,3 +17,32 @@ patch('pf83b70775fee40bd85b537af607c16b9ea764f64f63a446486e445b4fb3180c6',[
  ["        if (defensiveScore || (bothEnded(o) && leader(c) !== -1)) {","        if ((o.possessionRule==='sudden'&&leader(c)!==-1)||defensiveScore || (bothEnded(o) && leader(c) !== -1)) {"],
  ["    return (o.ended[0] || o.drive === 0) && (o.ended[1] || o.drive === 1);","    return o.possessionRule==='sudden'||((o.ended[0] || o.drive === 0) && (o.ended[1] || o.drive === 1));"]
 ]);
+
+patch('pf83a67895775e2969c9311538092c57525524df66c362871c87194b98a74e7b1',[
+ ["  root.RBC27Realignment = {core: Core, invite: invite, moves: function (m) { return allMoves(m); },",`  function manualChoices(){
+    var m=R.master();
+    if(!dynasty(m)||!root.RBUDynastyRules?.active())return null;
+    return {teams:teamMaps(m).filter(function(t){return num(t,'active',1)!==0;}).map(function(t){var p=pending(t);return {id:num(t,'uid'),name:String(get(t,'name')),conference:num(t,'conference'),pending:p?{to:p.to,season:p.season,manual:!!p.manual}:null};}),conferences:conferences(m).filter(function(c){return c.active&&c.tier>=1&&c.tier<=3;}).map(function(c){return {id:c.id,name:confName(m,c.id,true),tier:c.tier};})};
+  }
+  function manualMove(uid,to){
+    var m=R.master(),choices=manualChoices();
+    if(!choices||root.RBUDynastyRules.state().mode!=='custom')return {ok:false,reason:'Select Custom Rules first'};
+    var t=teamMap(m,uid),team=choices.teams.find(function(x){return x.id===uid;}),destination=choices.conferences.find(function(x){return x.id===to;});
+    if(!t||!team||!destination||team.conference===to)return {ok:false,reason:'Select a different active conference'};
+    var old=pending(t);
+    if(old&&!old.manual)return {ok:false,reason:'This school already has an accepted conference invitation'};
+    var list=moves(t).filter(function(x){return x.applied||!x.manual;});
+    var season=Number(m.gmlyear)||1;
+    var rival=Number(get(t,'rival'));
+    var rivals=teamMaps(m).filter(function(x){return num(x,'uid')!==uid&&(num(x,'uid')===rival||num(x,'rival')===uid);}).map(function(x){return [uid,num(x,'uid')];});
+    list.push({season:season+1,from:team.conference,to:to,rivals:rivals,accepted:season,manual:true});
+    store(t,list);return {ok:true,season:season+1};
+  }
+  function manualCancel(uid){
+    var m=R.master(),choices=manualChoices(),t=choices&&teamMap(m,uid);
+    if(!t||root.RBUDynastyRules.state().mode!=='custom')return false;
+    var p=pending(t);if(!p||!p.manual)return false;
+    store(t,moves(t).filter(function(x){return x!==p&&!(x.manual&&!x.applied);}));return true;
+  }
+  root.RBC27Realignment = {core: Core, invite: invite, manualChoices:manualChoices,manualMove:manualMove,manualCancel:manualCancel,moves: function (m) { return allMoves(m); },`]
+]);

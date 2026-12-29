@@ -53,9 +53,36 @@
    const minutes=Array.from({length:15},(_,i)=>[String(i+1),String(i+1)+' minutes']);
    const reg=select('Regular-season NFL overtime length',minutes,String(s.custom.regularOT)),post=select('Playoff NFL overtime length',minutes,String(s.custom.postseasonOT)),rp=select('Regular-season possession rules',possession,s.custom.regularPossession),pp=select('Playoff possession rules',possession,s.custom.postseasonPossession);
    function refresh(){for(const e of [reg,post,rp,pp])e.disabled=mode.value!=='custom';}mode.onchange=refresh;refresh();
-   el('p','Live: NFL overtime only. College NIL, transfer rules, schedules, playoffs and realignment are historical reference values until their native adapters are implemented. Changes apply to future overtime periods in new games.');
+   el('p','Live: NFL overtime only. College NIL, transfer rules, schedules, playoffs and automatic historical realignment are reference values until their native adapters are implemented. Changes apply to future overtime periods in new games.');
    const apply=el('button','APPLY');apply.onclick=()=>{if(set({version:1,mode:mode.value,custom:{regularOT:Number(reg.value),postseasonOT:Number(post.value),regularPossession:rp.value,postseasonPossession:pp.value}}))close();};
    const cancel=el('button','CANCEL');cancel.onclick=close;style(cancel,{marginLeft:'10px'});style(apply,{padding:'9px 16px'});style(cancel,{padding:'9px 16px'});
+   const choices=root.RBC27Realignment?.manualChoices?.();
+   if(choices){
+    el('h3','CONFERENCE REALIGNMENT');
+    el('p','Queue school moves for the next offseason in Custom Rules. The native scheduler validates the new membership and postpones moves if it cannot build a valid schedule.');
+    const sorted=choices.teams.slice().sort((a,b)=>a.name.localeCompare(b.name));
+    const team=select('School',sorted.map(t=>[String(t.id),t.name]),String(sorted[0]?.id));
+    const conf=select('Destination',choices.conferences.map(c=>[String(c.id),c.name]),String(choices.conferences[0]?.id));
+    const notice=el('p','');
+    function teamInfo(){
+     const t=sorted.find(x=>x.id===Number(team.value));const c=choices.conferences.find(x=>x.id===t?.conference);
+     const target=choices.conferences.find(x=>x.id===t?.pending?.to);
+     notice.textContent=(t?.name||'')+' • '+(c?.name||'Current conference')+(t?.pending?' • queued: '+(target?.name||t.pending.to):'');
+     if(t?.pending)conf.value=String(t.pending.to);
+    }
+    team.onchange=teamInfo;teamInfo();
+    const queue=el('button','QUEUE MOVE');queue.onclick=()=>{
+     if(state().mode!=='custom'){notice.textContent='Apply Custom Rules before queuing moves.';return;}
+     const result=root.RBC27Realignment.manualMove(Number(team.value),Number(conf.value));
+     if(result.ok){const t=sorted.find(x=>x.id===Number(team.value));t.pending={to:Number(conf.value),season:result.season,manual:true};teamInfo();notice.textContent+=' • saved for next offseason';}
+     else notice.textContent=result.reason;
+    };
+    const undo=el('button','CANCEL QUEUED MOVE');undo.onclick=()=>{
+     if(root.RBC27Realignment.manualCancel(Number(team.value))){const t=sorted.find(x=>x.id===Number(team.value));t.pending=null;teamInfo();}
+     else notice.textContent='No custom move to cancel, or Custom Rules is not active.';
+    };style(queue,{padding:'8px',marginRight:'8px'});style(undo,{padding:'8px'});
+   }
+
   }
   function update(){let room='';try{room=root.room_get_name(root.g_pBuiltIn.get_current_room());}catch(_){}
    const show=active()&&/^rm_options(?:$|[0-9_])/.test(room);

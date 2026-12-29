@@ -69,6 +69,7 @@ jobs:
           node expansion/patch-coach-roster-preview.mjs site/retro-bowl-ultimate/game
           node expansion/patch-historical-nfl.mjs site/retro-bowl-ultimate/game
           python3 expansion/import-nfl-history.py --output site/retro-bowl-ultimate/game/js
+          python3 expansion/import-conference-history.py --output site/retro-bowl-ultimate/game/js/historical-conferences.json
           node --check expansion/nfl-history.js
           node --check expansion/dynasty-rules.js
           node --test expansion/dynasty-rules.test.mjs
