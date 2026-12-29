@@ -40,3 +40,8 @@ Updated: 2026-12-29
 ## Release rule
 
 Run relevant tests, merge through a pull request, wait for the Pages build, verify `release.json` and live functionality, update notes, then announce deployment. A commit or a green workflow alone is not proof that every feature works.
+
+## Latest batch
+
+- Expanded Historic Moments catalog from 9 to 14 entries with Helmet Catch, Malcolm Butler, 13 Seconds, Georgia comeback vs Oklahoma, and Georgia vs Alabama national championship.
+- Updated host.html and CHANGELOG.md for the new catalog size.
