@@ -23,7 +23,7 @@ NOT STARTED / IN PROGRESS / IMPLEMENTED / TESTED / DEPLOYED / BLOCKED
 | QB movement / throwing on run | C | NOT STARTED | |
 | Expanded strategy / true Coach Mode | C | NOT STARTED | |
 | Interactive World View (Madden Wii style) | D | IN PROGRESS | Registry + 5 campus buildings; more buildings planned |
-| Stadium game-preview panel | D | NOT STARTED | |
+| Stadium game-preview panel | D | DEPLOYED | Commit bef7b0e; dismissible panel in exhibition room |
 | Stadium economy / facilities | D | NOT STARTED | |
 | CPU organization management | D | NOT STARTED | |
 | Coaching staffs / carousel | E | NOT STARTED | |
@@ -44,7 +44,7 @@ NOT STARTED / IN PROGRESS / IMPLEMENTED / TESTED / DEPLOYED / BLOCKED
 | College GameDay | H | NOT STARTED | |
 | Professional weekly coverage | H | NOT STARTED | |
 | Press conferences | H | NOT STARTED | |
-| Trophy Room | I | NOT STARTED | |
+| Trophy Room | I | DEPLOYED | Commit 5775816; reads scenario completions + local championship log |
 | Hall of Fame | I | NOT STARTED | |
 | Instant Classics | I | NOT STARTED | |
 | Personal Historic Moments | I | NOT STARTED | |
