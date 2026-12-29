@@ -25,7 +25,13 @@ patch('p9f66610cae812eb58c6a2ffda78a0a3134ddf1d4b8b92fdb29a7f13b21829457',[
 // Enter the native action state before the opening kickoff button is created.
 const kickoff='  gml_Script_s_set_up_button_kickoff(_inst, _other);\n  gml_Script_s_pause_btn_init(_inst, _other);';
 patch('p797e7dd6b3258113143cb5c05b855c3a5586fbffad568d4c4b0789d99ab3fc98',[
- [kickoff,'  if (!window.RBUExhibitionYearUI?.beginMoment?.(_inst))'+kickoff.trimStart()]
+ [kickoff,'  if (!window.RBEPracticeMode?.beginSandbox?.(_inst) && !window.RBUExhibitionYearUI?.beginMoment?.(_inst))'+kickoff.trimStart()]
+]);
+
+// The upstream training hall already owns the practice venue artwork.
+// Extend its predicate to the standalone sandbox without modifying native controls.
+patch('p5b891c2292889605f15842ea5dd27ab2b5706330ca3bed87879a3582094b8ebe',[
+ ["    return !!root.RBC27CareerStart?.practice?.() && !R.online();","    return (!!root.RBC27CareerStart?.practice?.() || !!root.RBEPracticeMode?.venueActive?.()) && !R.online();"]
 ]);
 
 // The default stadium label is truncated before drawing. Let the new room
