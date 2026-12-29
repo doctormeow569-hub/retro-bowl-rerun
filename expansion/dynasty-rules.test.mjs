@@ -49,30 +49,31 @@ test('NFL historical opening rejects incomplete or duplicate players',()=>{
  teams[1][0]=teams[0][0];assert.equal(root.RBUNFLHistory.opening(2009),null);
 });
 
-test('league rules entry is available only in active Coach Mode options, not the home overlay',()=>{
- let room='rm_options',home=null,saved={side:'college',year:2017};
+test('league rules entry is available only on the active Coach Mode dashboard, not the home overlay',()=>{
+ let room='rm_home',home=null,saved={side:'college',year:2017};
  const master={gmlco_mode:true,gmlyear:1};
  const root={RBC27:{online:()=>false,master:()=>master},RBC27CoachMode:{saved:()=>saved,historicalYear:()=>2017},
   g_pBuiltIn:{get_current_room:()=>1},room_get_name:()=>room,
   document:{getElementById:id=>id==='rbc-home'?home:null},getComputedStyle:e=>({visibility:e.visibility||'visible'})};
  load('dynasty-rules.js',root);const a=root.RBUDynastyRules;
  assert.equal(a.canOpen(),true);
- room='rm_options_2';assert.equal(a.canOpen(),true);
+ room='rm_franchise_hub';assert.equal(a.canOpen(),true);
+ room='rm_options';assert.equal(a.canOpen(),false);room='rm_home';
  home={hidden:false,getClientRects:()=>[{}]};assert.equal(a.canOpen(),false);assert.equal(a.open(),false);
  home.hidden=true;assert.equal(a.canOpen(),true);
  home.hidden=false;home.visibility='hidden';assert.equal(a.canOpen(),true);
  home=null;room='rm_game';assert.equal(a.canOpen(),false);
- room='rm_options';master.gmlqb_mode=1;assert.equal(a.canOpen(),false);
+ room='rm_home';master.gmlqb_mode=1;assert.equal(a.canOpen(),false);
  master.gmlqb_mode=0;root.global={gmlexhibition:true};assert.equal(a.canOpen(),false);
  root.global={};root.RBC27.online=()=>true;assert.equal(a.canOpen(),false);
  root.RBC27.online=()=>false;saved=null;assert.equal(a.canOpen(),false);
 });
-test('league rules uses the native settings row, not a floating launcher',()=>{
+test('league rules uses the Coach dashboard, not the native options row',()=>{
  const patch=readFileSync(new URL('./patch-broadcast-settings.mjs',import.meta.url),'utf8');
  const script=readFileSync(new URL('./dynasty-rules.js',import.meta.url),'utf8');
- assert.match(patch,/slot: "DynastyRules"/);
- assert.match(patch,/x: RIGHT_X, y: DAY_Y\[4\]/);
- assert.match(patch,/RBUDynastyRules\?\.canOpen\(\)/);
+ assert.doesNotMatch(patch,/slot: "DynastyRules"/);
+ const nav=readFileSync(new URL("./coach-dashboard.js",import.meta.url),"utf8");
+ assert.match(nav,/RBUDynastyRules\?\.canOpen/);assert.match(nav,/RBUDynastyRules\?\.open/);
  assert.doesNotMatch(script,/button\.textContent='DYNASTY RULES'/);
 });
 

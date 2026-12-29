@@ -61,7 +61,7 @@ test('world renderer and settings use original pixel canvas, accessibility and l
  assert.match(src,/RBUDynastyRules\?\.open/);assert.match(src,/RBC27\.saveFields\.add/);
  assert.match(src,/dialog=null/);assert.match(src,/if\(dialog\)return true/);
  const pages=readFileSync(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');assert.ok(pages.includes('js/expansion-world-view.js"></script>'),'workflow loads world view script');
- assert.match(patch,/slot: "WorldView"/);assert.match(patch,/RBEWorldView\?\.open\(\)/);assert.match(patch,/RBEWorldView\?\.canOpen/);
+ assert.doesNotMatch(patch,/slot: "WorldView"/);const nav=read("coach-dashboard.js");assert.match(nav,/RBEWorldView\?\.open/);assert.match(nav,/RBEWorldView\?\.canOpen/);
 });
 
 import {menuDOM} from './menu-dom-fixture.mjs';

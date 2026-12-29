@@ -70,6 +70,6 @@ test('recruiting central opens the native recruiting actions and has pixel UI wi
  for(const m of ['RBUBoot,monospace','image-rendering:pixelated','border-radius:0!important','data-rbu-recruiting','aria-pressed','RECRUITING CENTRAL','US RECRUITING MAP','TRANSFER PORTAL','RBC27RecruitScreen','RBC27Recruiting','RBC27RecruitCore','SCHOLARSHIPS','TEAM RECRUITING RANKINGS','OPEN RECRUITING ACTIONS','prefers-reduced-motion'])assert.ok(src.includes(m),m);
  assert.match(src,/role.*status/);assert.match(src,/setAttribute\('aria-label'/);assert.match(src,/dialog.rbu-recruiting-pixel/);
  assert.match(src,/\.rc-item/);assert.match(src,/\.rc-map/);
- assert.match(patch,/slot: "RecruitingCentral"/);assert.match(patch,/RBURecruitingCentral\?\.open\(\)/);assert.match(patch,/RBURecruitingCentral\?\.canOpen/);
+ assert.doesNotMatch(patch,/slot: "RecruitingCentral"/);const nav=read("coach-dashboard.js");assert.match(nav,/RBURecruitingCentral\?\.open/);assert.match(nav,/RBURecruitingCentral\?\.canOpen/);
  assert.ok(pages.includes('js/expansion-recruiting-central.js"></script>'),'workflow loads recruiting central script');
 });

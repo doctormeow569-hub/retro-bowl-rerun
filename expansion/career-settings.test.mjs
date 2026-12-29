@@ -55,7 +55,7 @@ test('career settings are copied, loaded and linked from native options',()=>{
  assert.ok(pages.includes('node --test expansion/career-settings.test.mjs'));
  assert.ok(pages.includes('js/expansion-career-settings.js"></script>'));
  const patch=readFileSync(new URL('./patch-broadcast-settings.mjs',import.meta.url),'utf8');
- assert.ok(patch.includes('CareerSettings')&&patch.includes('RBUCareerSettings?.open'));
+ assert.ok(patch.includes('CareerSettings')&&patch.includes('RBUCareerSettings?.open'));assert.match(patch,/return playerCareer\(\) && .*RBUCareerSettings/);
  for(const label of ['CLASSIC','ROAD TO GLORY','SUPERSTAR','REALISTIC','HARDCORE','SANDBOX'])assert.ok(source.includes(label),label);
 });
 

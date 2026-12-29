@@ -26,7 +26,7 @@
  function initial(){return {version:1,mode:'native',custom:{regularOT:10,postseasonOT:15,regularPossession:'both',postseasonPossession:'both'}};}
  function state(){return valid(saved)||initial();}
  function active(){
-  try{const m=R.master();return !!(m&&m.gmlco_mode&&!m.rbHS&&!Number(m.gmlqb_mode)&&!root.global?.gmlexhibition&&!R.online()&&root.RBC27CoachMode?.saved?.());}catch(_){return false;}
+  try{const m=R.master();return !!(m&&m.gmlco_mode&&!m.rbHS&&!Number(m.gmlqb_mode)&&!root.RBC27Career?.signedPlayer?.(m)&&!root.global?.gmlexhibition&&!R.online()&&root.RBC27CoachMode?.saved?.());}catch(_){return false;}
  }
  function set(next){if(!active())return false;const v=valid(next);if(!v)return false;saved=v;return true;}
  // Historical college Coach Mode uses the selected start year's NCAA overtime
@@ -61,7 +61,7 @@
   if(!active())return false;
   try{
    const room=root.room_get_name(root.g_pBuiltIn.get_current_room());
-   if(!/^rm_options(?:$|[0-9_])/.test(room))return false;
+   if(room!=='rm_home'&&room!=='rm_franchise_hub')return false;
    for(const id of ['rbc-home','rbc-coach-mode','rbc-career','rbc-journey','rbc-coordinator-start']){
     const e=root.document?.getElementById?.(id);
     if(e&&!e.hidden&&e.getClientRects().length&&root.getComputedStyle(e).visibility!=='hidden')return false;
