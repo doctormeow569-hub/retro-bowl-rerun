@@ -639,3 +639,15 @@ test('all modern network scoring packages render verified result text without ob
  assert.equal(a.scoringLayout('fox')[0],a.scoringLayout('big-ten-style')[0]);
  assert.notEqual(a.scoringLayout('fox')[0],a.scoringLayout('nflfox')[0]);
 });
+
+test('1998 historical selections represent I-A, I-AA and Division II',()=>{
+ const root={};runInNewContext(readFileSync(new URL('./historical-rosters.js',import.meta.url),'utf8'),{window:root});
+ runInNewContext(readFileSync(new URL('./historical-exhibition.js',import.meta.url),'utf8'),{window:root});
+ const early=root.RBUHistoricalPacks.filter(p=>p.year===1998);
+ for(const [uid,division,qb] of [[149,'I-A','Tee Martin'],[173,'I-AA','Brian Ah Yat'],[419,'II','Mac Hurley']]){
+  const pack=early.find(p=>p.teamUid===uid);assert.ok(pack);assert.equal(pack.historicalDivision,division);
+  const validated=root.RBUHistoricalExhibition.validate(pack);
+  assert.equal(validated.players.length,24);assert.equal(validated.players[0].name,qb);
+  assert.equal(new Set(validated.players.map(p=>[p.skin,p.face_y,p.face_x].join(':'))).size,24);
+ }
+});

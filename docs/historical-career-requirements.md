@@ -8,3 +8,27 @@ Status: requirements only; not implemented.
 - Use verified historical data where available; explicitly label missing or generated data, including future classes. Do not represent fictional data as historical fact.
 - Tests must cover all 29 starting years, consecutive offseason transitions, player identity and eligibility, save/load and imported draft class deduplication.
 - Explore optional middle school Career Mode (grades 6–8), with fictional local teams, feeder schools, age-appropriate progression, shorter games, position changes, youth playoffs and transition to high school. Preserve existing high school, college and NFL entry points. Middle school is optional and feasibility-dependent.
+
+## Oldest-first roster and throwback implementation
+
+New work proceeds from 1998 through 2026, inclusive. Preserve already working later-season exhibition rosters. Build the source register and per-year coverage for Division I-A/FBS, Division I-AA/FCS and Division II. Actual historical membership must be tracked independently of the current engine's conference/UID mapping. Do not activate historical Coach Mode until the existing readiness checks pass for the requested year. Imported 24-slot exhibition selections are not complete dynasty rosters.
+
+### Primary source register
+
+- NCAA records: https://www.ncaa.org/championships/statistics-and-records/football/ — national records and historical statistical rankings for all divisions; rankings are not complete rosters.
+- Sports Reference: https://www.sports-reference.com/cfb/ — historical Division I team pages; 1998 Tennessee and Georgia roster pages located; root access may be restricted.
+- D1SportsNet: https://d1sportsnet.com/football/stats/ — season statistical index including https://d1sportsnet.com/football/stats/1998/; not a substitute for all-player rosters.
+- University season archives: prefer primary roster lists for actual names and positions. 1998 Tennessee, Montana and Harding are initial verified roster selections. North Dakota State's 1998 roster lists a combined K/P; retain as a research source, do not create a duplicate athlete to fill two mandatory engine slots.
+- https://github.com/jtrosclair/ncaa-98-01-ps1-naming — CC BY 4.0 contributor source metadata; research lead only. Do not import game roster exports or assume a game-derived class/position is historical fact.
+
+### 1998 starting milestone
+
+| School | Historical division | Source | Status |
+|---|---|---|---|
+| Tennessee | I-A | https://utsports.com/sports/football/roster/1998 | 24 real players selected |
+| Montana | I-AA | https://gogriz.com/sports/football/roster/1998 | 24 real players selected |
+| Harding | II | https://hardingsports.com/sports/football/roster/1998 | 24 real players selected |
+| North Dakota State | II | https://gobison.com/sports/football/roster/1998 | roster located; single K/P requires engine-safe solution |
+| Georgia | I-A | https://georgiadogs.com/news/2009/2/9/Starting_Line_ups_from_1957 | starters located; complete slot coverage still to verify |
+
+These are only the first three playable selections, not complete coverage of 1998. All remaining historical schools, full dynasty rosters, conference alignment, schedules and class pools remain outstanding.

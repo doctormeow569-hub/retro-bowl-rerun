@@ -1,6 +1,1125 @@
 /* Season-specific 24-player lineups. Ages are approximate and ratings are editorial.
  * Portraits are native pixel-art slots (see historical-exhibition.js), not photo scans. */
 (function(root){root.RBUHistoricalPacks=[
+{
+  "version": 1,
+  "year": 1998,
+  "teamUid": 149,
+  "teamName": "Tennessee",
+  "historicalDivision": "I-A",
+  "coverage": "historical",
+  "source": "https://utsports.com/sports/football/roster/1998",
+  "ratingsMethod": "Official school season roster; position-compatible 24-player selection, not a certified starting depth chart. Ages and position-based ratings are estimates.",
+  "imported": true,
+  "players": [
+    {
+      "id": "school-archive:149:1998:teemartin",
+      "pos": "QB",
+      "first": "Tee",
+      "last": "Martin",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:jamallewis",
+      "pos": "RB",
+      "first": "Jamal",
+      "last": "Lewis",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:peerlessprice",
+      "pos": "WR",
+      "first": "Peerless",
+      "last": "Price",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:cedrickwilson",
+      "pos": "WR",
+      "first": "Cedrick",
+      "last": "Wilson",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:jermainecopeland",
+      "pos": "WR",
+      "first": "Jermaine",
+      "last": "Copeland",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:johnfinlayson",
+      "pos": "TE",
+      "first": "John",
+      "last": "Finlayson",
+      "age": 18,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:coseycoleman",
+      "pos": "OL",
+      "first": "Cosey",
+      "last": "Coleman",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:chadclifton",
+      "pos": "OL",
+      "first": "Chad",
+      "last": "Clifton",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:joshtucker",
+      "pos": "OL",
+      "first": "Josh",
+      "last": "Tucker",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:dironrobinson",
+      "pos": "OL",
+      "first": "Diron",
+      "last": "Robinson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:bernardgooden",
+      "pos": "OL",
+      "first": "Bernard",
+      "last": "Gooden",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:shaunellis",
+      "pos": "DL",
+      "first": "Shaun",
+      "last": "Ellis",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:jeffcoleman",
+      "pos": "DL",
+      "first": "Jeff",
+      "last": "Coleman",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:darwinwalker",
+      "pos": "DL",
+      "first": "Darwin",
+      "last": "Walker",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:coreyterry",
+      "pos": "DL",
+      "first": "Corey",
+      "last": "Terry",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:raynochthompson",
+      "pos": "OLB",
+      "first": "Raynoch",
+      "last": "Thompson",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:ericwestmoreland",
+      "pos": "OLB",
+      "first": "Eric",
+      "last": "Westmoreland",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:alwilson",
+      "pos": "MLB",
+      "first": "Al",
+      "last": "Wilson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:dwaynegoodrich",
+      "pos": "DB",
+      "first": "Dwayne",
+      "last": "Goodrich",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:stevejohnson",
+      "pos": "DB",
+      "first": "Steve",
+      "last": "Johnson",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:deongrant",
+      "pos": "S",
+      "first": "Deon",
+      "last": "Grant",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:fredwhite",
+      "pos": "S",
+      "first": "Fred",
+      "last": "White",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:149:1998:jeffhall",
+      "pos": "K",
+      "first": "Jeff",
+      "last": "Hall",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    },
+    {
+      "id": "school-archive:149:1998:davidleaverton",
+      "pos": "P",
+      "first": "David",
+      "last": "Leaverton",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://utsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    }
+  ]
+},
+{
+  "version": 1,
+  "year": 1998,
+  "teamUid": 173,
+  "teamName": "Montana",
+  "historicalDivision": "I-AA",
+  "coverage": "historical",
+  "source": "https://gogriz.com/sports/football/roster/1998",
+  "ratingsMethod": "Official school season roster; position-compatible 24-player selection, not a certified starting depth chart. Ages and position-based ratings are estimates.",
+  "imported": true,
+  "players": [
+    {
+      "id": "school-archive:173:1998:brianahyat",
+      "pos": "QB",
+      "first": "Brian",
+      "last": "Ah Yat",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:briangales",
+      "pos": "RB",
+      "first": "Brian",
+      "last": "Gales",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:jimmyfarris",
+      "pos": "WR",
+      "first": "Jimmy",
+      "last": "Farris",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:raulpacheco",
+      "pos": "WR",
+      "first": "Raul",
+      "last": "Pacheco",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:justinolsen",
+      "pos": "WR",
+      "first": "Justin",
+      "last": "Olsen",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:natesil",
+      "pos": "TE",
+      "first": "Nate",
+      "last": "Sil",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:randyallik",
+      "pos": "OL",
+      "first": "Randy",
+      "last": "Allik",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:scottcurry",
+      "pos": "OL",
+      "first": "Scott",
+      "last": "Curry",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:mikelynch",
+      "pos": "OL",
+      "first": "Mike",
+      "last": "Lynch",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:chaseraynock",
+      "pos": "OL",
+      "first": "Chase",
+      "last": "Raynock",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:trevorcroghan",
+      "pos": "OL",
+      "first": "Trevor",
+      "last": "Croghan",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:ericbuehler",
+      "pos": "DL",
+      "first": "Eric",
+      "last": "Buehler",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:coreymertes",
+      "pos": "DL",
+      "first": "Corey",
+      "last": "Mertes",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:garretgelker",
+      "pos": "DL",
+      "first": "Garret",
+      "last": "Gelker",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:caseyrobinson",
+      "pos": "DL",
+      "first": "Casey",
+      "last": "Robinson",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:garthgelker",
+      "pos": "OLB",
+      "first": "Garth",
+      "last": "Gelker",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:rylanjollymore",
+      "pos": "OLB",
+      "first": "Rylan",
+      "last": "Jollymore",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:pauljenkins",
+      "pos": "MLB",
+      "first": "Paul",
+      "last": "Jenkins",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:justingaines",
+      "pos": "DB",
+      "first": "Justin",
+      "last": "Gaines",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:diontesmith",
+      "pos": "DB",
+      "first": "Di-Onte",
+      "last": "Smith",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:jasonmiller",
+      "pos": "S",
+      "first": "Jason",
+      "last": "Miller",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:jakehachmeister",
+      "pos": "S",
+      "first": "Jake",
+      "last": "Hachmeister",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:173:1998:krisheppner",
+      "pos": "K",
+      "first": "Kris",
+      "last": "Heppner",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    },
+    {
+      "id": "school-archive:173:1998:dallasneil",
+      "pos": "P",
+      "first": "Dallas",
+      "last": "Neil",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://gogriz.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    }
+  ]
+},
+{
+  "version": 1,
+  "year": 1998,
+  "teamUid": 419,
+  "teamName": "Harding",
+  "historicalDivision": "II",
+  "coverage": "historical",
+  "source": "https://hardingsports.com/sports/football/roster/1998",
+  "ratingsMethod": "Official school season roster; position-compatible 24-player selection, not a certified starting depth chart. Ages and position-based ratings are estimates.",
+  "imported": true,
+  "players": [
+    {
+      "id": "school-archive:419:1998:machurley",
+      "pos": "QB",
+      "first": "Mac",
+      "last": "Hurley",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:fredfrazier",
+      "pos": "RB",
+      "first": "Fred",
+      "last": "Frazier",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:grantchism",
+      "pos": "WR",
+      "first": "Grant",
+      "last": "Chism",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:marcfager",
+      "pos": "WR",
+      "first": "Marc",
+      "last": "Fager",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:shaylonhart",
+      "pos": "WR",
+      "first": "Shaylon",
+      "last": "Hart",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:paulneil",
+      "pos": "TE",
+      "first": "Paul",
+      "last": "Neil",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:samuelbrinson",
+      "pos": "OL",
+      "first": "Samuel",
+      "last": "Brinson",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:troyberreth",
+      "pos": "OL",
+      "first": "Troy",
+      "last": "Berreth",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:archiewalker",
+      "pos": "OL",
+      "first": "Archie",
+      "last": "Walker",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:brandonhaney",
+      "pos": "OL",
+      "first": "Brandon",
+      "last": "Haney",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:davidbagley",
+      "pos": "OL",
+      "first": "David",
+      "last": "Bagley",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:gregtaylor",
+      "pos": "DL",
+      "first": "Greg",
+      "last": "Taylor",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:chriscook",
+      "pos": "DL",
+      "first": "Chris",
+      "last": "Cook",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:jasonsmith",
+      "pos": "DL",
+      "first": "Jason",
+      "last": "Smith",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:claymadar",
+      "pos": "DL",
+      "first": "Clay",
+      "last": "Madar",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 5,
+        "strength": 8,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:briancaffey",
+      "pos": "OLB",
+      "first": "Brian",
+      "last": "Caffey",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:jordanharr",
+      "pos": "OLB",
+      "first": "Jordan",
+      "last": "Harr",
+      "age": 19,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:scottmartin",
+      "pos": "MLB",
+      "first": "Scott",
+      "last": "Martin",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 6,
+        "strength": 7,
+        "skill": 6,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:jesslanier",
+      "pos": "DB",
+      "first": "Jess",
+      "last": "Lanier",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:willieweekly",
+      "pos": "DB",
+      "first": "Willie",
+      "last": "Weekly",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 5,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:robstroud",
+      "pos": "S",
+      "first": "Rob",
+      "last": "Stroud",
+      "age": 21,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:caseyrudesill",
+      "pos": "S",
+      "first": "Casey",
+      "last": "Rudesill",
+      "age": 22,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 7,
+        "strength": 6,
+        "skill": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": "school-archive:419:1998:jeremythompson",
+      "pos": "K",
+      "first": "Jeremy",
+      "last": "Thompson",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    },
+    {
+      "id": "school-archive:419:1998:andrewpatton",
+      "pos": "P",
+      "first": "Andrew",
+      "last": "Patton",
+      "age": 20,
+      "origin": "historical",
+      "source": "https://hardingsports.com/sports/football/roster/1998",
+      "ratings": {
+        "speed": 4,
+        "strength": 6,
+        "skill": 6,
+        "stamina": 6
+      }
+    }
+  ]
+},
   {
     "version": 1,
     "year": 2008,

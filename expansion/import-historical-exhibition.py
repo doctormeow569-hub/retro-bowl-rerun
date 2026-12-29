@@ -123,7 +123,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--game",required=True,type=Path);p.add_argument("--output",required=True,type=Path);p.add_argument("--start",type=int,default=2025);p.add_argument("--end",type=int,default=2004);a=p.parse_args()
     if not 2004<=a.end<=a.start<=2025:p.error("Supported source years: 2004–2025")
     teams=native_teams(a.game);divisions=native_divisions(a.game);index=defaultdict(list);counts=Counter();errors=[]
-    years=list(range(a.start,a.end-1,-1))
+    years=list(range(a.end,a.start+1))
     def load(y):return y,extract(fetch(CFBD+str(y)+".csv"),y,"cfbd")
     with ThreadPoolExecutor(max_workers=4) as executor:
         for year,rosters in executor.map(load,years):
