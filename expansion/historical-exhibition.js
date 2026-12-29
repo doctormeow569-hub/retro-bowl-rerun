@@ -70,7 +70,7 @@
   const ids=new Set();
   const counts=Object.create(null);
   const players=pack.players.map(p=>{
-   if(!p||typeof p.id!=='string'||!p.id.trim()||ids.has(p.id)||!slots.includes(p.pos)||typeof p.first!=='string'||!p.first.trim()||typeof p.last!=='string'||!p.last.trim()||p.first.length>40||p.last.length>40||!Number.isInteger(p.age)||p.age<17||p.age>30||!['historical','fictional'].includes(p.origin))throw Error('Invalid or duplicate player');
+   if(!p||typeof p.id!=='string'||!p.id.trim()||ids.has(p.id)||!slots.includes(p.pos)||typeof p.first!=='string'||!p.first.trim()||typeof p.last!=='string'||!p.last.trim()||p.first.length>40||p.last.length>40||!Number.isInteger(p.age)||p.age<17||p.age>(pack.teamUid>=900000&&pack.teamUid<900032?50:30)||!['historical','fictional'].includes(p.origin))throw Error('Invalid or duplicate player');
    if(p.origin==='historical'&&(typeof p.source!=='string'||!p.source.startsWith('https://')))throw Error('Historical player requires a source URL');
    if(pack.coverage!=='mixed'&&p.origin!==pack.coverage)throw Error('Coverage mismatch');
    const out={id:p.id,pos:p.pos,age:p.age,name:p.first+' '+p.last,rb_community_first:p.first,rb_community_last:p.last,rb_community_roster:1,stars:1};
@@ -89,7 +89,10 @@
   try{
    const g=root.global,R=root.RBC27;
    if(!g?.gmlexhibition||!g.rbCollegeExhibition||!R||R.online()||R.master()?.gmlqb_mode||root.RBC27CareerStart?.practice?.()||root.RBC27CareerStart?.highSchool?.())return null;
-   if(Number(root.ds_map_find_value(team,'rb_high_school'))===1)return null;
+   if(Number(root.ds_map_find_value(team,'rb_high_school'))===1){
+    const venue=root.RBC27HighSchools?.proSelection?.(),id=Number(root.ds_map_find_value(team,'uid'));
+    if(!venue||![venue.away.uid,venue.home.uid].includes(id))return null;
+   }
    const side=list===g.gmlexh_roster_p0?0:list===g.gmlexh_roster_p1?1:-1;
    if(side<0)return null;
    const x=selected[side];if(!x||Number(root.ds_map_find_value(team,'uid'))!==x.teamUid)return null;
