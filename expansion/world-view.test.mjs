@@ -12,7 +12,7 @@ function setup(){
   RBC27FranchiseCore:{office:s=>s.office,upgrade:(s,kind,i)=>upgrades.push([kind,i])},
   localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v}
  };
- runInNewContext(read('world-view.js'),{window:root,console});
+ runInNewContext(read('world-view.js'),{window:root,console,requestAnimationFrame:fn=>root.requestAnimationFrame(fn)});
  return {root,W:root.RBEWorldView,state,field:()=>field,upgrades,storage};
 }
 test('world view is optional, off by default, and persists validated settings',()=>{
@@ -62,4 +62,21 @@ test('world renderer and settings use original pixel canvas, accessibility and l
  assert.match(src,/dialog=null/);assert.match(src,/if\(dialog\)return true/);
  const pages=readFileSync(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');assert.ok(pages.includes('js/expansion-world-view.js"></script>'),'workflow loads world view script');
  assert.match(patch,/slot: "WorldView"/);assert.match(patch,/RBEWorldView\?\.open\(\)/);assert.match(patch,/RBEWorldView\?\.canOpen/);
+});
+
+import {menuDOM} from './menu-dom-fixture.mjs';
+test('world settings open while disabled, enable the city and return to the existing game',()=>{
+ const {root,W}=setup(),dom=menuDOM();Object.assign(root,dom);
+ const game=root.document.createElement('canvas');root.document.body.appendChild(game);
+ assert.equal(W.open(),true);
+ const settings=root.document.body.find(e=>e.className==='w-settings');
+ assert.ok(settings&&!settings.hidden);
+ const preset=settings.find(e=>e.tagName==='select'&&e.value===W.layout('city').preset);
+ assert.ok(preset,'current layout preset selected');
+ settings.find(e=>e.textContent==='CLOSE').click();
+ assert.deepEqual(root.document.body.children,[game]);assert.equal(dom.listeners.size,0);
+ assert.equal(W.settings({cityView:true}).ok,true);assert.equal(W.open(),true);
+ const stage=root.document.body.find(e=>e.className==='w-stage');assert.ok(stage&&!stage.hidden);
+ assert.equal(root.document.body.find(e=>e.className==='w-settings').hidden,true);
+ W.close();assert.deepEqual(root.document.body.children,[game]);
 });

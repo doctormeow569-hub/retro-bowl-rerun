@@ -178,6 +178,7 @@
   if(doc.getElementById('rbu-world-css'))return;
   const st=doc.createElement('style');st.id='rbu-world-css';st.textContent=`
 dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#081226;color:#f5f8ff;font:14px RBUBoot,monospace!important;image-rendering:pixelated;overflow:hidden;text-align:left}
+.rbu-world [hidden]{display:none!important}
 .rbu-world *{box-sizing:border-box;font-family:RBUBoot,monospace!important}
 .rbu-world .w-shell{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px;gap:8px;background:radial-gradient(ellipse at 12% 10%,#3a2366cc,transparent 48%),radial-gradient(ellipse at 92% 90%,#153b6dcc,transparent 55%),linear-gradient(145deg,#070b1c,#101735 56%,#071021)}
 .rbu-world header.w-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0b1731f2;border:3px solid var(--line);box-shadow:5px 5px 0 #030611;padding:8px 11px;flex-shrink:0}
@@ -225,6 +226,9 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   if(dialog){const old=dialog;dialog=null;if(old.open)try{old.close();}catch(_){}old.remove?.();}
  }
  function open(startSettings=false){
+  try{return openDialog(startSettings);}catch(e){close();console.error('[RBE] World view could not open',e);return false;}
+ }
+ function openDialog(startSettings=false){
   if(dialog)return true;
   const m=mode(),doc=root.document;if(!m||!doc?.body)return false;
   injectCSS(doc);
@@ -247,7 +251,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   const panel=h('div',null,'w-panel');panel.hidden=true;stage.appendChild(panel);
   const settingsBox=h('div',null,'w-settings');settingsBox.hidden=true;frame.appendChild(settingsBox);
   let visible=!startSettings&&enabled;
-  let layout=layout(m),cam={x:0,y:0,zoom:1},selected=null,moveMode=false,editorId=null;
+  let layout=get().layouts[m]||presetLayout(m,m==='campus'?'modern-fbs':'downtown-stadium'),cam={x:0,y:0,zoom:1},selected=null,moveMode=false,editorId=null;
   const undo=[],redo=[];let px=0,py=0,points=new Map(),dragging=false,moved=false,lastT=0;
   settingsBox.hidden=visible;stage.hidden=!visible;bar.hidden=!visible;foot.hidden=!visible;
   if(!enabled||startSettings){settingsBox.hidden=false;stage.hidden=true;bar.hidden=true;foot.hidden=true;closeBtn.textContent='CLOSE';}
@@ -257,7 +261,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    const grid=h('div',null,'w-options');box.appendChild(grid);
    const toggles=[['campusView','CAMPUS VIEW'],['cityView','CITY VIEW'],['animatedCrowds','ANIMATED CROWDS'],['animatedVehicles','ANIMATED VEHICLES'],['weatherEffects','WEATHER EFFECTS'],['dayNightCycle','DAY / NIGHT CYCLE'],['constructionAnimations','CONSTRUCTION ANIMATIONS'],['championshipCelebrations','CHAMPIONSHIP CELEBRATIONS'],['interiorScenes','INTERIOR SCENES'],['reducedMotion','REDUCED MOTION'],['lowPerformance','LOW-PERFORMANCE MODE']];
    const checks={};for(const [k,label] of toggles){const lab=h('label',null,'w-check');const cb=h('input');cb.type='checkbox';cb.checked=!!prefs.settings[k];checks[k]=cb;lab.appendChild(cb);lab.appendChild(doc.createTextNode(label));grid.appendChild(lab);}
-   const field=(label,key,options)=>{const l=h('label',label,'w-field');const s=h('select');for(const [v,t] of options){const o=h('option',t);o.value=v;s.appendChild(o);}s.value=String(prefs.settings[key]);grid.appendChild(l);l.appendChild(s);return s;};
+   const field=(label,key,options)=>{const l=h('label',label,'w-field');const s=h('select');for(const [v,t] of options){const o=h('option',t);o.value=v;s.appendChild(o);}s.value=key===m?layout.preset:String(prefs.settings[key]);grid.appendChild(l);l.appendChild(s);return s;};
    const def=field('DEFAULT FRANCHISE VIEW','defaultView',[['auto','AUTO'],['campus','CAMPUS VIEW'],['city','CITY VIEW']]);
    const camSel=field('CAMERA SPEED','cameraSpeed',[['0.5','SLOW'],['1','NORMAL'],['1.5','FAST'],['2','VERY FAST']]);
    const zoomSel=field('ZOOM LEVEL','zoomLevel',[['0.75','OUT'],['1','NORMAL'],['1.25','IN']]);
@@ -449,12 +453,12 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   closeBtn.onclick=()=>close();frame.addEventListener('cancel',e=>{e.preventDefault();close();});frame.addEventListener('close',()=>{if(dialog===frame)close();});
   for(const type of ['keydown','keyup','keypress'])frame.addEventListener(type,e=>e.stopPropagation());
   keyHandler=e=>{
-   const step=48/(cam.zoom||1);if(e.key==='ArrowLeft')cam.x-=step;else if(e.key==='ArrowRight')cam.x+=step;else if(e.key==='ArrowUp')cam.y-=step;else if(e.key==='ArrowDown')cam.y+=step;else if(e.key==='+'||e.key==='=')cam.zoom=Math.min(4,cam.zoom*1.15);else if(e.key==='-')cam.zoom=Math.max(.45,cam.zoom/1.15);else if(e.key==='0')resetCamera();else if(e.key==='Escape'&&panel&&!panel.hidden){selected=null;panel.hidden=true;}else return;e.preventDefault();
+   if(!visible)return;const step=48/(cam.zoom||1);if(e.key==='ArrowLeft')cam.x-=step;else if(e.key==='ArrowRight')cam.x+=step;else if(e.key==='ArrowUp')cam.y-=step;else if(e.key==='ArrowDown')cam.y+=step;else if(e.key==='+'||e.key==='=')cam.zoom=Math.min(4,cam.zoom*1.15);else if(e.key==='-')cam.zoom=Math.max(.45,cam.zoom/1.15);else if(e.key==='0')resetCamera();else if(e.key==='Escape'&&panel&&!panel.hidden){selected=null;panel.hidden=true;}else return;e.preventDefault();
   };
   root.addEventListener('keydown',keyHandler);
   doc.body.appendChild(frame);try{frame.showModal();}catch(_){close();return false;}
-  render();
-  if(!enabled||startSettings){settingsBox.hidden=false;stage.hidden=true;bar.hidden=true;foot.hidden=true;drawSettings();closeBtn.onclick=()=>close();}
+  if(enabled&&!startSettings)render();else{updateMeta();drawSettings();}
+  if(!enabled||startSettings){settingsBox.hidden=false;stage.hidden=true;bar.hidden=true;foot.hidden=true;closeBtn.textContent='CLOSE';closeBtn.onclick=()=>close();}
   else{
    resize();resetCamera();visible=true;
    resizeHandler=()=>{if(!stage.hidden)resize();};root.addEventListener('resize',resizeHandler);

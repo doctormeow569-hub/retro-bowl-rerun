@@ -128,52 +128,81 @@
   return true;
  }
  let dialog=null;
- function node(tag,text,style){const d=root.document;const e=d.createElement(tag);if(text!==null&&text!==undefined)e.textContent=text;if(style)Object.assign(e.style,style);return e;}
- function close(){if(dialog){dialog.close();dialog.remove();dialog=null;}}
+ function node(tag,text,cls){const e=root.document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+ function installCSS(doc){
+  if(doc.getElementById('rbu-career-settings-css'))return;
+  const style=node('style');style.id='rbu-career-settings-css';style.textContent=`
+dialog.rbu-career-settings{position:fixed;inset:0;margin:auto;width:min(760px,94vw);max-width:94vw;max-height:92vh;box-sizing:border-box;overflow:auto;padding:0;background:#16182e;color:#fff;border:3px solid #edf1fa;box-shadow:6px 6px 0 #080915,0 0 45px #080915aa;font:14px RBUBoot,monospace!important;text-align:left}
+dialog.rbu-career-settings::backdrop{background:#080a18c9}
+.rbu-career-settings *{box-sizing:border-box;font-family:RBUBoot,monospace!important}
+.rbu-career-settings .cs-shell{padding:clamp(12px,2.4vw,26px);background:radial-gradient(ellipse at 10% 0%,#42285f,transparent 65%),linear-gradient(145deg,#1a1936,#12213a)}
+.rbu-career-settings h2{color:#fff6dd;font-size:clamp(18px,3vw,26px);line-height:1.4;margin:0;text-shadow:2px 2px #080915;letter-spacing:1px}
+.rbu-career-settings .cs-sub{font-size:11px;color:#c7cfeb;line-height:1.6;margin:8px 0 16px}
+.rbu-career-settings .cs-section{font-size:11px;color:#ffdc8a;letter-spacing:1px;margin:17px 0 8px}
+.rbu-career-settings .cs-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rbu-career-settings button{font-size:11px!important;line-height:1.4;min-height:44px;padding:8px;color:#fff;border:2px solid #e9edf6;border-radius:0!important;background:#30264b;box-shadow:inset 2px 2px #766389,inset -2px -2px #100c25,0 3px #080915;cursor:pointer;white-space:normal}
+.rbu-career-settings button:hover{filter:brightness(1.15)}
+.rbu-career-settings button[aria-pressed=true],.rbu-career-settings .cs-primary{background:#f1cb79;color:#20172e;border-color:#fff0bc;box-shadow:inset 2px 2px #fff0bc,inset -2px -2px #a67735,0 3px #080915}
+.rbu-career-settings .cs-note{color:#ffdc8a;font-size:11px;min-height:1.4em;line-height:1.6;margin:12px 0}
+.rbu-career-settings .cs-list{border:2px solid #7380a9;background:#10182c}
+.rbu-career-settings .cs-value-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,42%) 60px;gap:8px;align-items:center;min-height:46px;padding:8px 12px;border-bottom:1px solid #414c6b;font-size:11px;line-height:1.4}
+.rbu-career-settings .cs-value-row:last-child{border-bottom:0}
+.rbu-career-settings output{text-align:right;color:#ffdc8a;font-size:12px}
+.rbu-career-settings input[type=range]{width:100%;min-width:0;accent-color:#f1cb79;cursor:pointer}
+.rbu-career-settings .cs-toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 12px;min-height:46px;border-bottom:1px solid #414c6b;font-size:11px;text-align:left;line-height:1.4}
+.rbu-career-settings .cs-toggle:last-child{border-bottom:0}
+.rbu-career-settings .cs-toggle button{min-width:82px;min-height:34px}
+.rbu-career-settings .cs-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+.rbu-career-settings .cs-actions button{flex:1 1 100px}
+.rbu-career-settings .cs-status{color:#ffdc8a;min-height:1em;font-size:10px;margin-top:10px}
+.rbu-career-settings button:focus-visible,.rbu-career-settings input:focus-visible{outline:3px solid #ffdc8a;outline-offset:2px}
+@media(max-width:520px){.rbu-career-settings .cs-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.rbu-career-settings .cs-value-row{grid-template-columns:1fr 60px}.rbu-career-settings .cs-value-row input{grid-column:1/-1;grid-row:2}.rbu-career-settings output{grid-column:2;grid-row:1}}
+`;doc.head.appendChild(style);
+ }
+ function close(){const old=dialog;dialog=null;if(old){if(old.open)old.close();old.remove();}}
  function draw(){
   if(!dialog)return;
-  const d=root.document,w=d.createElement('div');
-  const title=node('h2','CAREER SETTINGS',{fontSize:'18px',margin:'0 0 8px'});w.appendChild(title);
-  w.appendChild(node('p','Presets and sliders change real Career Mode tuning values. They do not edit saves or online matches.',{fontSize:'11px',lineHeight:'1.5',color:'#ddd',margin:'0 0 12px'}));
-  const presetWrap=node('div',null,{display:'flex',flexWrap:'wrap',gap:'6px',marginBottom:'10px'});
+  const w=node('div',null,'cs-shell');
+  const title=node('h2','CAREER SETTINGS');w.append(title,node('p','Tune your offline career. Changes are saved on this device.','cs-sub'));
+  w.appendChild(node('h3','CAREER PRESET','cs-section'));
+  const presetWrap=node('div',null,'cs-presets');
+  const presetButtons=new Map();
   for(const [id,p] of Object.entries(PRESETS)){
-   const b=node('button',p.label,{flex:'1 1 30%',padding:'8px 4px',background:state.preset===id?'#80622a':'#42305c',border:'2px solid '+(state.preset===id?'#ffe4a3':'#eee'),color:'white',font:'inherit',fontSize:'10px',cursor:'pointer'});
-   b.type='button';b.title=p.note;b.setAttribute('aria-pressed',state.preset===id?'true':'false');
-   b.addEventListener('click',()=>setPreset(id));
-   presetWrap.appendChild(b);
+   const b=node('button',p.label);b.type='button';b.title=p.note;b.setAttribute('aria-pressed',String(state.preset===id));b.addEventListener('click',()=>setPreset(id));presetWrap.appendChild(b);presetButtons.set(id,b);
   }
   w.appendChild(presetWrap);
-  const note=node('p',state.preset==='custom'?'CUSTOM SETTINGS':PRESETS[state.preset].label+' — '+PRESETS[state.preset].note,{fontSize:'11px',color:'#ffe4a3',margin:'0 0 10px'});note.setAttribute('data-rbu-preset-note','true');w.appendChild(note);
+  const note=node('p','','cs-note');note.setAttribute('data-rbu-preset-note','true');w.appendChild(note);
+  function updatePreset(){note.textContent=state.preset==='custom'?'CUSTOM SETTINGS':PRESETS[state.preset].label+' — '+PRESETS[state.preset].note;for(const [id,b] of presetButtons)b.setAttribute('aria-pressed',String(state.preset===id));}
+  updatePreset();
+  w.appendChild(node('h3','DIFFICULTY & PROGRESSION','cs-section'));
+  const list=node('div',null,'cs-list');w.appendChild(list);
   for(const [key,spec] of Object.entries(SCHEMA)){
-   const label=node('label',null,{display:'block',fontSize:'11px',margin:'0 0 10px'});
-   const top=node('span',spec.label+' '+spec.format(state[key]),{display:'block',marginBottom:'4px'});
-   label.appendChild(top);
-   const input=node('input',null,{width:'100%',accentColor:'#a8d5ae'});input.type='range';input.min=String(spec.min);input.max=String(spec.max);input.step=String(spec.step);input.value=String(state[key]);input.setAttribute('aria-label',spec.label);
-   input.addEventListener('input',()=>{const r=change({[key]:Number(input.value)});state=validate(state);top.textContent=spec.label+' '+spec.format(state[key]);const note=w.querySelector('[data-rbu-preset-note]');if(note){note.textContent='CUSTOM SETTINGS';}});
-   label.appendChild(input);w.appendChild(label);
+   const label=node('label',null,'cs-value-row');const input=node('input');input.type='range';input.min=String(spec.min);input.max=String(spec.max);input.step=String(spec.step);input.value=String(state[key]);input.setAttribute('aria-label',spec.label);
+   const value=node('output',spec.format(state[key]));
+   input.addEventListener('input',()=>{change({[key]:Number(input.value)});value.textContent=spec.format(state[key]);updatePreset();});
+   label.append(node('span',spec.label),input,value);list.appendChild(label);
   }
+  w.appendChild(node('h3','CAREER FEATURES','cs-section'));
+  const toggles=node('div',null,'cs-list');w.appendChild(toggles);
   for(const [key,label] of TOGGLES){
-   const row=node('label',null,{display:'flex',gap:'10px',alignItems:'center',padding:'7px 0',fontSize:'11px'});
-   const input=node('input',null,{width:'18px',height:'18px',accentColor:'#a8d5ae'});input.type='checkbox';input.checked=!!state[key];
-   input.addEventListener('change',()=>{change({[key]:input.checked},true);});
-   row.append(input,node('span',label));w.appendChild(row);
+   const row=node('div',null,'cs-toggle'),b=node('button',state[key]?'ON':'OFF');b.type='button';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(!!state[key]));
+   b.addEventListener('click',()=>{change({[key]:!state[key]});b.textContent=state[key]?'ON':'OFF';b.setAttribute('aria-pressed',String(!!state[key]));updatePreset();});row.append(node('span',label),b);toggles.appendChild(row);
   }
-  w.appendChild(node('p','Tip: use Reset for balanced defaults. Export copies the settings on this device as text.',{fontSize:'10px',color:'#ccc',margin:'8px 0 10px',lineHeight:'1.4'}));
-  const actions=node('div',null,{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',marginTop:'10px'});
-  const resetBtn=node('button','RESET',{background:'#42305c',border:'2px solid #eee',color:'white',padding:'8px 10px',font:'inherit'});resetBtn.type='button';resetBtn.addEventListener('click',reset);
-  const copyBtn=node('button','COPY EXPORT',{background:'#42305c',border:'2px solid #eee',color:'white',padding:'8px 10px',font:'inherit'});copyBtn.type='button';copyBtn.addEventListener('click',()=>{try{root.navigator?.clipboard?.writeText(exportSettings());}catch(_){}});
-  const back=node('button','BACK',{background:'#42305c',border:'2px solid #eee',color:'white',padding:'8px 14px',font:'inherit'});back.type='button';back.addEventListener('click',close);
-  actions.append(resetBtn,copyBtn,back);w.appendChild(actions);
-  d.body.replaceChildren(w);
+  const actions=node('div',null,'cs-actions'),status=node('div','','cs-status');status.setAttribute('role','status');
+  const resetBtn=node('button','RESET');resetBtn.type='button';resetBtn.addEventListener('click',reset);
+  const copyBtn=node('button','COPY EXPORT');copyBtn.type='button';copyBtn.addEventListener('click',async()=>{try{await root.navigator.clipboard.writeText(exportSettings());status.textContent='SETTINGS COPIED';}catch(_){status.textContent='COPY UNAVAILABLE';}});
+  const back=node('button','BACK','cs-primary');back.type='button';back.addEventListener('click',close);
+  actions.append(resetBtn,copyBtn,back);w.append(actions,status);
+  dialog.replaceChildren(w);
  }
  function open(){
   if(dialog)return;
   const doc=root.document;if(!doc||!doc.body)return;
-  const d=node('dialog',null,{width:'min(440px,90vw)',maxHeight:'90vh',overflow:'auto',boxSizing:'border-box',padding:'18px',background:'#24183f',color:'white',border:'3px solid #eee',fontFamily:'RBUBoot,monospace',boxShadow:'0 8px 30px #000a'});
-  d.setAttribute('aria-label','Career settings');
-  d.addEventListener('cancel',e=>{e.preventDefault();close();});
+  installCSS(doc);
+  const d=node('dialog',null,'rbu-career-settings');d.setAttribute('aria-label','Career settings');
+  d.addEventListener('cancel',e=>{e.preventDefault();close();});d.addEventListener('close',()=>{if(dialog===d)close();});
   for(const type of ['keydown','keyup','keypress'])d.addEventListener(type,e=>e.stopPropagation());
-  dialog=d;draw();doc.body.appendChild(d);d.showModal();
+  dialog=d;try{draw();doc.body.appendChild(d);d.showModal();}catch(e){close();console.error('[RBE] Career settings could not open',e);}
  }
  root.RBUCareerSettings={open,close,get:()=>({...state}),set:change,setPreset,reset,apply,effective,exportSettings,importSettings,PRESETS,SCHEMA,BASE};
  apply();

@@ -58,3 +58,18 @@ test('career settings are copied, loaded and linked from native options',()=>{
  assert.ok(patch.includes('CareerSettings')&&patch.includes('RBUCareerSettings?.open'));
  for(const label of ['CLASSIC','ROAD TO GLORY','SUPERSTAR','REALISTIC','HARDCORE','SANDBOX'])assert.ok(source.includes(label),label);
 });
+
+import {menuDOM} from './menu-dom-fixture.mjs';
+test('career settings open and redraw only inside the dialog, preserving the native game and returning on back',()=>{
+ const {api,root}=setup();
+ Object.assign(root,menuDOM());
+ const body=root.document.body,game=root.document.createElement('canvas');body.appendChild(game);
+ api.open();
+ const modal=body.find(e=>e.tagName==='dialog');assert.ok(modal?.open);assert.equal(body.children[0],game);
+ const preset=modal.find(e=>e.textContent==='HARDCORE');preset.click();
+ assert.equal(api.get().preset,'hardcore');assert.equal(body.children[0],game);
+ const toggle=modal.find(e=>e.attrs['aria-label']==='MEDIA & PRESS CONFERENCES');toggle.click();
+ assert.equal(api.get().media,false);assert.equal(body.children[0],game);
+ modal.find(e=>e.textContent==='BACK').click();assert.deepEqual(body.children,[game]);
+ api.open();assert.equal(body.children.length,2);api.close();assert.deepEqual(body.children,[game]);
+});
