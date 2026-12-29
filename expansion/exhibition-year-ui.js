@@ -185,7 +185,6 @@
    if(!request.custom)R.master().gmlplayerteamindex=request.scenario.offense;
   }
   if(setup()){sync();if(years.some(y=>y!==CURRENT)||[0,1].some(i=>!api.verifyLoaded(i,i===0?root.global.gmlexh_roster_p0:root.global.gmlexh_roster_p1).ok)){const result=loadSelected();if(!result.ok){if(panel){open(result.side);error='Roster could not be verified: '+result.reason+'. Try again or choose Current.';refresh();}return;}}}
-  if(setup()&&request&&!request.custom)armed=request;
   return native.apply(this,arguments);
  });
  // Cosmetic polling must not query engine state until the native loading overlay has finished.
@@ -196,8 +195,8 @@
   return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
  }
 
- let request=null, armed=null;
- function cancelMoment(){request=null;armed=null;}
+ let request=null;
+ function cancelMoment(){request=null;}
  function queueMoment(sc){
   cancelMoment();
   const scenario=sc.custom?sc:root.RBUHistoricalMoments?.getCatalogScenario(sc.id);
@@ -272,9 +271,12 @@
   }catch(e){years.fill(CURRENT);sync();loadSelected();fail(job,e);}
  }
  function beginMoment(c){
-  const job=armed;armed=null;
-  if(!job||job!==request||!root.global?.gmlexhibition||!root.global.rbCollegeExhibition||R.online()||
-     !matches(job)||!job.ids.every((id,i)=>Number(root.ds_map_find_value(c.gmlteam[i],'uid'))===id))return false;
+  // Native Play can run through a cached GameMaker callback. Resolve the
+  // verified job on controller creation independently of the UI wrapper.
+  const job=request,g=root.global;
+  if(job?.phase!=='ready'||job.custom||!g?.gmlexhibition||!g.rbCollegeExhibition||R.online()||
+     job.session!==(g.rbCollegeExhibitionSnapshot||g.gmlexh_fix)||
+     !job.ids.every((id,i)=>years[i]===job.years[i]&&Number(root.ds_map_find_value(c.gmlteam[i],'uid'))===id))return false;
   const sc=job.scenario;
   cancelMoment();
   c.gmlteam_score[0]=sc.score.away;c.gmlteam_score[1]=sc.score.home;
