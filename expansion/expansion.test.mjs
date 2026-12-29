@@ -551,7 +551,7 @@ test('live network switch changes booth selection and full-name calls alternate 
 
 test('studio audio is selected only for authorized ESPN season story and other networks use speech',()=>{
  const calls=[],clips=[];
- const root={RBUClassicBroadcast:{getStyle:()=> 'espn'},performance:{now:()=>10000},speechSynthesis:{getVoices:()=>[{name:'Natural voice',lang:'en-US'}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},Audio:class{constructor(path){clips.push(path)}play(){return Promise.resolve()}pause(){}},addEventListener(){}};
+ const root={RBUClassicBroadcast:{getStyle:()=> 'espn'},performance:{now:()=>10000},speechSynthesis:{getVoices:()=>[{name:'Natural English David',lang:'en-US'},{name:'Natural English Ryan',lang:'en-US'}],speak:u=>calls.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},Audio:class{constructor(path){clips.push(path)}play(){return Promise.resolve()}pause(){}},addEventListener(){}};
  runInNewContext(readFileSync(new URL('./stat-commentary.js',import.meta.url),'utf8'),{window:root});
  const a=root.RBUStatCommentary;
  assert.equal(a.pregame('verified story','espn','stockton-2025'),true);
@@ -559,6 +559,10 @@ test('studio audio is selected only for authorized ESPN season story and other n
  assert.equal(a.pregame('new dynamic story','cbs','stockton-2025'),true);
  assert.equal(calls[0].text,'new dynamic story');
  assert.equal(clips.length,1);
+ assert.match(calls[0].voice.name,/David|Ryan/);
+ assert.equal(a.pregame('different verified story','espn','stockton-2025'),true);
+ assert.equal(calls.at(-1).text,'different verified story');assert.equal(clips.length,1);
+ root.rbuCommentary={cur:{pri:2}};assert.equal(a.pregame('must not overlap','espn'),false);
 });
 
 test('studio chooses a natural voice and does not pick basic robotic system voices',()=>{
@@ -587,4 +591,16 @@ test('modern network variants have distinct score geometry, live scores and nati
   if(style==='cw'){assert.equal(bug['data-layout'],'cw-condensed');assert.equal(bug.children[6].textContent,'CW');assert.equal(bug.children[6].style.color,'#ff5a12');}
   if(style==='tnt')assert.equal(bug.style.borderRadius,'30px');
  }
+});
+
+test('original broadcast renderer remains visible for native supported networks',()=>{
+ const el=()=>({style:{},hidden:false,children:[],setAttribute(){},appendChild(n){this.children.push(n)},replaceChildren(...v){this.children=v}});
+ const native=el(),body=el(),ticks=[];native.getBoundingClientRect=()=>({left:0,width:800,height:60,bottom:600});
+ const g={away:{code:'UGA'},home:{code:'GT'},scorebug:'cw'};
+ const upstream={build:'rbu-college-nbc-20261222',forced:'',inspect:()=>({visible:true,game:g}),force(s){this.forced=s;g.scorebug=s},clearForce(){this.forced='';g.scorebug='cw'}};
+ const root={RBC27:{online:()=>false},RBCScorebug:upstream,document:{body,querySelector:()=>native,createElement:el},setInterval:f=>{ticks.push(f);return 1},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./classic-broadcast.js',import.meta.url),'utf8'),{window:root});
+ ticks[0]();assert.notEqual(native.style.opacity,'0');assert.equal(body.children.length,0);
+ root.RBUClassicBroadcast.setStyle('espn');ticks[0]();assert.equal(upstream.forced,'espn');assert.notEqual(native.style.opacity,'0');
+ root.RBUClassicBroadcast.setStyle('native');ticks[0]();assert.equal(upstream.forced,'');assert.notEqual(native.style.opacity,'0');
 });

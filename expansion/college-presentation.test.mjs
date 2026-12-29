@@ -57,3 +57,15 @@ test('modern network variants have distinct score geometry, live scores and nati
   if(style==='tnt')assert.equal(bug.style.borderRadius,'30px');
  }
 });
+
+test('original broadcast renderer remains visible for native supported networks',()=>{
+ const el=()=>({style:{},hidden:false,children:[],setAttribute(){},appendChild(n){this.children.push(n)},replaceChildren(...v){this.children=v}});
+ const native=el(),body=el(),ticks=[];native.getBoundingClientRect=()=>({left:0,width:800,height:60,bottom:600});
+ const g={away:{code:'UGA'},home:{code:'GT'},scorebug:'cw'};
+ const upstream={build:'rbu-college-nbc-20261222',forced:'',inspect:()=>({visible:true,game:g}),force(s){this.forced=s;g.scorebug=s},clearForce(){this.forced='';g.scorebug='cw'}};
+ const root={RBC27:{online:()=>false},RBCScorebug:upstream,document:{body,querySelector:()=>native,createElement:el},setInterval:f=>{ticks.push(f);return 1},addEventListener(){}};
+ runInNewContext(readFileSync(new URL('./classic-broadcast.js',import.meta.url),'utf8'),{window:root});
+ ticks[0]();assert.notEqual(native.style.opacity,'0');assert.equal(body.children.length,0);
+ root.RBUClassicBroadcast.setStyle('espn');ticks[0]();assert.equal(upstream.forced,'espn');assert.notEqual(native.style.opacity,'0');
+ root.RBUClassicBroadcast.setStyle('native');ticks[0]();assert.equal(upstream.forced,'');assert.notEqual(native.style.opacity,'0');
+});

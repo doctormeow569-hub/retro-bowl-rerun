@@ -156,6 +156,20 @@
    const native=root.document.querySelector('canvas#rbc-scorebug');
    const info=root.RBCScorebug?.inspect?.(),g=info?.game;
    if(!native||!info?.visible||!g?.away||!g?.home){restore();return;}
+   // Prefer the upstream artwork and its own score-roll animations whenever
+   // the original renderer is present. Keep custom styles as fallbacks.
+   const upstream=root.RBCScorebug;
+   const original=['cw','abc','espn','fox','cbs','nbc','tnt','usa','flosports','swactv','cfp','nflespn','nflfox','nflnbc','nfltnf','nflnetflix'];
+   if(upstream.build&&typeof upstream.force==='function'&&typeof upstream.clearForce==='function'){
+    if(selectedStyle==='native'){
+     if(upstream.forced)upstream.clearForce();
+     restore();return;
+    }
+    if(original.includes(selectedStyle)){
+     if(upstream.forced!==selectedStyle)upstream.force(selectedStyle);
+     if(original.includes(String(upstream.inspect()?.game?.scorebug).toLowerCase())){restore();return;}
+    }else if(upstream.forced)upstream.clearForce();
+   }
    const detected=String(g.scorebug).toLowerCase();
    const style=selectedStyle==='native'&&styles.includes(detected)?detected:selectedStyle;
    if(style==='native'){restore();return;}
