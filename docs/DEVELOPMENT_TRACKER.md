@@ -1,0 +1,81 @@
+# DEVELOPMENT_TRACKER.md
+
+Last updated: 2026-12-29
+
+## Status legend
+NOT STARTED / IN PROGRESS / IMPLEMENTED / TESTED / DEPLOYED / BLOCKED
+
+## Features
+
+| Feature | Phase | Status | Notes |
+|---|---|---|---|
+| Audit previous fixes (kickers at QB, transfer schedules, duplicate cards, roster order, fight songs) | A | NOT STARTED | No browser automation available; manual verification pending |
+| Campus View navigation + building registry | B | DEPLOYED | Commit a76f5dd |
+| Practice Mode foundation (exhibition-based) | C | DEPLOYED | Commit a2abe86; custom scenario injection not wired |
+| Indoor practice facility (pixel art) | C | NOT STARTED | Needs engine/asset work |
+| Historic Moments data + UI | B | IMPLEMENTED | Catalog and validation done |
+| Historic Moments exact scenario injection | B | BLOCKED | Native exhibition controller property names and lifecycle hooks are not available in this repository; cannot reliably set score, clock, down, distance, field position. Needs engine reference. |
+| Historical NFL seasons 2002-2026 | B | NOT STARTED | Only 13 curated packs (1998-2022); needs 800 datasets |
+| Historical college seasons | B | IN PROGRESS | 1998 research exists |
+| League rules selection | B | IMPLEMENTED | Coach Mode setup screen exists |
+| In-game playbook | C | NOT STARTED | |
+| Custom play creator | C | NOT STARTED | |
+| QB movement / throwing on run | C | NOT STARTED | |
+| Expanded strategy / true Coach Mode | C | NOT STARTED | |
+| Interactive World View (Madden Wii style) | D | IN PROGRESS | Registry + 5 campus buildings; more buildings planned |
+| Stadium game-preview panel | D | NOT STARTED | |
+| Stadium economy / facilities | D | NOT STARTED | |
+| CPU organization management | D | NOT STARTED | |
+| Coaching staffs / carousel | E | NOT STARTED | |
+| Depth charts / position battles | E | NOT STARTED | |
+| Player morale / personalities | E | NOT STARTED | |
+| Film room | E | NOT STARTED | |
+| Spring games / training camp | E | NOT STARTED | |
+| Recruiting overhaul | F | NOT STARTED | |
+| National Signing Day | F | NOT STARTED | |
+| Transfer portal | F | NOT STARTED | |
+| NFL Draft War Room | F | NOT STARTED | |
+| Professional roster management | F | NOT STARTED | |
+| Unified football universe | G | NOT STARTED | |
+| Career Mode expansion | G | NOT STARTED | |
+| High school football | G | NOT STARTED | |
+| UFL / CFL | G | NOT STARTED | |
+| Storyline Central / media | H | NOT STARTED | |
+| College GameDay | H | NOT STARTED | |
+| Professional weekly coverage | H | NOT STARTED | |
+| Press conferences | H | NOT STARTED | |
+| Trophy Room | I | NOT STARTED | |
+| Hall of Fame | I | NOT STARTED | |
+| Instant Classics | I | NOT STARTED | |
+| Personal Historic Moments | I | NOT STARTED | |
+| Stats Central | I | NOT STARTED | |
+| Broadcast networks / scorebugs | J | IN PROGRESS | Broadcast settings exist |
+| Commentary | J | IN PROGRESS | Stat commentary exists |
+| Stadium atmosphere | J | IN PROGRESS | |
+| Replay presentation | J | NOT STARTED | |
+| Main menu branding | K | IMPLEMENTED | |
+| Options redesign | K | IN PROGRESS | |
+| Customization | K | NOT STARTED | |
+| Save management | K | NOT STARTED | |
+| Credits / community | K | IMPLEMENTED | |
+| Menu music (postponed) | K | NOT STARTED | Per roadmap, postponed to V0.7.3 |
+| Performance / QA | L | NOT STARTED | No browser automation |
+
+## Bug backlog
+- Color Rush / alternate crowd colors revert (A3)
+- Player card GPA vs overall mismatch (A3)
+- Overlapping pause menu options (A3)
+- Historical player face duplication (A3)
+- Incorrect player-name commentary (A3)
+- Interceptions commentary (A3)
+- Incorrect network scorebugs (A3)
+- Incorrect historical conference memberships (A3)
+- Broken historical scenario loading (A3) — partially: scenario injection blocked
+- Loading failures (A3)
+- GitHub Pages workflow (M3) — currently passing
+
+## Blockers
+- No browser automation / E2E available.
+- 11 loader tests skip without RBU_GAME_DIR.
+- Exact scenario injection needs native engine property reference.
+- 800 NFL historical datasets need data pipeline work.

@@ -1,3 +1,10 @@
+## Trophy Room
+
+- Added `expansion/trophy-room.js` Living Trophy Room screen reading scenario completions and a local championship log.
+- Users can record championships.
+- Trophy Room building is now interactive on Campus View.
+- Linked from Feature Hub.
+
 ## Practice Mode foundation
 
 - Added `expansion/practice-mode.js` Practice Mode screen that launches the existing Retro Bowl exhibition engine. Exhibition games do not affect franchise records, stats or schedules.

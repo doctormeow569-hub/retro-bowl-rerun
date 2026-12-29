@@ -68,7 +68,7 @@ test('no unrelated campus building redirects to League Rules', () => {
 test('campus interactive set is small and functional', () => {
   const { W } = setup();
   const ids = Array.from(W.buildings().campus, (b) => b.id).sort();
-  assert.deepEqual(ids, ['athletics', 'media', 'practice', 'recruiting', 'stadium']);
+  assert.deepEqual(ids, ['athletics', 'media', 'practice', 'recruiting', 'stadium', 'trophy']);
 });
 
 test('openAction returns false for unknown actions and true for known ones', () => {
