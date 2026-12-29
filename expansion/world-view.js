@@ -345,7 +345,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
     txt(def.name,x+w/2,y+h-7,w-10);return;
    }
    const hx=x+8,hy=y+7,ww=w-16,hh=h-19,depth=10;
-   const roof=['store','hotel','union','dining','restaurants','dorms'].includes(def.id)?'#a35e46':['medical','academic','museum','hall'].includes(def.id)?'#9a9d95':team;
+   const roof=def.id==='athletics'?'#b8862b':def.id==='recruiting'?'#2f5f8f':def.id==='media'?'#5a6270':['store','hotel','union','dining','restaurants','dorms'].includes(def.id)?'#a35e46':['medical','academic','museum','hall'].includes(def.id)?'#9a9d95':team;
    rect(hx+6,hy+8,ww,hh+depth,'#26362f88');
    poly([[hx,hy+hh],[hx+ww,hy+hh],[hx+ww,hy+hh+depth],[hx,hy+hh+depth]],'#ad9c88');
    poly([[hx+ww,hy],[hx+ww+5,hy+5],[hx+ww+5,hy+hh+depth],[hx+ww,hy+hh+depth]],'#827566');
