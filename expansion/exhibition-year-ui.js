@@ -222,9 +222,28 @@
     try{
      if(!g?.gmlexh_fix||previous.some(id=>id<0))throw Error('Fixture not ready');
      const resolve=t=>{
-      const id=t?.kind==='nfl'?nflUid(t.club):null;
-      // College catalog UIDs are provisional and must not select unrelated schools.
-      return Number.isSafeInteger(id)&&id>=0?id:null;
+      if(t?.kind==='nfl') {
+       // NFL teams only exist in the native scratch list after entering Pro exhibition.
+       if(!root.RBC27HighSchools?.proSelection?.())return null;
+       const id=nflUid(t.club);
+       return Number.isSafeInteger(id)&&id>=0?id:null;
+      }
+      if(t?.kind!=='college'||root.RBC27HighSchools?.active?.())return null;
+      const normalize=name=>String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const aliases={appalachianstate:'appstate'};
+      const key=normalize(t.name),wanted=aliases[key]||key;
+      const list=R.master()?.gmlteamlist;
+      if(list==null||!root.ds_exists(list,2)||!wanted)return null;
+      const ids=[];
+      for(let i=0;i<root.ds_list_size(list);i++){
+       const map=root.ds_list_find_value(list,i);
+       if(normalize(root.ds_map_find_value(map,'name'))!==wanted)continue;
+       const raw=root.ds_map_find_value(map,'uid');
+       if(raw==null||raw==='')continue;
+       const id=Number(raw);
+       if(Number.isSafeInteger(id)&&id>=0)ids.push(id);
+      }
+      return ids.length===1?ids[0]:null;
      };
      const au=resolve(pm.teams?.away),hu=resolve(pm.teams?.home);
      if(au===null||hu===null||au===hu)throw Error('Teams require manual selection');
