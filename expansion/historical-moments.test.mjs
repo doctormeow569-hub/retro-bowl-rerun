@@ -113,3 +113,58 @@ test('college scenario team identities match the pinned native Teams_CO database
     assert.notEqual(sc.teams.away.uid, sc.teams.home.uid);
   }
 });
+
+import {menuDOM} from './menu-dom-fixture.mjs';
+test('moment setup from default exhibition to one-shot controller state',async()=>{
+ for(const scenario of load({}).listCatalog()){
+  const root=menuDOM(),fix={away_team:142,home_team:36},master={gmlteamlist:[]};
+  const g={gmlexhibition:true,rbCollegeExhibition:true,gmlexh_fix:fix,gmlexh_roster_p0:[],gmlexh_roster_p1:[]};
+  let tick,play,started=0,venue=null;
+  root.parent=root;
+  root.document.documentElement={classList:{toggle(){}}};
+  Object.assign(root,{global:g,RBC27:{online:()=>false,master:()=>master,hook:(k,o,f)=>{play=f(()=>started++);}},
+   ds_exists:x=>x!=null,ds_list_size:l=>l.length,ds_list_find_value:(l,i)=>l[i],
+   ds_map_find_value:(m,k)=>m[k],ds_map_set:(m,k,v)=>m[k]=v,
+   room_get_name:()=>'rm_exhibition',g_pBuiltIn:{get_current_room:()=>1},room_goto(){},YYASSET_REF:x=>x,
+   setInterval:f=>tick=f,gml_Script_s_get_team_by_id:(m,o,id)=>m.gmlteamlist.find(t=>t.uid===id),
+   RBC27HighSchools:{proSelection:()=>venue,startHistoricPro:async ids=>{
+    const pair=ids.map(uid=>({uid,rb_high_school:1}));
+    master.gmlteamlist.push(...pair);venue={away:pair[0],home:pair[1]};
+    [fix.away_team,fix.home_team]=ids;
+   }},
+   rb_college_exh_rosters(m,o,...teams){
+    teams.forEach((team,i)=>{
+     const list=g['gmlexh_roster_p'+i],entry=root.RBUHistoricalExhibition.entry(team,list);
+     list.length=0;
+     if(!entry){list.push({});return;}
+     for(const p of entry.players)list.push({...p,rb_expansion_historical_key:entry.key,
+      rb_community_exhibition_uid:team.uid,fname:p.rb_community_first,lname:p.rb_community_last,
+      rb_depth_pos:p.pos,speed:p.rbSpeed,strength:p.rbStrength,skill:p.rbSkill,stamina:p.rbStamina});
+    });
+   }});
+  load(root);
+  for(const name of ['nfl-history','imported-rosters','historical-exhibition','exhibition-year-ui'])
+   runInNewContext(readFileSync(new URL('./'+name+'.js',import.meta.url),'utf8'),{window:root});
+  const ui=root.RBUExhibitionYearUI,clubs=root.RBUNFLHistory.clubs();
+  if(scenario.sport==='nfl'){
+   root.RBUNFLRosterIndex={[scenario.year]:clubs.map(club=>Array.from({length:24},(_,i)=>[club+i,'First Last'+i,'Last'+i,35]))};
+  }else for(const t of Object.values(scenario.teams))master.gmlteamlist.push({...t,name:t.name.replace('Appalachian','App')});
+  assert.ok(ui.queueMoment(scenario));tick();play();assert.equal(started,0);
+  await new Promise(resolve=>setImmediate(resolve));tick();
+  if(scenario.sport==='nfl'){
+   assert.equal(ui.momentStatus().phase,'ready',ui.momentStatus().message);
+   assert.equal(g.gmlexh_roster_p0.length,24);assert.equal(g.gmlexh_roster_p1.length,24);
+   assert.equal(fix.away_team,900000+clubs.indexOf(scenario.teams.away.club));
+   assert.equal(fix.home_team,900000+clubs.indexOf(scenario.teams.home.club));
+  }else{
+   assert.equal(ui.momentStatus().phase,'missing',ui.momentStatus().message);
+   play();assert.equal(started,0);ui.acceptCurrent();
+  }
+  play();assert.equal(started,1);
+  const c={gmlteam:[{uid:fix.away_team},{uid:fix.home_team}],gmlteam_score:[0,0]};
+  assert.equal(ui.beginMoment(c),true);assert.equal(ui.beginMoment(c),false);
+  assert.equal(c.gmlstate,2);assert.equal(c.gmlpossession,master.gmlplayerteamindex);
+  assert.ok(c.gmlminutes*60+c.gmlseconds>0);
+  if(scenario.teams.away.club==='NYG')assert.deepEqual([...c.gmlteam_score,c.gmlquarter,c.gmlminutes,c.gmlseconds,c.gmldown,c.gmlyards,c.gmlscrimmage],[10,14,4,2,39,1,10,-33]);
+ }
+});
