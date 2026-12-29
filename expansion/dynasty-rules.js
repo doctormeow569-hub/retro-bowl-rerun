@@ -33,63 +33,138 @@
   return {minutes:playoff?p.postseasonOT:p.regularOT,possession:playoff?p.postseasonPossession:p.regularPossession};
  }
  if(R?.saveFields)R.saveFields.add(KEY,{fresh(){saved=null;},save(io){io.string(KEY,JSON.stringify(state()));},load(io){try{saved=valid(JSON.parse(io.string(KEY,'')));}catch(_){saved=null;}}});
- // A dedicated option in native Options. Changes take effect at the next
- // overtime start, never in the middle of an existing game.
- if(root.document?.body&&R){
-  const doc=root.document;let button=null,panel=null;
-  const style=(e,v)=>Object.assign(e.style,v);
-  function close(){panel?.remove();panel=null;}
-  function open(){
-   if(!active()||panel)return;const s=state();
-   panel=doc.createElement('div');style(panel,{position:'fixed',inset:'0',zIndex:'100001',display:'grid',placeItems:'center',background:'#080e20dc',color:'#eaf1ff',font:'15px system-ui'});
-   const card=doc.createElement('div');style(card,{width:'min(92vw,620px)',maxHeight:'85vh',overflow:'auto',padding:'20px',background:'linear-gradient(145deg,#252d52,#101a31)',border:'2px solid #a9bfe7',borderRadius:'10px'});panel.appendChild(card);doc.body.appendChild(panel);
-   const el=(tag,t)=>{const e=doc.createElement(tag);e.textContent=t;card.appendChild(e);return e;};
-   el('h2','DYNASTY RULES');const college=timeline(year('college')).college,nfl=timeline(year('nfl')).nfl;
-   el('p','College '+year('college')+' • '+college.postseason+' • NIL '+(college.nil?'era':'not yet allowed')+' • '+college.fcsPlayoff+'-team FCS playoff');
-   el('p','NFL '+year('nfl')+' • '+nfl.games+' games • '+nfl.playoffs+' playoff teams');
-   const select=(label,options,value)=>{const l=el('label',label);style(l,{display:'block',margin:'12px 0'});const e=doc.createElement('select');style(e,{display:'block',width:'100%',padding:'8px',color:'white',background:'#17243d',font:'inherit'});for(const [v,t] of options){const o=doc.createElement('option');o.value=v;o.textContent=t;e.appendChild(o);}e.value=value;l.appendChild(e);return e;};
-   const mode=select('Rules mode',[['native','Native game rules'],['yearly','Yearly changes (NFL overtime)'],['custom','Custom rules (NFL overtime)']],s.mode);
-   const possession=[['sudden','Sudden death'],['modified','Opening TD wins'],['both','Both teams possess']];
-   const minutes=Array.from({length:15},(_,i)=>[String(i+1),String(i+1)+' minutes']);
-   const reg=select('Regular-season NFL overtime length',minutes,String(s.custom.regularOT)),post=select('Playoff NFL overtime length',minutes,String(s.custom.postseasonOT)),rp=select('Regular-season possession rules',possession,s.custom.regularPossession),pp=select('Playoff possession rules',possession,s.custom.postseasonPossession);
-   function refresh(){for(const e of [reg,post,rp,pp])e.disabled=mode.value!=='custom';}mode.onchange=refresh;refresh();
-   el('p','Live: NFL overtime only. College NIL, transfer rules, schedules, playoffs and automatic historical realignment are reference values until their native adapters are implemented. Changes apply to future overtime periods in new games.');
-   const apply=el('button','APPLY');apply.onclick=()=>{if(set({version:1,mode:mode.value,custom:{regularOT:Number(reg.value),postseasonOT:Number(post.value),regularPossession:rp.value,postseasonPossession:pp.value}}))close();};
-   const cancel=el('button','CANCEL');cancel.onclick=close;style(cancel,{marginLeft:'10px'});style(apply,{padding:'9px 16px'});style(cancel,{padding:'9px 16px'});
-   const choices=root.RBC27Realignment?.manualChoices?.();
-   if(choices){
-    el('h3','CONFERENCE REALIGNMENT');
-    el('p','Queue school moves for the next offseason in Custom Rules. The native scheduler validates the new membership and postpones moves if it cannot build a valid schedule.');
-    const sorted=choices.teams.slice().sort((a,b)=>a.name.localeCompare(b.name));
-    const team=select('School',sorted.map(t=>[String(t.id),t.name]),String(sorted[0]?.id));
-    const conf=select('Destination',choices.conferences.map(c=>[String(c.id),c.name]),String(choices.conferences[0]?.id));
-    const notice=el('p','');
-    function teamInfo(){
-     const t=sorted.find(x=>x.id===Number(team.value));const c=choices.conferences.find(x=>x.id===t?.conference);
-     const target=choices.conferences.find(x=>x.id===t?.pending?.to);
-     notice.textContent=(t?.name||'')+' • '+(c?.name||'Current conference')+(t?.pending?' • queued: '+(target?.name||t.pending.to):'');
-     if(t?.pending)conf.value=String(t.pending.to);
-    }
-    team.onchange=teamInfo;teamInfo();
-    const queue=el('button','QUEUE MOVE');queue.onclick=()=>{
-     if(state().mode!=='custom'){notice.textContent='Apply Custom Rules before queuing moves.';return;}
-     const result=root.RBC27Realignment.manualMove(Number(team.value),Number(conf.value));
-     if(result.ok){const t=sorted.find(x=>x.id===Number(team.value));t.pending={to:Number(conf.value),season:result.season,manual:true};teamInfo();notice.textContent+=' • saved for next offseason';}
-     else notice.textContent=result.reason;
-    };
-    const undo=el('button','CANCEL QUEUED MOVE');undo.onclick=()=>{
-     if(root.RBC27Realignment.manualCancel(Number(team.value))){const t=sorted.find(x=>x.id===Number(team.value));t.pending=null;teamInfo();}
-     else notice.textContent='No custom move to cancel, or Custom Rules is not active.';
-    };style(queue,{padding:'8px',marginRight:'8px'});style(undo,{padding:'8px'});
+ // Native Options owns the entry point. Do not expose controls over the home
+ // menu just because its underlying GameMaker room is still rm_options.
+ function canOpen(){
+  if(!active())return false;
+  try{
+   const room=root.room_get_name(root.g_pBuiltIn.get_current_room());
+   if(!/^rm_options(?:$|[0-9_])/.test(room))return false;
+   for(const id of ['rbc-home','rbc-coach-mode','rbc-career','rbc-journey','rbc-coordinator-start']){
+    const e=root.document?.getElementById?.(id);
+    if(e&&!e.hidden&&e.getClientRects().length&&root.getComputedStyle(e).visibility!=='hidden')return false;
    }
-
-  }
-  function update(){let room='';try{room=root.room_get_name(root.g_pBuiltIn.get_current_room());}catch(_){}
-   const show=active()&&/^rm_options(?:$|[0-9_])/.test(room);
-   if(show&&!button){button=doc.createElement('button');button.textContent='DYNASTY RULES';style(button,{position:'fixed',right:'12px',bottom:'12px',zIndex:'99990',background:'#1b2a47',border:'2px solid #b7cff8',color:'#fff',padding:'9px',borderRadius:'5px',font:'bold 12px system-ui',cursor:'pointer'});button.onclick=open;doc.body.appendChild(button);}
-   if(!show&&button){button.remove();button=null;close();}
-  }
-  const timer=root.setInterval(update,300);root.addEventListener('pagehide',()=>root.clearInterval(timer));
+   return true;
+  }catch(_){return false;}
  }
- root.RBUDynastyRules={timeline,year,state,set,active,nflOT};
+ let panel=null,timer=null;
+ function close(){
+  if(timer!==null){root.clearInterval(timer);timer=null;}
+  if(panel){const old=panel;panel=null;if(old.open)old.close();old.remove();}
+ }
+ function open(){
+  if(!canOpen()||panel||!root.document?.body)return false;
+  const doc=root.document,s=state();
+  const style=(e,v)=>Object.assign(e.style,v);
+  const node=(tag,t,v)=>{const e=doc.createElement(tag);if(t!=null)e.textContent=t;if(v)style(e,v);return e;};
+  const add=(parent,tag,t,v)=>{const e=node(tag,t,v);parent.appendChild(e);return e;};
+  const pixel='RBUBoot, monospace',muted='#c4cce0',gold='#f7d68b';
+  const frame=panel=node('dialog',null,{position:'fixed',inset:'0',margin:'0',width:'100%',height:'100%',maxWidth:'none',maxHeight:'none',boxSizing:'border-box',border:'0',padding:'0',color:'#f4f5ff',background:'radial-gradient(ellipse at 12% 12%,#673d9266,transparent 48%),radial-gradient(ellipse at 90% 86%,#23599580,transparent 55%),radial-gradient(circle at 17px 23px,#fff 0 .7px,transparent 1.3px),linear-gradient(145deg,#0a1025,#201635 56%,#0b142b)',backgroundSize:'auto,auto,89px 83px,auto',font:'15px system-ui',overflow:'auto'});
+  frame.setAttribute('aria-label','Coach Mode league rules');
+  const shell=add(frame,'div',null,{maxWidth:'980px',minHeight:'100%',margin:'auto',padding:'clamp(12px,3vw,30px)',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:'16px'});
+  const header=add(shell,'header',null,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'});
+  function button(parent,text,fn,primary=false){
+   const b=add(parent,'button',text,{font:'inherit',fontWeight:'700',color:primary?'#191727':'#fff',background:primary?gold:'#252f4b',border:'2px solid '+(primary?'#fff2c6':'#bac9e3'),boxShadow:'0 3px 0 #080c19',padding:'10px 14px',cursor:'pointer',minHeight:'42px'});
+   b.type='button';b.addEventListener('click',fn);return b;
+  }
+  button(header,'← BACK',close);
+  const title=add(header,'div',null,{flex:'1',minWidth:'150px'});
+  add(title,'div','COACH MODE / SETTINGS',{fontSize:'11px',letterSpacing:'2px',color:gold,fontWeight:'700'});
+  add(title,'h1','LEAGUE RULES',{fontFamily:pixel,fontSize:'clamp(17px,3vw,27px)',margin:'7px 0 0'});
+  add(header,'span',String(year(root.RBC27CoachMode?.saved?.()?.side==='nfl'?'nfl':'college'))+' SEASON',{fontFamily:pixel,fontSize:'12px',color:gold});
+  const nav=add(shell,'nav',null,{display:'flex',flexWrap:'wrap',gap:'8px',borderBottom:'1px solid #536180',paddingBottom:'10px'});
+  const content=add(shell,'main',null,{display:'grid',gap:'14px'});
+  const status=add(shell,'p','',{color:gold,margin:'0',fontSize:'13px',minHeight:'1em'});
+  status.setAttribute('role','status');
+  const tabs=[];
+  function section(title,detail){
+   const p=add(content,'section',null,{background:'#10192bd9',border:'1px solid #697a9b',borderLeft:'4px solid #b8a1ed',padding:'16px',minWidth:'0'});
+   add(p,'h2',title,{fontFamily:pixel,fontSize:'15px',margin:'0 0 12px',color:'#f4f5ff'});
+   if(detail)add(p,'p',detail,{color:muted,fontSize:'13px',margin:'0 0 12px',lineHeight:'1.5'});return p;
+  }
+  function select(parent,label,options,value){
+   const l=add(parent,'label',label,{display:'block',fontWeight:'600',margin:'10px 0',fontSize:'13px'});
+   const e=add(l,'select',null,{display:'block',boxSizing:'border-box',width:'100%',minHeight:'42px',marginTop:'6px',padding:'8px',background:'#202c48',color:'#fff',border:'1px solid #9aabd0',font:'inherit'});
+   for(const [v,t] of options){const o=add(e,'option',t);o.value=v;}e.value=String(value??'');return e;
+  }
+  function grid(parent){return add(parent,'div',null,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,230px),1fr))',gap:'12px'});}
+  function overview(){
+   const c=timeline(year('college')).college,n=timeline(year('nfl')).nfl;
+   const p=section('ERA OVERVIEW','Historical reference values only. These do not change the native schedule, playoff, recruiting or NIL systems yet.');
+   const g=grid(p);
+   for(const [name,desc] of [['COLLEGE • '+year('college'),c.postseason+' / '+c.fcsPlayoff+'-team FCS playoff / NIL '+(c.nil?'era':'not yet allowed')],['NFL • '+year('nfl'),n.games+' games / '+n.playoffs+' playoff teams']]){
+    const tile=add(g,'div',null,{padding:'12px',border:'1px solid #536180',background:'#1a2540'});
+    add(tile,'strong',name,{color:gold,fontSize:'13px'});add(tile,'p',desc,{margin:'8px 0 0',lineHeight:'1.5'});
+   }
+   section('AVAILABLE CONTROLS','NFL overtime rules are functional. Custom conference moves use the existing offseason scheduler where available. Historical alignment presets and automatic yearly changes beyond NFL overtime are not implemented yet.');
+  }
+  function rules(){
+   const current=state(),p=section('RULES MODE','Changes apply to future NFL overtime periods, not games already underway.');
+   const mode=select(p,'Rule policy',[['native','Native game rules'],['yearly','Yearly changes — NFL overtime only'],['custom','Custom rules']],current.mode);
+   const g=grid(p),poss=[['sudden','Sudden death'],['modified','Opening TD wins'],['both','Both teams possess']];
+   const mins=Array.from({length:15},(_,i)=>[String(i+1),(i+1)+' minutes']);
+   const reg=select(g,'Regular-season overtime',mins,current.custom.regularOT),post=select(g,'Playoff overtime',mins,current.custom.postseasonOT);
+   const rp=select(g,'Regular-season possession',poss,current.custom.regularPossession),pp=select(g,'Playoff possession',poss,current.custom.postseasonPossession);
+   function refresh(){for(const e of [reg,post,rp,pp])e.disabled=mode.value!=='custom';}mode.addEventListener('change',refresh);refresh();
+   button(p,'APPLY RULES',()=>{
+    const ok=set({version:1,mode:mode.value,custom:{regularOT:Number(reg.value),postseasonOT:Number(post.value),regularPossession:rp.value,postseasonPossession:pp.value}});
+    status.textContent=ok?'Rule settings applied to this save.':'Rules could not be applied outside Coach Mode.';
+   },true);
+  }
+  function conferences(){
+   const choices=root.RBC27Realignment?.manualChoices?.();
+   const p=section('CONFERENCE REALIGNMENT','Browse current membership and queue a school move for the next offseason. This is not a historical alignment preset.');
+   if(!choices?.teams?.length||!choices?.conferences?.length){add(p,'p','Conference moves are unavailable in this save.');return;}
+   const sorted=choices.teams.slice().sort((a,b)=>a.name.localeCompare(b.name));
+   const confs=choices.conferences.slice().sort((a,b)=>a.name.localeCompare(b.name));
+   const name=id=>confs.find(c=>c.id===id)?.name||'Conference '+id;
+   const filter=select(p,'Browse conference',[['all','All conferences'],...confs.map(c=>[c.id,c.name])],'all');
+   const search=add(p,'input',null,{boxSizing:'border-box',width:'100%',padding:'10px',background:'#202c48',color:'white',border:'1px solid #9aabd0',font:'inherit'});
+   search.type='search';search.placeholder='Search school';search.setAttribute('aria-label','Search schools');
+   const team=select(p,'School',[],''),dest=select(p,'Destination',confs.map(c=>[c.id,c.name]),confs[0].id);
+   const info=add(p,'p','',{color:muted,lineHeight:'1.5'});
+   const actions=add(p,'div',null,{display:'flex',flexWrap:'wrap',gap:'8px'});
+   const queue=button(actions,'QUEUE MOVE',()=>{
+    if(state().mode!=='custom'){status.textContent='Apply Custom Rules on the Rules tab first.';return;}
+    const t=sorted.find(x=>x.id===Number(team.value));if(!t)return;
+    const r=root.RBC27Realignment.manualMove(t.id,Number(dest.value));
+    if(r.ok){t.pending={to:Number(dest.value),season:r.season,manual:true};details();status.textContent='Move queued for the next offseason.';}
+    else status.textContent=r.reason||'Move rejected by scheduler.';
+   },true);
+   const undo=button(actions,'CANCEL MOVE',()=>{
+    const t=sorted.find(x=>x.id===Number(team.value));if(!t)return;
+    if(root.RBC27Realignment.manualCancel(t.id)){t.pending=null;details();status.textContent='Queued move canceled.';}
+    else status.textContent='No custom move to cancel, or Custom Rules is not active.';
+   });
+   function details(){
+    const t=sorted.find(x=>x.id===Number(team.value));
+    queue.disabled=!t||state().mode!=='custom';undo.disabled=!t?.pending?.manual||state().mode!=='custom';
+    info.textContent=t?t.name+' • '+name(t.conference)+(t.pending?' • queued: '+name(t.pending.to):''):'No matching schools.';
+    if(t?.pending)dest.value=String(t.pending.to);
+   }
+   function populate(){
+    const old=team.value,query=search.value.trim().toLowerCase();
+    const matching=sorted.filter(t=>(filter.value==='all'||t.conference===Number(filter.value))&&t.name.toLowerCase().includes(query));
+    team.replaceChildren();for(const t of matching){const o=add(team,'option',t.name);o.value=String(t.id);}
+    if(matching.some(t=>String(t.id)===old))team.value=old;details();
+   }
+   filter.addEventListener('change',populate);search.addEventListener('input',populate);team.addEventListener('change',details);populate();
+   if(state().mode!=='custom')add(p,'p','Enable Custom Rules on the Rules tab to queue moves.',{color:gold,fontSize:'13px'});
+  }
+  const pages=[['ERA',overview],['RULES',rules],['CONFERENCES',conferences]];
+  function show(index){
+   content.replaceChildren();status.textContent='';
+   tabs.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.style.background=i===index?gold:'#252f4b';b.style.color=i===index?'#191727':'#fff';});
+   pages[index][1]();
+  }
+  pages.forEach(([label],i)=>tabs.push(button(nav,label,()=>show(i))));show(0);
+  frame.addEventListener('cancel',e=>{e.preventDefault();close();});
+  frame.addEventListener('close',()=>{if(panel===frame)close();});
+  for(const type of ['keydown','keyup','keypress'])frame.addEventListener(type,e=>e.stopPropagation());
+  doc.body.appendChild(frame);
+  try{frame.showModal();}catch(_){close();return false;}
+  timer=root.setInterval(()=>{if(!canOpen())close();},250);
+  return true;
+ }
+ root.RBUDynastyRules={timeline,year,state,set,active,nflOT,canOpen,open,close};
 })(window);
