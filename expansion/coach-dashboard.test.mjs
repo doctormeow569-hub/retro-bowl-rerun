@@ -33,7 +33,7 @@ test('dashboard stays hidden during loading, overlays and modal dialogs, then re
  const loading=document.createElement('div');loading.id='rbu-boot';document.body.appendChild(loading);
  nav.update();assert.equal(nodes.has('rbe-coach-dashboard'),false);
  loading.hidden=true;nav.update();const strip=nodes.get('rbe-coach-dashboard');assert.ok(strip&&!strip.hidden);
- assert.equal(strip.style.top,'73px');assert.equal(strip.style.left,'500px');assert.equal(strip.children.length,4);
+ assert.equal(strip.style.top,'115px');assert.equal(strip.style.left,'500px');assert.equal(strip.style.height,'22px');assert.equal(strip.children.length,4);
  const buttons=strip.children.filter(e=>e.tag==='button');assert.deepEqual(buttons.map(e=>e.attrs['aria-label']),['LEAGUE RULES','RECRUITING CENTRAL','CAMPUS VIEW']);
  buttons[1].events.click();assert.deepEqual(x.calls,['recruiting']);assert.equal(strip.hidden,true);
  x.modal(true);nav.update();assert.equal(strip.hidden,true);x.modal(false);nav.update();assert.equal(strip.hidden,false);

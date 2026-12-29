@@ -44,13 +44,13 @@
   const css=doc.createElement('style');css.id='rbe-coach-dashboard-css';css.textContent=`
 #rbe-coach-dashboard{position:fixed;z-index:30;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,12px);transform:translateX(-50%);pointer-events:none;box-sizing:border-box;font-family:RBUBoot,monospace}
 #rbe-coach-dashboard[hidden]{display:none!important}
-#rbe-coach-dashboard button{pointer-events:auto;flex:0 1 auto;min-width:0;max-width:33%;min-height:24px;height:100%;padding:2px clamp(7px,1.3vw,20px);font:clamp(8px,1.0vw,15px) RBUBoot,monospace!important;line-height:1.15;white-space:nowrap;border:2px solid #f3eefc;border-radius:0!important;background:#19152de8;color:#fff;box-shadow:inset 2px 2px #74688d,inset -2px -2px #080916,0 2px #090916;cursor:pointer;touch-action:manipulation}
+#rbe-coach-dashboard button{pointer-events:auto;flex:0 1 auto;min-width:0;max-width:33%;min-height:0;height:100%;box-sizing:border-box;padding:0 clamp(5px,1vw,14px);font:var(--coach-font,11px) RBUBoot,monospace!important;line-height:1.15;white-space:nowrap;border:2px solid #f3eefc;border-radius:0!important;background:#19152de8;color:#fff;box-shadow:inset 2px 2px #74688d,inset -2px -2px #080916,0 2px #090916;cursor:pointer;touch-action:manipulation}
 #rbe-coach-dashboard button:hover,#rbe-coach-dashboard button:focus-visible{background:#493461;color:#ffdc8a;outline:2px solid #ffdc8a;outline-offset:1px}
 #rbe-coach-dashboard button:active{transform:translateY(1px)}
 #rbe-coach-dashboard .coach-short{display:none}
 #rbe-coach-dashboard .coach-status{position:absolute;top:100%;padding:5px;background:#17152e;color:#ffdc8a;font-size:10px;white-space:normal;text-align:center;pointer-events:none}
 #rbe-coach-dashboard .coach-status:empty{display:none}
-@media(max-width:760px){#rbe-coach-dashboard .coach-full{display:none}#rbe-coach-dashboard .coach-short{display:inline}#rbe-coach-dashboard button{padding:2px 6px}}
+@media(max-width:1050px){#rbe-coach-dashboard .coach-full{display:none}#rbe-coach-dashboard .coach-short{display:inline}#rbe-coach-dashboard button{padding:2px 6px}}
 `;doc.head.appendChild(css);
   strip=doc.createElement('nav');strip.id='rbe-coach-dashboard';strip.hidden=true;strip.setAttribute('aria-label','Coach Mode tools');
   for(const event of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown','keyup'])strip.addEventListener(event,e=>e.stopPropagation());
@@ -80,9 +80,10 @@
   if(!strip)install();
   render(items,side);
   strip.style.left=(rect.left+rect.width/2)+'px';
-  strip.style.top=(rect.top+Math.max(3,rect.height*.006))+'px';
+  strip.style.top=(rect.top+rect.height*.09)+'px';
   strip.style.width=Math.floor(Math.min(rect.width*.69,720))+'px';
-  strip.style.height=Math.floor(Math.max(24,Math.min(38,rect.height*.045)))+'px';
+  strip.style.height=Math.floor(Math.min(38,rect.height*.045))+'px';
+  strip.style['--coach-font']=Math.floor(Math.max(7,Math.min(14,rect.height*.017)))+'px';
   strip.hidden=false;
  }
  root.RBECoachDashboard={coachSide,activeSide,tools,update};
