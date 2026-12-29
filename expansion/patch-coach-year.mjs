@@ -7,10 +7,15 @@ function replace(old,value){if(s.split(old).length!==2)throw Error('Coach year p
 replace("role: '', club: Math.floor(Math.random() * 32), go: go","role: '', year: 2026, club: Math.floor(Math.random() * 32), go: go");
 replace("    h += lines(pick.side === 'nfl' ? 'COLLEGE KEEPS PLAYING BEHIND YOU AND FEEDS YOUR DRAFT.|JOBS ON BOTH SIDES OPEN UP EVERY OFFSEASON.' :\n      'THE NFL KEEPS PLAYING BEHIND YOU AND DRAFTS YOUR PLAYERS.|JOBS ON BOTH SIDES OPEN UP EVERY OFFSEASON.', 28, 184, 424, true);",`    h += '<label style="' + at(28, 180, 150, 15) + ';font-size:' + gp(8) + '">CHOOSE YEAR</label>';
     h += '<select aria-label="Choose coaching start year" data-rbu-year style="' + at(180, 177, 110, 22) + ';box-sizing:border-box;font:inherit;background:#182638;color:white;border:1px solid #ddd">' +
-      Array.from({length:29},function(_,i){var y=2026-i;return '<option value="'+y+'"'+(pick.year===y?' selected':'')+'>'+y+'</option>';}).join('')+'</select>';
-    var era=root.RBUCoachEras?.profile(pick.year);
-    h += lines(pick.year===2026?'CURRENT ROSTERS AVAILABLE':pick.side==='nfl'?'HISTORICAL NFL DATA NOT READY':(era?.postseason||'HISTORICAL')+' / '+(era?.nilEra?'NIL ERA':'PRE-NIL')+' / DATA NOT READY', 28, 205, 424, true);`);
-replace("available(pick.side, pick.role) ? '' : 'rbc-ui-off');","available(pick.side, pick.role) && pick.year===2026 ? '' : 'rbc-ui-off');");
+      [2026,...(pick.side==='college'?(root.RBUCoachRosterPreview?.years()||[]):[])].map(function(y){return '<option value="'+y+'"'+(pick.year===y?' selected':'')+'>'+y+(y===2026?' CURRENT':' ROSTER PREVIEW')+'</option>';}).join('')+'</select>';
+    var coverage=root.RBUCoachRosterPreview?.count(pick.year)||0;
+    h += lines(pick.year===2026?'CURRENT ROSTERS AVAILABLE':coverage+' IMPORTED TEAMS / MODERN RULES / MISSING TEAMS USE DEFAULT ROSTERS', 28, 205, 424, true);`);
+replace("available(pick.side, pick.role) ? '' : 'rbc-ui-off');","available(pick.side, pick.role) && (pick.year===2026 || (pick.side==='college' && root.RBUCoachRosterPreview?.years().includes(pick.year))) ? '' : 'rbc-ui-off');");
 replace("      page.addEventListener('click', function (e) {","      page.addEventListener('change', function(e){if(pick && e.target.matches('[data-rbu-year]')){pick.year=Number(e.target.value);render();page.querySelector('[data-rbu-year]')?.focus();}});\n      page.addEventListener('click', function (e) {");
-replace("        if (act === 'go') {","        if (act === 'go') {\n          if(pick.year!==2026)return;");
+replace("        if (act === 'go') {","        if (act === 'go') {\n          if(pick.year!==2026 && (pick.side!=='college'||!root.RBUCoachRosterPreview?.years().includes(pick.year)))return;");
+replace("if (act === 'side') { pick.side = v; if (!available(v, pick.role)) pick.role = ''; }","if (act === 'side') { pick.side = v; if(v==='nfl')pick.year=2026; if (!available(v, pick.role)) pick.role = ''; }");
+replace("keep({slot: p.slot, side: p.side, role: p.role, club: p.club});","keep({slot: p.slot, side: p.side, role: p.role, club: p.club, year:p.year});");
+replace("saved = {side: p.side, role: p.role};","saved = {side: p.side, role: p.role, year:p.side==='college'&&root.RBUCoachRosterPreview?.years().includes(p.year)?p.year:2026};");
+replace("if (v && SIDES[v.side]) saved = {side: v.side, role: ROLES[v.role] ? v.role : ''};","if (v && SIDES[v.side]) saved = {side: v.side, role: ROLES[v.role] ? v.role : '', year:Number.isInteger(v.year)&&v.year>=2009&&v.year<=2026?v.year:2026};");
+replace("saved: function () { return saved ? {side: saved.side, role: saved.role} : null; }","historicalYear: function () { var p=pending();return p&&p.side==='college'?(p.year||2026):saved&&saved.side==='college'?(saved.year||2026):2026; },\n    saved: function () { return saved ? {side: saved.side, role: saved.role,year:saved.year||2026} : null; }");
 writeFileSync(path,s);

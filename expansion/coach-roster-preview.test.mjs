@@ -1,0 +1,40 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {join} from 'node:path';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const dir=process.env.RBU_GAME_DIR;
+function context(){
+ const root={global:{},RBC27:{online:()=>false},ds_map_find_value:(m,k)=>m[k],RBC27CoachMode:{historicalYear:()=>2025}};
+ for(const f of ['historical-rosters.js','historical-exhibition.js','imported-rosters.js','coach-roster-preview.js'])runInNewContext(readFileSync(new URL('./'+f,import.meta.url),'utf8'),{window:root});
+ const slots=root.RBUHistoricalExhibition.slots;
+ const rows=slots.map((_,i)=>['real:'+i,'Player','Number'+i,20]);
+ root.RBUImportedRosterIndex=Object.fromEntries(Array.from({length:100},(_,i)=>[1000+i,[[2025,'School '+i,'cfbd',rows]]]));
+ return root;
+}
+test('preview only uses supported source year and native first-season roster generation',()=>{
+ const root=context(),a=root.RBUCoachRosterPreview;
+ assert.deepEqual(Array.from(a.years()),[2025]);assert.equal(a.count(2025),100);
+ const p=a.rosterFor({}, {uid:1000},1);assert.equal(p.length,24);
+ assert.equal(a.rosterFor({}, {uid:999},1),null);
+ assert.equal(a.rosterFor({}, {uid:1000},2),null);
+ root.global.gmlexhibition=true;assert.equal(a.rosterFor({}, {uid:1000},1),null);root.global.gmlexhibition=false;
+ root.RBC27CoachMode.historicalYear=()=>2026;assert.equal(a.rosterFor({}, {uid:1000},1),null);
+ const native={id:'native-1',pos:p[0].pos,xp:7,stats:{}};a.apply(native,p[0]);
+ assert.equal(native.id,'native-1');assert.equal(native.name,'Player Number0');assert.equal(native.xp,7);
+ assert.equal(native.rb_historical_source_id,'real:0');
+});
+test('patched native dynasty generator persists real opening names without replacing saved rosters',{skip:!dir},()=>{
+ const root=context();
+ const native=readFileSync(join(dir,'js','pe0e54eff250a5d42da8022798f1ddd9adffde582fcc2f844d3fb23cce2d2032d.js'),'utf8');
+ const begin=native.indexOf('  function historicalCoachOpening('),end=native.indexOf('  // Use the same generated opening athletes',begin);
+ assert.ok(begin>=0&&end>begin);
+ let serial=0,defaultCalls=0;
+ const ctx={root,baseSlots:root.RBUHistoricalExhibition.slots,rb_dynasty_make_player:(_t,pos)=>({id:'native-'+(++serial),pos}),rb_nil_market_value_for_player:()=>0,rb_dynasty_from_team:t=>t.saved,rb_dynasty_save_roster:(t,r)=>{t.saved=JSON.parse(JSON.stringify(r))},ds_map_set:(t,k,v)=>t[k]=v,openingRoster:()=>{defaultCalls++;return [{id:'default'}]}};
+ runInNewContext(native.slice(begin,end),ctx);
+ const t={uid:1000};
+ const players=root.rb_dynasty_generate_roster({},t,1);
+ assert.equal(players[0].name,'Player Number0');assert.equal(players.length,24);assert.equal(new Set(players.map(p=>p.id)).size,24);
+ t.saved[0].name='User changed';assert.equal(root.rb_dynasty_generate_roster({},t,2)[0].name,'User changed');
+ assert.equal(root.rb_dynasty_generate_roster({}, {uid:999},1)[0].id,'default');assert.equal(defaultCalls,1);
+});
