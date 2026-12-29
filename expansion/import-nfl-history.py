@@ -35,6 +35,17 @@ def download(year):
         except Exception:
             if i==2:raise
             time.sleep(i+1)
+# Prefer moment participants only when present in the actual weekly club pool.
+MOMENT_PLAYERS={
+    (2007,"NYG"):{"Eli Manning","Plaxico Burress","David Tyree","Amani Toomer","Brandon Jacobs"},
+    (2007,"NE"):{"Tom Brady","Randy Moss","Wes Welker"},
+    (2017,"MIN"):{"Case Keenum","Stefon Diggs","Adam Thielen"},
+    (2017,"NO"):{"Drew Brees","Michael Thomas","Alvin Kamara"},
+    (2016,"NE"):{"Tom Brady","Julian Edelman","Danny Amendola","James White"},
+    (2016,"ATL"):{"Matt Ryan","Julio Jones"},
+    (2014,"SEA"):{"Russell Wilson","Marshawn Lynch","Jermaine Kearse"},
+    (2014,"GB"):{"Aaron Rodgers","Jordy Nelson"},
+}
 def convert(rows,year):
     # Weekly roster rows for this season only. No season-long roster mixing.
     by_week=defaultdict(lambda: defaultdict(dict))
@@ -84,7 +95,7 @@ def convert(rows,year):
                 if ident in banned[club] or len(week_identity_clubs[week][ident])!=1 or p["role"] not in H.POSITIONS:continue
                 # Prefer active players in that week's roster listing.
                 active=int(p["status"]=="ACT")
-                pool[ident]=[ident,p["first"],p["last"],p["role"],p["age"] or 25,active,0]
+                pool[ident]=[ident,p["first"],p["last"],p["role"],p["age"] or 25,active+2*int(p["name"] in MOMENT_PLAYERS.get((year,club),())),0]
             chosen=H.lineup(pool)
             if chosen is not None:return week,chosen
         return None,None
@@ -126,6 +137,7 @@ def convert(rows,year):
         opening.append([[id,rows[id]["name"],rows[id]["last"],age] for id,first,last,age in chosen])
     return output,opening,weeks
 def main():
+    partial={}
     p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--start",type=int,default=2025);p.add_argument("--end",type=int,default=2002);a=p.parse_args()
     if not 2002<=a.end<=a.start<=2026:p.error("Supported weekly roster seasons: 2002-2026")
     a.output.mkdir(parents=True,exist_ok=True);index={};coverage={};errors={};week_manifest={}
@@ -141,7 +153,9 @@ def main():
             week_manifest[str(y)]={club:(weeks.get(club) if opening[i] is not None else None) for i,club in enumerate(CLUBS)}
             (a.output/("nfl-rosters-"+str(y)+".json")).write_text(json.dumps({"season":y,"source":BASE+str(y)+".csv.gz","snapshot":"earliest complete regular-season week per club","rosterWeekByClub":week_manifest[str(y)],"clubs":all_players},ensure_ascii=True,separators=(",",":")),encoding="utf-8")
             if covered==len(CLUBS):index[str(y)]=opening
+            elif covered:partial[str(y)]=opening
     if not coverage:raise SystemExit("No NFL roster source was accessible: "+json.dumps(errors)[:800])
+    (a.output/"expansion-nfl-partial.js").write_text("window.RBENFLPartial="+json.dumps(partial,separators=(",",":"))+";\n",encoding="utf-8")
     (a.output/"expansion-nfl-roster-index.js").write_text("window.RBUNFLRosterIndex="+json.dumps(index,ensure_ascii=True,separators=(",",":"))+";\n",encoding="utf-8")
     (a.output/"nfl-historical-coverage.json").write_text(json.dumps({"source":"nflverse weekly rosters; earliest complete regular-season week per club","coverage":coverage,"rosterWeekByClub":week_manifest,"errors":errors,"selectableYears":sorted(index,key=int)},indent=2),encoding="utf-8")
     print("NFL historical roster coverage:",json.dumps(coverage,sort_keys=True),"selectable years:",sorted(index,key=int),"errors:",errors)
