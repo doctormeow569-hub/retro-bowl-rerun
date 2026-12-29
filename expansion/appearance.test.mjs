@@ -99,3 +99,24 @@ test('imported college packs reuse the registry and stable IDs',()=>{
  assert.equal(edited.players[0].skin,2);assert.equal(edited.players[0].face_x,7);assert.equal(edited.players[0].face_y,2);
  assert.ok(base.length>0);
 });
+
+test('historical quarterbacks with a documented appearance retain the correct native tone',()=>{
+ const {root}=load(['appearance.js','nfl-history.js','historical-exhibition.js']);
+ const a=root.RBUAppearance;
+ const tone=a.historicalSkin('Eli Manning','QB',2007);
+ assert.equal(tone,2);
+ assert.equal(a.historicalSkin('Eli Manning','QB',2026),undefined);
+ assert.equal(a.historicalSkin('Eli Manning','WR',2007),undefined);
+ const teams=Array.from({length:32},(_,t)=>team('nfl-2007-'+t));
+ teams[17][0]=['eli-identity','Eli Manning','Manning',26];
+ teams[2][0]=['brady-identity','Tom Brady','Brady',30];
+ root.RBUNFLRosterIndex={2007:teams};
+ const rosters=root.RBUNFLHistory.opening(2007);
+ assert.equal(rosters[17][0].skin,2);
+ assert.equal(rosters[2][0].skin,2);
+ assert.equal(rosters[17][0].appearanceQuality,'approximate');
+ const pack={version:1,year:2007,teamUid:900017,teamName:'Giants',coverage:'historical',players:slots.map((pos,i)=>({id:'nyg07-'+i,first:i===0?'Eli':'Player'+i,last:i===0?'Manning':'Name'+i,age:26,pos,origin:'historical',source:'https://example.org/roster',ratings:{speed:5,strength:5,skill:5,stamina:5},...(i===0?{portrait:0}:{})}))};
+ const lineup=root.RBUHistoricalExhibition.validate(pack);
+ assert.equal(lineup.players[0].skin,2);
+ assert.equal(new Set(lineup.players.map(p=>[p.skin,p.face_y,p.face_x].join(':'))).size,24);
+});
