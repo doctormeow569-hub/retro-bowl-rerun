@@ -16,7 +16,11 @@
   pistol:{name:'Pistol',run:.06,pass:-.03,option:.06},
   'run-and-shoot':{name:'Run and Shoot',run:-.12,pass:.18,deep:.07},
   rpo:{name:'RPO Heavy',run:-.02,pass:.10,playAction:.08},
-  balanced:{name:'Balanced',run:-.02,pass:0}
+  balanced:{name:'Balanced',run:-.02,pass:0},
+  shotgun:{name:'Shotgun',run:-.06,pass:.10,deep:.04},
+  wildcat:{name:'Wildcat',run:.24,pass:-.24,option:.10},
+  'goal-line':{name:'Goal Line',run:.30,pass:-.28,playAction:.02},
+  'read-option':{name:'Read Option',run:.16,pass:-.12,option:.14}
  };
  const defensive={
   '4-3':{name:'4-3',pressure:0,coverage:'cover3',front:'4-3'},
@@ -26,7 +30,10 @@
   multiple:{name:'Multiple Defense',pressure:.03,coverage:'cover1',front:'multiple'},
   'aggressive-blitz':{name:'Aggressive Blitz',pressure:.14,coverage:'man',front:'blitz'},
   'tampa-2':{name:'Tampa 2',pressure:-.01,coverage:'cover2',front:'4-3'},
-  'bend-dont-break':{name:'Bend But Don\'t Break',pressure:-.10,coverage:'cover4',front:'4-3'}
+  'bend-dont-break':{name:'Bend But Don\'t Break',pressure:-.10,coverage:'cover4',front:'4-3'},
+  nickel:{name:'Nickel',pressure:.05,coverage:'cover1',front:'4-2-5'},
+  dime:{name:'Dime',pressure:.06,coverage:'cover2',front:'3-3-5'},
+  'goal-line':{name:'Goal Line Defense',pressure:-.05,coverage:'man',front:'goal-line'}
  };
  const offensiveAlias={'run-heavy':'power-run',option:'triple-option'};
  const defensiveAlias={base:'4-3',man:'aggressive-blitz',cover1:'multiple',cover2:'tampa-2',cover3:'4-3',cover4:'bend-dont-break',blitz:'aggressive-blitz',prevent:'bend-dont-break'};
