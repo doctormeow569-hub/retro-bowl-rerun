@@ -33,7 +33,7 @@ test('every coaching philosophy is selectable and legacy saved values still work
  const off=api.offensive.map(x=>x.id),def=api.defensive.map(x=>x.id);
  for(const id of ['air-raid','spread','west-coast','pro-style','triple-option','power-run','pistol','run-and-shoot','rpo','balanced'])assert.ok(off.includes(id),id);
  for(const id of ['4-3','3-4','4-2-5','3-3-5','multiple','aggressive-blitz','tampa-2','bend-dont-break'])assert.ok(def.includes(id),id);
- assert.equal(off.length,10);assert.equal(def.length,8);
+ assert.equal(off.length,14);assert.equal(def.length,11);
  assert.equal(api.setOffense('run-heavy'),true);assert.equal(api.get().offense,'power-run');
  assert.equal(api.setDefense('prevent'),true);assert.equal(api.get().defense,'bend-dont-break');
  assert.equal(api.setDefense('tampa-2'),true);assert.equal(api.situation(null,3,8).coverage,'cover2');
