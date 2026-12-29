@@ -48,6 +48,14 @@ Updated: 2026-12-29
 - Recruiting 2.0: Partially Functional
 - Draft War Room: Partially Functional
 
+## CFP Rankings Reveal
+- CFP Rankings Reveal Show: Not Started
+- Selection Sunday: Not Started
+- Selection Committee Intelligence: Not Started
+- Historical BCS/CFP Formats: Not Started
+- Custom Playoff Sizes: Not Started
+- Playoff Probability Projections: Not Started
+
 ## Status Legend
 - Not Started
 - In Development
