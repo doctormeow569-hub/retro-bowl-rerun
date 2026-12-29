@@ -70,6 +70,28 @@ Updated: 2026-12-29
 - Championship Media Week: Not Started
 - Championship Celebrations: Not Started
 
+## Football Television & Special Events
+- College GameDay: Not Started
+- College Football Final: Not Started
+- Heisman Ceremony: Not Started
+- College Football Awards Show: Not Started
+- National Signing Day Live: Not Started
+- Transfer Portal Special: Not Started
+- NFL Draft Live: Not Started
+- NFL Combine Coverage: Not Started
+- NFL Honors: Not Started
+- NFL Playoff Picture Show: Not Started
+- Championship Media Week: Not Started
+- Championship Celebrations: Not Started
+- Schedule Release Show: Not Started
+- Breaking News Network: Not Started
+- Sports Debate Shows: Not Started
+- Documentary and Legacy Specials: Not Started
+- Television Network Hub: Not Started
+- Historical Television Evolution: Not Started
+- Interactive Presentation Controls: Not Started
+- Television Event Engine: Not Started
+
 ## Status Legend
 - Not Started
 - In Development
