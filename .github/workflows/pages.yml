@@ -67,6 +67,13 @@ jobs:
           node --check site/retro-bowl-ultimate/game/js/p9a0289798ef882515d346a1879af006db8bb28842b11994b0e8d2028eeef5aef.js
           node expansion/patch-historical-exhibition.mjs site/retro-bowl-ultimate/game
           node expansion/patch-coach-roster-preview.mjs site/retro-bowl-ultimate/game
+          node expansion/patch-historical-nfl.mjs site/retro-bowl-ultimate/game
+          python3 expansion/import-nfl-history.py --output site/retro-bowl-ultimate/game/js
+          node --check expansion/nfl-history.js
+          node --check expansion/dynasty-rules.js
+          node --test expansion/dynasty-rules.test.mjs
+          cp expansion/nfl-history.js site/retro-bowl-ultimate/game/js/expansion-nfl-history.js
+          cp expansion/dynasty-rules.js site/retro-bowl-ultimate/game/js/expansion-dynasty-rules.js
           node --check expansion/coach-roster-preview.js
           RBU_GAME_DIR=site/retro-bowl-ultimate/game node --test expansion/coach-roster-preview.test.mjs
           cp expansion/coach-roster-preview.js site/retro-bowl-ultimate/game/js/expansion-coach-roster-preview.js
@@ -108,7 +115,7 @@ jobs:
           html = p.read_text(encoding="utf-8")
           if html.count("</body>") != 1:
               raise SystemExit("Unexpected game HTML: refusing to patch")
-          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script><script src="js/expansion-historical-rosters.js"></script><script src="js/expansion-imported-roster-index.js"></script><script src="js/expansion-imported-rosters.js"></script><script src="js/expansion-historical-exhibition.js"></script><script src="js/expansion-archive-1998.js"></script><script src="js/expansion-archive-1998-runtime.js"></script><script src="js/expansion-exhibition-year-ui.js"></script><script src="js/expansion-broadcast-presentation.js"></script><script src="js/expansion-stat-commentary.js"></script><script src="js/expansion-ncaa-stats.js"></script><script src="js/expansion-pregame.js"></script><script src="js/expansion-coach-eras.js"></script><script src="js/expansion-coach-roster-preview.js"></script><script src="js/expansion-broadcast-settings.js"></script><script src="js/expansion-asset-packs.js"></script><script src="js/expansion-playbook-system.js"></script><script src="js/expansion-stadium-atmosphere.js"></script><script src="js/expansion-galaxy-options.js"></script><script src="js/expansion-player-stat-strip.js"></script>\n</body>', 1)
+          html = html.replace("</body>", '<script src="js/expansion-classic-broadcast.js"></script><script src="js/expansion-historical-rosters.js"></script><script src="js/expansion-imported-roster-index.js"></script><script src="js/expansion-imported-rosters.js"></script><script src="js/expansion-historical-exhibition.js"></script><script src="js/expansion-archive-1998.js"></script><script src="js/expansion-archive-1998-runtime.js"></script><script src="js/expansion-exhibition-year-ui.js"></script><script src="js/expansion-broadcast-presentation.js"></script><script src="js/expansion-stat-commentary.js"></script><script src="js/expansion-ncaa-stats.js"></script><script src="js/expansion-pregame.js"></script><script src="js/expansion-coach-eras.js"></script><script src="js/expansion-coach-roster-preview.js"></script><script src="js/expansion-nfl-roster-index.js"></script><script src="js/expansion-nfl-history.js"></script><script src="js/expansion-dynasty-rules.js"></script><script src="js/expansion-broadcast-settings.js"></script><script src="js/expansion-asset-packs.js"></script><script src="js/expansion-playbook-system.js"></script><script src="js/expansion-stadium-atmosphere.js"></script><script src="js/expansion-galaxy-options.js"></script><script src="js/expansion-player-stat-strip.js"></script>\n</body>', 1)
           p.write_text(html, encoding="utf-8")
           PY
           cp expansion/host.html site/index.html

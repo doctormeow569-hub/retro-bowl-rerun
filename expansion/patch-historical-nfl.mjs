@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const base=process.argv[2];if(!base)throw Error('Game directory required');
+function patch(name,edits){const f=join(base,'js',name+'.js');let s=readFileSync(f,'utf8');for(const [a,b] of edits){if(s.split(a).length!==2)throw Error('Historical NFL/rules anchor changed: '+a.slice(0,100));s=s.replace(a,b);}writeFileSync(f,s);}
+patch('pb7bd4e3a3472db13b75d214aa17f53f420e711eb70e6bb3d8d9df99cff424289',[
+ ['function create(user,coach,seed,difficulty=2,face=0){','function create(user,coach,seed,difficulty=2,face=0,historicalYear=2026){'],
+ ["    check(opening,'Load NFL rosters first');\n    for(const team of opening){","    const historical=historicalYear!==2026?root.RBUNFLHistory?.opening(historicalYear):null;\n    if(historicalYear!==2026)check(historical,'Historical NFL roster unavailable');\n    check(historical||opening,'Load NFL rosters first');\n    if(historical)s.rbHistoricalStartYear=historicalYear;\n    for(const team of historical||opening){"]
+]);
+patch('p832948bb49b860bad2df2547dda42c88f6702c0d5739977782b68e41fda5b86c',[
+ ["state = pendingStart ? pendingStart.state : C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296));","state = pendingStart ? pendingStart.state : C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296),2,0,root.RBUNFLHistory?.years().includes(root.RBC27CoachMode?.historicalYear?.())?root.RBC27CoachMode.historicalYear():2026);"],
+ ["var league = C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296));","var league = C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296),2,0,root.RBC27CoachMode?.historicalYear?.()||2026);"],
+ ["showClubs(C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296)), onPick);","showClubs(C.create(C.SPECTATOR, 'NFL', Math.floor(Math.random() * 4294967296),2,0,root.RBC27CoachMode?.historicalYear?.()||2026), onPick);"]
+]);
+patch('pf83b70775fee40bd85b537af607c16b9ea764f64f63a446486e445b4fb3180c6',[
+ ["    var kicking = Math.random() < 0.5 ? 0 : 1;\n    c.rbNflOvertime = {playoff: playoff, minutes: minutes, period: 1,","    var rules = root.RBUDynastyRules?.nflOT(playoff);\n    if(rules)minutes=rules.minutes;\n    var kicking = Math.random() < 0.5 ? 0 : 1;\n    c.rbNflOvertime = {playoff: playoff, minutes: minutes, possessionRule:rules?.possession||'both', period: 1,"],
+ ["    return scorer !== offense || o.ended[1 - scorer];","    return o.possessionRule==='sudden'||o.possessionRule==='modified'||scorer !== offense || o.ended[1 - scorer];"],
+ ["        if (defensiveScore || (bothEnded(o) && leader(c) !== -1)) {","        if ((o.possessionRule==='sudden'&&leader(c)!==-1)||defensiveScore || (bothEnded(o) && leader(c) !== -1)) {"],
+ ["    return (o.ended[0] || o.drive === 0) && (o.ended[1] || o.drive === 1);","    return o.possessionRule==='sudden'||((o.ended[0] || o.drive === 0) && (o.ended[1] || o.drive === 1));"]
+]);
