@@ -105,7 +105,7 @@ function makeStorage(){
 
 test('college scenario team identities match the pinned native Teams_CO database', () => {
   const api = load({localStorage: makeStorage()});
-  const ids = {'Texas':64,'USC':134,'Boise State':115,'Oklahoma':61,'Notre Dame':99,'Alabama':138,'Auburn':140,'Appalachian State':152,'Michigan':71};
+  const ids = {'Texas':64,'USC':134,'Boise State':115,'Oklahoma':61,'Notre Dame':99,'Alabama':138,'Auburn':140,'Appalachian State':152,'Michigan':71,'Georgia':142};
   for (const sc of api.listCatalog().filter(s => s.sport === 'college')) {
     for (const team of [sc.teams.away, sc.teams.home]) {
       assert.equal(team.uid, ids[team.name], team.name);
@@ -165,6 +165,6 @@ test('moment setup from default exhibition to one-shot controller state',async()
   assert.equal(ui.beginMoment(c),true);assert.equal(ui.beginMoment(c),false);
   assert.equal(c.gmlstate,2);assert.equal(c.gmlpossession,master.gmlplayerteamindex);
   assert.ok(c.gmlminutes*60+c.gmlseconds>0);
-  if(scenario.teams.away.club==='NYG')assert.deepEqual([...c.gmlteam_score,c.gmlquarter,c.gmlminutes,c.gmlseconds,c.gmldown,c.gmlyards,c.gmlscrimmage],[10,14,4,2,39,1,10,-33]);
+  if(scenario.id==='nfl-super-bowl-xlii-giants-drive')assert.deepEqual([...c.gmlteam_score,c.gmlquarter,c.gmlminutes,c.gmlseconds,c.gmldown,c.gmlyards,c.gmlscrimmage],[10,14,4,2,39,1,10,-33]);
  }
 });

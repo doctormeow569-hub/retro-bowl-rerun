@@ -1,3 +1,8 @@
+## Historic Moments catalog expansion
+
+- Added 5 iconic moments to the catalog: Super Bowl XLII Helmet Catch, Super Bowl XLIX Malcolm Butler interception, 2021 AFC Divisional 13 Seconds, 2018 Rose Bowl Georgia comeback versus Oklahoma, and 2018 CFP National Championship Georgia versus Alabama. The catalog now has 14 entries.
+- All new entries are marked unverified where details are incomplete, matching the existing catalog policy.
+
 ## Practice Mode sandbox
 
 - Practice Mode now has a Free Play Sandbox button that launches exhibition without changing franchise records, stats or schedules.
