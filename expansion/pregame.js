@@ -94,13 +94,15 @@
  function historicFeature(players,school,year){
   if(year!=='all-time'&&(!Number.isInteger(year)||year<1900))return null;
   const names=new Map(players.map(p=>[normalize(name(p)),p]));
-  const matches=seasonStats.filter(r=>schoolKey(r[0])===schoolKey(school)&&names.has(normalize(r[1]))&&(year==='all-time'?r[6]===true:r[2]===year-1));
+  const matches=[...seasonStats,...(Array.isArray(root.RBUCollegeSeasonStats)?root.RBUCollegeSeasonStats:[])].filter(r=>schoolKey(r[0])===schoolKey(school)&&names.has(normalize(r[1]))&&(year==='all-time'?r[6]===true:r[2]===year-1));
   if(!matches.length)return null;
   // For a given school/year only compare verified on-roster players; prefer the
   // largest documented total production, not a QB who has no matching record.
   const value=r=>r[4].reduce((v,[key,n])=>v+(key.endsWith('YDS')?Number(n)*(key==='PASS YDS'?.45:1):key.endsWith('TD')?Number(n)*30:0),0);
   const row=matches.sort((a,b)=>value(b)-value(a))[0],p=names.get(normalize(row[1]));
-  const [schoolName,n,season,pos,fields,source,,priorSchool]=row;
+  const [schoolName,n,season,pos,allFields,source,,priorSchool]=row;
+  const preferred=pos==='QB'?['PASS YDS','PASS TD','INT','RUSH YDS','RUSH TD']:pos==='RB'?['RUSH YDS','CARRIES','RUSH TD','REC YDS','REC TD']:['WR','TE','RECEIVER'].includes(pos)?['CATCHES','REC YDS','REC TD']:['DB','DL','LB'].includes(pos)?['TACKLES','SACKS','DEF INT','TFL','PBU']:['GAMES','FG MADE','FG ATT','PUNTS','PUNT AVG'];
+  const ordered=preferred.map(k=>allFields.find(f=>f[0]===k)).filter(Boolean);const fields=(ordered.length?ordered:allFields).slice(0,5);
   return {n,appearance:appearance(p),fields:fields.map(f=>[...f]),position:pos,source,season,studioKey:season===2025&&schoolName==='Georgia'&&n==='Gunner Stockton'?'stockton-2025':season===2025&&schoolName==='Georgia Tech'&&n==='Malachi Hosley'?'hosley-2025':null,context:year==='all-time'?season+' CAREER HIGHLIGHT':season+' REAL SEASON'+(priorSchool?' • '+priorSchool.toUpperCase():''),speech:statStory(n,season,pos,fields,priorSchool||schoolName)+(priorSchool?' Those numbers came at '+priorSchool+'.':'')};
  }
  function selectFeature(players,options={}){

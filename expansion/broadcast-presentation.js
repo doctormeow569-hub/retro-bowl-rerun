@@ -16,7 +16,7 @@
   Object.assign(e.style,{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'8%',width:'min(78vw,640px)',zIndex:'2147482999',pointerEvents:'none',fontFamily:'RBUBoot,monospace',color:'white',textAlign:'center',boxSizing:'border-box',border:'2px solid white',boxShadow:'0 6px 18px #000b',padding:'10px',overflow:'hidden'});
   root.document.body.appendChild(e);return e;
  }
- function hide(){if(layer)layer.hidden=true;shownUntil=0;active=null;}
+ function hide(){restoreBugMotion();if(layer)layer.hidden=true;shownUntil=0;active=null;}
  function add(line,size,color){const d=root.document.createElement('div');d.textContent=line;Object.assign(d.style,{fontSize:size,color,letterSpacing:'.04em',margin:'5px 0',overflowWrap:'anywhere'});layer.appendChild(d);}
  const moves={rise:[{opacity:0,translate:'0 35px'},{opacity:1,translate:'0 0'}],slide:[{opacity:0,translate:'-100px 0'},{opacity:1,translate:'0 0'}],slash:[{opacity:0,clipPath:'polygon(0 0,0 0,0 100%,0 100%)'},{opacity:1,clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],split:[{opacity:0,scale:'.3 1'},{opacity:1,scale:'1 1'}],zoom:[{opacity:0,scale:'.7'},{opacity:1,scale:'1'}],wipe:[{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0)'}],slam:[{opacity:0,translate:'0 -45px'},{opacity:1,translate:'0 0'}]};
  function family(id){
@@ -133,7 +133,31 @@
   if(score){tag.style.color=accent;tag.style.borderLeft='2px solid #ffffff45';}
   return familyStyle.motion;
  }
+ // ESPN college touchdown: reserve a wing beside the live clock instead of
+ // stacking a detached banner above it. Native score data remains untouched.
+ let bugMotion=null;
+ function restoreBugMotion(){if(bugMotion){bugMotion.cancel?.();bugMotion=null;}}
+ function espnTouchdown(g,side,m,color,dock,id){
+  const bug=root.document?.querySelector?.('canvas#rbc-scorebug');
+  if(!root.RBCScorebug?.build||!bug?.animate||dock.width<300||!Number.isFinite(dock.top))return false;
+  if(root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return false;
+  restoreBugMotion();
+  const duration=3200, wing=Math.round(dock.width*.34),gap=5, shift=side===0?wing/2:-wing/2;
+  const left=side===0?dock.left:dock.left+dock.width-wing;
+  Object.assign(layer.style,{left:left+'px',top:dock.top+'px',bottom:'auto',width:(wing-gap)+'px',height:dock.height+'px',transform:'none',border:'0',borderRadius:'0',background:'linear-gradient(115deg,'+color+' 0 75%,#18191e 75%)',color:'#fff',fontFamily:'Arial Black, Arial, sans-serif',padding:'0',boxShadow:'none',overflow:'hidden'});
+  layer.setAttribute('data-event-package','espn-touchdown-wing');
+  const title=node('TOUCHDOWN',{fontSize:'clamp(12px,2vw,30px)',fontWeight:'900',fontStyle:'italic',letterSpacing:'-.04em',lineHeight:'1',whiteSpace:'nowrap'});
+  const detail=node([m.name!==m.team?m.name.toUpperCase():m.code,m.detail!=='TOUCHDOWN'?m.detail:''].filter(Boolean).join(' • '),{fontSize:'clamp(8px,1vw,13px)',fontWeight:'700',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});
+  const copy=node('',{height:'100%',display:'flex',flexDirection:'column',justifyContent:'center',padding:'0 6px',borderLeft:'4px solid #fff',overflow:'hidden'});
+  copy.appendChild(title);copy.appendChild(detail);layer.appendChild(copy);layer.hidden=false;
+  const pose='translateX('+shift+'px) scaleX(.66)';
+  bugMotion=bug.animate([{transform:'none',offset:0},{transform:pose,offset:.14},{transform:pose,offset:.85},{transform:'none',offset:1}],{duration,easing:'linear'});
+  const hidden=side===0?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
+  layer.animate?.([{clipPath:hidden,opacity:0,offset:0},{clipPath:'inset(0)',opacity:1,offset:.18},{clipPath:'inset(0)',opacity:1,offset:.85},{clipPath:hidden,opacity:0,offset:1}],{duration,easing:'linear'});
+  shownUntil=Date.now()+duration;active={id:++sequence,profile:id,kind:'td',side,points:6,until:shownUntil};return true;
+ }
  function collegeResult(kind,g,side,m,color,dock,id='espn'){
+  if(kind==='td'&&['espn','abc','sec-style'].includes(id)&&espnTouchdown(g,side,m,color,dock,id))return true;
   if(id==='cw'&&cwResult(kind,g,side,m,color,dock))return true;
   const routine=['out-of-bounds','incomplete','sack','first-down','turnover'].includes(kind);
   const points=({td:6,'field-goal':3,conversion:2,'extra-point':1,safety:2})[kind];
@@ -167,6 +191,7 @@
   return true;
  }
  function show(kind,g,profile,side,play){
+  restoreBugMotion();
   if(!layer)layer=create();
   const [label,bg,accent,motion]=profile,id=keys.find(k=>profiles[k]===profile)||'espn',f=family(id);
   layer.replaceChildren();Object.assign(layer.style,{left:'50%',transform:'translateX(-50%)',height:'auto',fontFamily:'RBUBoot,monospace',textAlign:'center',top:'auto',bottom:'10%',width:'min(88vw,700px)',borderRadius:'2px',padding:'0',background:'#0a111c',border:'2px solid '+accent});

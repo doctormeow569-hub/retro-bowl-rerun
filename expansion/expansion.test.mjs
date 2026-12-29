@@ -604,3 +604,13 @@ test('original broadcast renderer remains visible for native supported networks'
  root.RBUClassicBroadcast.setStyle('espn');ticks[0]();assert.equal(upstream.forced,'espn');assert.notEqual(native.style.opacity,'0');
  root.RBUClassicBroadcast.setStyle('native');ticks[0]();assert.equal(upstream.forced,'');assert.notEqual(native.style.opacity,'0');
 });
+
+test('imported NCAA season records are matched by school, name and year',()=>{
+ const player={fname:'Test',lname:'Runner',position:2};
+ const root={RBC27:{},ds_map_exists:(m,k)=>!!m&&Object.hasOwn(m,k),ds_map_find_value:(m,k)=>m[k],setInterval:()=>1,clearInterval(){},addEventListener(){},RBUCollegeSeasonStats:[['Example D3','Test Runner',2025,'RB',[['RUSH YDS',123],['RUSH TD',2]],'source',false]]};
+ runInNewContext(readFileSync(new URL('./pregame.js',import.meta.url),'utf8'),{window:root});
+ const a=root.RBUPregame;
+ assert.equal(a.historicFeature([player],'Example D3',2026).fields[0][1],123);
+ assert.equal(a.historicFeature([player],'Another school',2026),null);
+ assert.equal(a.historicFeature([player],'Example D3',2024),null);
+});
