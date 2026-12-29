@@ -41,8 +41,14 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
    let ok=false;
    try{
     const m=root.RBC27?.master?.();
-    if(m&&root.global&&typeof root.gml_Script_s_set_up_uniforms_training==='function'){root.global.gmlgamepractice=4;root.gml_Script_s_set_up_uniforms_training(m,m);root.room_goto(root.YYASSET_REF(0x03000011));ok=true;}
-   }catch(_){ok=false;}
+    if(!m)throw Error('No master instance');
+    if(!root.global)throw Error('No global');
+    if(typeof root.gml_Script_s_set_up_uniforms_training!=='function')throw Error('No training setup');
+    root.global.gmlgamepractice=4;
+    root.gml_Script_s_set_up_uniforms_training(m,m);
+    root.room_goto(root.YYASSET_REF(0x03000011));
+    ok=true;
+   }catch(e){ok=false;note.textContent='Practice room failed: '+String(e&&e.message?e.message:e);}
    if(!ok)ok=native(3);
    if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}}else{note.textContent='Practice room is not available right now.';}
   };row.appendChild(sandbox);
