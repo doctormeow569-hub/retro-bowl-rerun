@@ -30,8 +30,8 @@ test('world view is optional, off by default, and persists validated settings',(
 test('campus and city layouts, presets and editor operations are validated',()=>{
  const {W}=setup();
  assert.deepEqual(Array.from(W.presetNames().campus),['small-d2','traditional-fcs','modern-fbs','historic-college','elite-powerhouse','urban-university','rural-university']);
- assert.equal(W.presetNames().city.length,6); assert.equal(W.buildings().campus.length,4);assert.equal(W.buildings().city.length,18);assert.equal(W.registry().campus.length,19);assert.equal(W.registry().city.length,18);
- const campus=W.layout('campus');assert.equal(campus.buildings.length,4);const city=W.layout('city');assert.equal(city.buildings.length,18);for(const layout of [campus,city])for(const b of layout.buildings)assert.equal(W.canPlace(layout,b.id,b.x,b.y,b.w,b.h),true,b.id);
+ assert.equal(W.presetNames().city.length,6); assert.equal(W.buildings().campus.length,5);assert.equal(W.buildings().city.length,18);assert.equal(W.registry().campus.length,19);assert.equal(W.registry().city.length,18);
+ const campus=W.layout('campus');assert.equal(campus.buildings.length,5);const city=W.layout('city');assert.equal(city.buildings.length,18);for(const layout of [campus,city])for(const b of layout.buildings)assert.equal(W.canPlace(layout,b.id,b.x,b.y,b.w,b.h),true,b.id);
  assert.equal(W.canPlace(campus,'stadium',22,2,4,3),false);assert.equal(W.canPlace(campus,'stadium',35,8,3,3),true);assert.equal(W.canPlace(campus,'stadium',-1,0,4,3),false);
  assert.equal(W.moveBuilding('campus','media',2,3).ok,false);assert.equal(W.moveBuilding('campus','nope',0,0).ok,false);
  const move=W.moveBuilding('campus','media',34,8);assert.equal(move.ok,true);assert.equal(W.layout('campus').buildings.find(b=>b.id==='media').x,34);assert.equal(W.layout('campus').buildings.find(b=>b.id==='media').y,8);

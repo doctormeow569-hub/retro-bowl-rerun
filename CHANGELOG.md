@@ -1,3 +1,11 @@
+## Practice Mode foundation
+
+- Added `expansion/practice-mode.js` Practice Mode screen that launches the existing Retro Bowl exhibition engine. Exhibition games do not affect franchise records, stats or schedules.
+- Practice Field building is now interactive on Campus View.
+- Practice session count is tracked locally.
+- Custom down, distance, field position, score and time injection is not yet wired to the engine; documented as a limitation.
+- Linked Practice Mode from the Feature Hub.
+
 ## Campus View navigation fix and centralized building registry
 
 - Removed generic fallback routes that sent unrelated campus buildings to League Rules.

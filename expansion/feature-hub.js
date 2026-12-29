@@ -57,6 +57,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   ['COACH MODE','Run a college, high-school or NFL team. Choose a supported start year and coach role, then manage recruiting, team lineups, contracts and league rules.','DYNASTY / FRANCHISE',1],
   ['MY CAREER','Create your player, climb from high school through college and the pros, and tune progression in Career Settings.','PLAYER CAREER',2],
   ['EXHIBITION','Play a single matchup, with historical and all-time roster selection where data is available. No dynasty save required.','QUICK PLAY',3],
+  ['PRACTICE MODE','Practice with the existing exhibition engine. Exhibition games do not change franchise records, stats or schedules.','PRACTICE',null],
   ['HISTORIC MOMENTS','Explore famous matchups, scenario details and custom scenario records. Exact-start challenges are still under development.','SCENARIO ARCHIVE','moments'],
   ['CONTINUE','Return to your coaching or player saves using the save-slot menus.','YOUR SAVES',0],
   ['GAME SETTINGS','Adjust broadcast, commentary, weather, difficulty and other presentation controls. Mode-specific features appear in their own dashboards.','OPTIONS',5]
@@ -64,7 +65,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
  function guide(){
   const s=screen('EXPLORE THE GAME','RETRO BOWL EXPANSION');if(!s)return false;
   add(s,'p','Choose a mode. The coach dashboard has dedicated shortcuts to league rules, recruiting or NFL franchise tools, and the optional campus or city.');
-  const g=add(s,'div',null,'fh-grid');for(const [name,desc,tag,row] of features){const c=card(g,name,desc,tag);btn(c,row==='moments'?'BROWSE MOMENTS':'OPEN '+name,()=>{if(row==='moments'){close();history();}else native(row);},true);}
+  const g=add(s,'div',null,'fh-grid');for(const [name,desc,tag,row] of features){const c=card(g,name,desc,tag);btn(c,row==='moments'?'BROWSE MOMENTS':name==='PRACTICE MODE'?'OPEN PRACTICE':'OPEN '+name,()=>{if(row==='moments'){close();history();}else if(name==='PRACTICE MODE'){close();root.RBEPracticeMode?.open?.();}else native(row);},true);}
   return true;
  }
  function history(){

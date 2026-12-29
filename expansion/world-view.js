@@ -33,7 +33,7 @@
   {id:'media',name:'MEDIA CENTER',level:'college',route:'collegeMedia',available:true,desc:'Broadcast settings and presentation',status:'available',notifications:[],upgrades:false,x:8,y:20,w:4,h:3},
   {id:'ops',name:'FOOTBALL OPERATIONS',level:'college',route:null,available:false,desc:'Program management, staff and budgets',status:'planned',notifications:[],upgrades:false,x:15,y:2,w:5,h:4},
   {id:'indoor',name:'INDOOR PRACTICE FACILITY',level:'college',route:null,available:false,desc:'Practice and preparation',status:'planned',notifications:[],upgrades:false,x:15,y:8,w:6,h:4},
-  {id:'practice',name:'OUTDOOR PRACTICE FIELDS',level:'college',route:null,available:false,desc:'Practice fields and drills',status:'planned',notifications:[],upgrades:false,x:2,y:13,w:10,h:5},
+  {id:'practice',name:'PRACTICE FIELD',level:'college',route:'practice',available:true,desc:'Playable practice mode (exhibition engine)',status:'available',notifications:[],upgrades:false,x:2,y:13,w:10,h:5},
   {id:'weight',name:'WEIGHT ROOM',level:'college',route:null,available:false,desc:'Strength, conditioning and development',status:'planned',notifications:[],upgrades:false,x:23,y:8,w:4,h:4},
   {id:'medical',name:'MEDICAL CENTER',level:'college',route:null,available:false,desc:'Recovery and player support',status:'planned',notifications:[],upgrades:false,x:29,y:8,w:5,h:4},
   {id:'academic',name:'ACADEMIC CENTER',level:'college',route:null,available:false,desc:'Academic support and eligibility',status:'planned',notifications:[],upgrades:false,x:15,y:14,w:5,h:4},
@@ -81,6 +81,7 @@
   collegeRules:()=>root.RBUDynastyRules?.open(),
   collegeStadium:()=>true,
   collegeMedia:()=>root.RBUBroadcastSettings?.open?.(),
+  practice:()=>root.RBEPracticeMode?.open?.(),
   recruit:()=>root.RBURecruitingCentral?.open?.()||root.RBC27RecruitScreen?.open('season')
  };
  let saved=null,dialog=null,raf=0,resizeHandler=null,keyHandler=null;
@@ -417,7 +418,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
     panel.appendChild(h('p','Campus visual level '+(campusPresets[layout.preset]?.stadium||2)+'. Facility football effects stay in native program systems.'));
    }
    const action=def.action,row=h('div',null,'w-row');panel.appendChild(row);
-   const labels={nflSchedule:'OPEN SCHEDULE',nflRoster:'OPEN ROSTER',nflContracts:'OPEN CONTRACTS',nflSetup:'OPEN FRANCHISE SETUP',nflDepth:'OPEN DEPTH CHART',nflHome:'OPEN HOME',nflStandings:'OPEN STANDINGS',nflNative:'OPEN NFL FRANCHISE',collegeRules:'OPEN LEAGUE RULES',collegeStadium:'OPEN GAME DAY',collegeMedia:'OPEN BROADCAST SETTINGS',recruit:'OPEN RECRUITING'};
+   const labels={nflSchedule:'OPEN SCHEDULE',nflRoster:'OPEN ROSTER',nflContracts:'OPEN CONTRACTS',nflSetup:'OPEN FRANCHISE SETUP',nflDepth:'OPEN DEPTH CHART',nflHome:'OPEN HOME',nflStandings:'OPEN STANDINGS',nflNative:'OPEN NFL FRANCHISE',collegeRules:'OPEN LEAGUE RULES',collegeStadium:'OPEN GAME DAY',collegeMedia:'OPEN BROADCAST SETTINGS',practice:'OPEN PRACTICE',recruit:'OPEN RECRUITING'};
    const act=h('button',labels[action]||'OPEN MANAGEMENT','primary');act.type='button';act.onclick=()=>{if(action==='recruit'&&!root.RBURecruitingCentral?.open&&!root.RBC27RecruitScreen?.open){msg.textContent='Recruiting opens in the native college season screen.';return;}if(!openAction(action))msg.textContent='Open this from the active franchise season.';};row.appendChild(act);
    if(moveMode){
     const rot=h('button','ROTATE');rot.type='button';rot.onclick=()=>{const before=JSON.parse(JSON.stringify(get().layouts[m]));const r=rotateBuilding(m,b.id);if(r.ok){undo.push(before);redo.length=0;layout=get().layouts[m];render();showPanel(b);msg.textContent='Building rotated.';}else msg.textContent=r.reason;};row.appendChild(rot);
