@@ -115,3 +115,30 @@ test('automatic Coach Mode scorebugs advance across historical seasons and respe
  api.setStyle('classic-1990s');ticks[0]();assert.equal(bug['data-layout'],'classic-1990s');
  api.setStyle('native');root.global.gmlexhibition=true;assert.equal(api.coachEra(),null);
 });
+
+test('every curated Historic Moment has a dated broadcast package and live score rendering',()=>{
+ const el=()=>({style:{},hidden:false,children:[],textContent:'',setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},appendChild(n){this.children.push(n)},replaceChildren(...v){this.children=v}});
+ const body=el(),native=el(),ticks=[],c={};
+ const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
+ const g={away:{code:'AWY',color:'#173b85'},home:{code:'HME',color:'#374760'},awayScore:10,homeScore:7,quarterText:'4th',clock:'2:39',down:'1st & 10',downPossession:0,scorebug:'nflnbc'};
+ const root={innerWidth:960,innerHeight:540,global:{gmlexhibition:true},RBC27:{online:()=>false,controller:()=>c},RBCScorebug:{inspect:()=>({visible:true,game:g})},document:{body,querySelector:()=>native,createElement:el,getElementById:id=>id==='canvas'?canvas:null},setInterval:f=>{ticks.push(f);return 1},addEventListener(){}};
+ for(const file of ['historical-moments.js','classic-broadcast.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
+ const api=root.RBUClassicBroadcast, catalog=root.RBUHistoricalMoments.listCatalog();
+ assert.equal(catalog.length,9);
+ const layouts=new Set();
+ const expected=['nflfox','nflfox','abc','fox','nflfox','nflfox','nbc','cbs','big-ten-style'];
+ for(const [i,sc] of catalog.entries()){
+  const p=api.momentPackage(sc.id);
+  assert.ok(p,sc.id);assert.equal(p.year,sc.year);assert.equal(p.network,expected[i]);assert.ok(p.broadcastYear>=sc.year);layouts.add(p.id);
+  c.rbExpansionHistoricMomentId=sc.id;
+  assert.equal(api.getStyle(),expected[i]);
+  g.awayScore=sc.score.away;g.homeScore=sc.score.home;
+  ticks[0]();
+  const bug=body.children[0];assert.equal(bug['data-network'],p.network);assert.equal(bug['data-layout'],p.id);assert.equal(native.style.opacity,'0');
+  assert.match(bug['aria-label'],new RegExp('AWY '+sc.score.away+', HME '+sc.score.home));
+  g.awayScore+=6;ticks[0]();assert.match(bug['aria-label'],new RegExp('AWY '+g.awayScore+', HME '+sc.score.home));
+ }
+ assert.equal(layouts.size,catalog.length);
+ assert.equal(api.momentPackage('unknown'),null);
+ root.global.gmlexhibition=false;assert.equal(api.getStyle(),'native');
+});
