@@ -9,7 +9,7 @@
  try{sessions=Number(root.localStorage?.getItem('rbe_practice_sessions')||0)||0;}catch(_){sessions=0;}
  function storage(){try{const s=root.localStorage;if(s){const k='__rbe_practice_probe';s.setItem(k,'1');s.removeItem(k);return s;}}catch(_){}return null;}
  function css(){if(doc.getElementById('rbe-practice-css'))return;const st=doc.createElement('style');st.id='rbe-practice-css';st.textContent=`
-dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:radial-gradient(ellipse at 12% 5%,#2a3a2a,transparent 50%),linear-gradient(140deg,#1a2a1a,#0f1a0f);color:#f4f1e5;border:0;overflow:auto;font:15px system-ui,sans-serif;text-align:left}
+dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 120px),linear-gradient(180deg,#16311f,#0b1f14);color:#f4f1e5;border:0;overflow:auto;font:15px system-ui,sans-serif;text-align:left}
 .rbe-practice [hidden]{display:none!important}.rbe-practice *{box-sizing:border-box}.rbe-practice h1,.rbe-practice h2,.rbe-practice button{font-family:RBUBoot,monospace}
 .rbe-practice .shell{max-width:760px;margin:auto;padding:clamp(15px,3vw,40px);min-height:100%;display:flex;flex-direction:column;gap:14px}
 .rbe-practice header{border-bottom:2px solid #a9b6ca;padding-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -33,7 +33,7 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   const h=doc.createElement('h1');h.textContent='PRACTICE';t.appendChild(h);
   const back=doc.createElement('button');back.textContent='BACK';back.onclick=close;head.appendChild(back);
   const p=doc.createElement('p');p.textContent='Practice uses the existing Retro Bowl exhibition engine. Exhibition games do not change franchise records, stats or schedules, so you can experiment freely.';shell.appendChild(p);
-  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Custom down, distance, field position, score and time injection is not yet wired to the engine; this release launches a free practice exhibition.';shell.appendChild(note);
+  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Practice runs in the existing game engine; crowd and stadium visuals come from the engine. Down, distance, field position, score and time injection is not yet wired.';shell.appendChild(note);
   const row=doc.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:8px';shell.appendChild(row);
   const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
   row.appendChild(free);
