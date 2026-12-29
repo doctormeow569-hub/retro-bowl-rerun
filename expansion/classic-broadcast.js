@@ -122,9 +122,27 @@
    const time=cell([g.quarterText,g.clock].filter(Boolean).join('  '),{gridColumn:'6',background:'#191b20',fontSize:'.85em',padding:'0'});
    const down=cell(String(g.down||''),{gridColumn:'7',background:t.down,color:t.downText||'#fff',fontSize:'.88em',overflow:'hidden'});
    const brand=cell(t.brand,{gridColumn:'1',gridRow:'1',background:'#090b0e',color:t.brandColor,fontWeight:'900',fontSize:'.92em',borderRight:'1px solid '+t.edge});
+   if(style==='cw'){
+    // Reference: CW college football, white mirrored team blocks with
+    // outside team marks and a black two-tier central clock.
+    Object.assign(panel.style,{gridTemplateColumns:'.8fr 1.4fr .65fr 1.3fr .65fr 1.4fr .8fr',gridTemplateRows:'48% 52%',background:'#f4f3ef',border:'0',borderRadius:'7px',fontFamily:'Impact, Arial Narrow, sans-serif',fontSize:Math.max(10,Math.min(19,w/39))+'px'});
+    const names=[name(g.away,0),name(g.home,1)],scores=[score(g.awayScore,0),score(g.homeScore,1)];
+    const marks=[g.away,g.home].map((teamValue,i)=>cell(collegeCode(teamValue),{gridColumn:i===0?'1':'7',gridRow:'1 / 3',background:collegeColor(teamValue),fontSize:'1.02em',fontWeight:'900',textShadow:'0 1px 2px #000',overflow:'hidden'}));
+    for(let i=0;i<2;i++){
+     Object.assign(names[i].style,{gridColumn:i===0?'2':'6',gridRow:'1',background:'#f4f3ef',color:'#171717',textShadow:'none',fontSize:'.93em',borderBottom:'2px solid '+collegeColor(i===0?g.away:g.home),letterSpacing:'-.025em',padding:'0 .12em'});
+     Object.assign(scores[i].style,{gridColumn:i===0?'3':'5',gridRow:'1 / 3',background:'#f4f3ef',color:'#111',fontSize:'2.45em',lineHeight:'1',fontWeight:'900',border:'0',letterSpacing:'-.055em'});
+    }
+    Object.assign(brand.style,{gridColumn:'4',gridRow:'1',background:'#121212',fontFamily:'Arial Black, Arial, sans-serif',fontSize:'1.27em',border:'0',letterSpacing:'-.09em'});
+    Object.assign(time.style,{gridColumn:'4',gridRow:'2',background:'#121212',fontSize:'.91em',fontWeight:'900',color:'#fff'});
+    const side=g.downPossession===1?1:0;
+    Object.assign(down.style,{gridColumn:side===0?'2':'6',gridRow:'2',background:collegeColor(side===0?g.away:g.home),color:'#fff',fontSize:'.75em',margin:'3px 4px',padding:'0 .12em'});
+    const idle=cell('',{gridColumn:side===0?'6':'2',gridRow:'2',background:collegeColor(side===0?g.home:g.away),margin:'3px 4px'});
+    panel.replaceChildren(names[0],scores[0],names[1],scores[1],time,down,brand,...marks,idle);
+   }else{
    // Keep score elements stable for live score updates; explicit columns
    // allow a distinct network prefix without changing event-side indexing.
    panel.replaceChildren(name(g.away,0),score(g.awayScore,0),name(g.home,1),score(g.homeScore,1),time,down,brand);
+   }
    panel.setAttribute('data-network',style);panel.setAttribute('data-layout',t.layout);
    panel.setAttribute('aria-label',team(g.away)+' '+g.awayScore+', '+team(g.home)+' '+g.homeScore+', '+g.quarterText+' '+g.clock+', '+g.down);
    last=key;
