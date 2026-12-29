@@ -81,7 +81,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
    for(const sc of entries){const c=card(g,sc.title,sc.background||'Custom matchup record.',sc.sport.toUpperCase()+' • '+sc.year+' • '+(sc.custom?'CUSTOM':'PREVIEW'));
     add(c,'div',sc.teams?.away?.name+' vs '+sc.teams?.home?.name,'fh-stat');
     if(sc.incomplete?.length)add(c,'p','Pending: '+sc.incomplete.join(', '));
-    btn(c,'OPEN EXHIBITION SETUP',()=>{preview={title:sc.title,year:sc.year,away:sc.teams?.away?.name,home:sc.teams?.home?.name};if(!native(3)){preview=null;status.textContent='Exhibition is not available yet.';}},true);
+    btn(c,'OPEN EXHIBITION SETUP',()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}preview={title:sc.title,year:sc.year,away:sc.teams?.away?.name,home:sc.teams?.home?.name,score:sc.score,quarter:sc.quarter,clockSeconds:sc.clockSeconds};if(!native(3)){preview=null;status.textContent='Exhibition is not available yet.';try{root.sessionStorage?.removeItem?.('rbe_pending_moment');}catch(_){}}},true);
    }
   }
   filter.onchange=render;render();
@@ -135,7 +135,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   if(!side)setupShown=false;
   if(side&&!panel&&!setupShown&&rules()?.needsSetup?.()){setupShown=setup(side);}
   if(preview&&currentRoom()==='rm_exhibition'&&root.global?.gmlexhibition){
-   if(!previewBar){previewBar=node('div',preview.title+' • '+preview.year+' • Select '+preview.away+' / '+preview.home+' manually','');previewBar.id='rbe-moment-preview';btn(previewBar,'DISMISS',()=>{preview=null;previewBar.remove();previewBar=null;});doc.body.appendChild(previewBar);}
+   if(!previewBar){const targetScore=preview.score?(preview.away+' '+preview.score.away+' - '+preview.home+' '+preview.score.home):'';const clock=preview.clockSeconds!=null?(Math.floor(preview.clockSeconds/60)+':'+String(preview.clockSeconds%60).padStart(2,'0')):'';const target=[targetScore,preview.quarter?'Q'+preview.quarter:'',clock].filter(Boolean).join(' ');previewBar=node('div',preview.title+' • '+preview.year+' • '+(target?target+' • ':'')+'Select teams if auto setup did not apply','');previewBar.id='rbe-moment-preview';btn(previewBar,'DISMISS',()=>{preview=null;previewBar.remove();previewBar=null;});doc.body.appendChild(previewBar);}
   }else if(previewBar){previewBar.remove();previewBar=null;preview=null;}
  }
  root.RBEFeatureHub={guide,history,setup,overview,update,close};

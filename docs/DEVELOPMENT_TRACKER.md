@@ -13,9 +13,9 @@ NOT STARTED / IN PROGRESS / IMPLEMENTED / TESTED / DEPLOYED / BLOCKED
 | Campus View navigation + building registry | B | DEPLOYED | Commit a76f5dd |
 | Practice Mode foundation (exhibition-based) | C | DEPLOYED | Commit a2abe86; custom scenario injection not wired |
 | Indoor practice facility (pixel art) | C | NOT STARTED | Needs engine/asset work |
-| Historic Moments data + UI | B | IMPLEMENTED | Catalog and validation done |
-| Historic Moments exact scenario injection | B | BLOCKED | Native exhibition controller property names and lifecycle hooks are not available in this repository; cannot reliably set score, clock, down, distance, field position. Needs engine reference. |
-| Historical NFL seasons 2002-2026 | B | NOT STARTED | Only 13 curated packs (1998-2022); needs 800 datasets |
+| Historic Moments data + UI | B | IMPLEMENTED | Catalog and validation done; 9 scenarios; auto setup stores scenario and applies teams/season in exhibition where roster data exists |
+| Historic Moments exact scenario injection | B | BLOCKED | Native exhibition controller property names and lifecycle hooks are not available in this repository; cannot reliably set score, clock, down, distance, field position. Auto setup now covers teams and season only; target state is shown in the preview bar. |
+| Historical NFL seasons 2002-2025 | B | DEPLOYED | nflverse weekly roster import generates expansion-nfl-roster-index.js in CI; 24 seasons, 32 clubs each |
 | Historical college seasons | B | IN PROGRESS | 1998 research exists |
 | League rules selection | B | IMPLEMENTED | Coach Mode setup screen exists |
 | In-game playbook | C | NOT STARTED | |

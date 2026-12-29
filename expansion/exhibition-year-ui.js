@@ -5,7 +5,7 @@
  const R=root.RBC27,api=root.RBUHistoricalExhibition;
  if(!R||typeof R.hook!=='function'||!api||root.RBUExhibitionYearUI)return;
  const CURRENT=2026,years=[CURRENT,CURRENT],teamIds=[null,null],methods=['best-season','best-season'],lastKeys=[null,null];
- let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,previewMethod='best-season',showMissing=false,customEdit=false,error='';
+ let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,previewMethod='best-season',showMissing=false,customEdit=false,error='',appliedMomentId=null;
  const css=(e,v)=>Object.assign(e.style,v);
  const node=(tag,text,style)=>{const e=root.document.createElement(tag);if(text!=null)e.textContent=text;if(style)css(e,style);return e;};
  const fixtureId=i=>{try{const raw=root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team');if(raw==null||raw==='')return -1;const id=Number(raw);return Number.isSafeInteger(id)&&id>=0?id:-1;}catch(_){return -1;}};
@@ -189,6 +189,9 @@
   return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
  }
 
+ const MOMENT_KEY='rbe_pending_moment';
+ function pendingMoment(){try{const raw=root.sessionStorage?.getItem?.(MOMENT_KEY);if(!raw)return null;const v=JSON.parse(raw);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch(_){return null;}}
+ function nflUid(club){try{const m=root.RBC27?.master?.();const list=m?.gmlteamlist;if(!list||!root.ds_exists(list,2))return null;for(let i=0;i<root.ds_list_size(list);i++){const t=root.ds_list_find_value(list,i);if(String(root.ds_map_find_value(t,'tla')||'').toUpperCase()===String(club||'').toUpperCase())return Number(root.ds_map_find_value(t,'uid'));}}catch(_){}return null;}
  function tick(){
   if(booting()||root.document?.hidden)return;
   const active=setup(),g=root.global;
@@ -210,7 +213,27 @@
    }
    if(active){alignBar();refresh();}
   }
-  if(active){const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}}
+  if(active){
+   const pm=pendingMoment();
+   if(pm && appliedMomentId!==pm.id){
+    appliedMomentId=pm.id;
+    try{
+     if(g?.gmlexh_fix){
+      const au=Number.isInteger(pm.teams?.away?.uid)?pm.teams.away.uid:(pm.teams?.away?.club?nflUid(pm.teams.away.club):null);
+      const hu=Number.isInteger(pm.teams?.home?.uid)?pm.teams.home.uid:(pm.teams?.home?.club?nflUid(pm.teams.home.club):null);
+      if(Number.isInteger(au))root.ds_map_set(g.gmlexh_fix,'away_team',au);
+      if(Number.isInteger(hu))root.ds_map_set(g.gmlexh_fix,'home_team',hu);
+     }
+     sync();
+     const desired=Number.isInteger(pm.year)?pm.year:CURRENT;
+     years[0]=available(0).some(p=>p.year===desired)?desired:CURRENT;
+     years[1]=available(1).some(p=>p.year===desired)?desired:CURRENT;
+     loadSelected();
+     try{root.sessionStorage?.removeItem?.(MOMENT_KEY);}catch(_){}
+    }catch(_){}
+   }
+   const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}
+  }
   wasSetup=active;
  }
  root.RBUExhibitionYearUI={years:()=>years.slice(),ready,available,loadSelected,method:i=>methods[i],allTimeMethods:()=>root.RBUAllTime?root.RBUAllTime.methods.slice():[]};
