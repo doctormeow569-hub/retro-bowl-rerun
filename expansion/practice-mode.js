@@ -37,7 +37,15 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   const row=doc.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:8px';shell.appendChild(row);
   const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
   row.appendChild(free);
-  const sandbox=doc.createElement('button');sandbox.textContent='FREE PLAY SANDBOX (NO STATS)';sandbox.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};row.appendChild(sandbox);
+  const sandbox=doc.createElement('button');sandbox.textContent='FREE PLAY SANDBOX (INDOOR)';sandbox.onclick=()=>{
+   let ok=false;
+   try{
+    const m=root.RBC27?.master?.();
+    if(m&&root.global&&typeof root.gml_Script_s_set_up_uniforms_training==='function'){root.global.gmlgamepractice=4;root.gml_Script_s_set_up_uniforms_training(m,m);root.room_goto(root.YYASSET_REF(0x03000011));ok=true;}
+   }catch(_){ok=false;}
+   if(!ok)ok=native(3);
+   if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}}else{note.textContent='Practice room is not available right now.';}
+  };row.appendChild(sandbox);
   const dismiss=doc.createElement('button');dismiss.textContent='CLOSE';dismiss.onclick=close;row.appendChild(dismiss);
   const scenarios=root.RBUHistoricalMoments?.listCatalog?.()||[];
   if(scenarios.length){
