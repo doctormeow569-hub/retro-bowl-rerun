@@ -58,6 +58,7 @@
  // Verified, season-specific starter catalog. Each row identifies the school and
  // actual season, never an inferred stat line or a different player's totals.
  const seasonStats=[
+  ['Cincinnati','JC French IV',2025,'QB',[['PASS YDS',2929],['PASS TD',20],['INT',8],['RUSH YDS',315],['RUSH TD',6]],'https://storage.googleapis.com/gobearcats-com-prod/2026/09/15/InxquMQPEbLl3ailOGSafp4UeXDwNFw9pB0wNrXR.pdf',false,'Georgia Southern'],
   ['Georgia','Gunner Stockton',2025,'QB',[['PASS YDS',2894],['PASS TD',24],['INT',5],['RUSH YDS',462],['RUSH TD',10]],'https://georgiadogs.com/sports/football/stats/2025',false],
   ['Georgia Tech','Malachi Hosley',2025,'RB',[['CARRIES',98],['RUSH YDS',697],['RUSH TD',7],['YDS/CARRY','7.1']],'https://ramblinwreck.com/sports/m-footbl/roster/season/2025-26/player/malachi-hosley',false],
   ['Florida','Tim Tebow',2007,'QB',[['PASS YDS',3286],['PASS TD',32],['INT',6],['RUSH YDS',895],['RUSH TD',23]],'https://floridagators.com/sports/football/roster/t-tebow/1522',true],
@@ -99,8 +100,8 @@
   // largest documented total production, not a QB who has no matching record.
   const value=r=>r[4].reduce((v,[key,n])=>v+(key.endsWith('YDS')?Number(n)*(key==='PASS YDS'?.45:1):key.endsWith('TD')?Number(n)*30:0),0);
   const row=matches.sort((a,b)=>value(b)-value(a))[0],p=names.get(normalize(row[1]));
-  const [schoolName,n,season,pos,fields,source]=row;
-  return {n,appearance:appearance(p),fields:fields.map(f=>[...f]),position:pos,source,season,studioKey:season===2025&&schoolName==='Georgia'&&n==='Gunner Stockton'?'stockton-2025':season===2025&&schoolName==='Georgia Tech'&&n==='Malachi Hosley'?'hosley-2025':null,context:year==='all-time'?season+' CAREER HIGHLIGHT':season+' REAL SEASON',speech:statStory(n,season,pos,fields,schoolName)};
+  const [schoolName,n,season,pos,fields,source,,priorSchool]=row;
+  return {n,appearance:appearance(p),fields:fields.map(f=>[...f]),position:pos,source,season,studioKey:season===2025&&schoolName==='Georgia'&&n==='Gunner Stockton'?'stockton-2025':season===2025&&schoolName==='Georgia Tech'&&n==='Malachi Hosley'?'hosley-2025':null,context:year==='all-time'?season+' CAREER HIGHLIGHT':season+' REAL SEASON'+(priorSchool?' • '+priorSchool.toUpperCase():''),speech:statStory(n,season,pos,fields,priorSchool||schoolName)+(priorSchool?' Those numbers came at '+priorSchool+'.':'')};
  }
  function selectFeature(players,options={}){
   const {exhibit=false,school,year,played=false}=options;
