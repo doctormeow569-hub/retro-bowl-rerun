@@ -79,6 +79,7 @@ jobs:
           python3 expansion/test-1998-archive.py
           python3 expansion/import-1998-archive.py --game site/retro-bowl-ultimate/game --output site/retro-bowl-ultimate/game/js
           cp expansion/archive-1998-runtime.js site/retro-bowl-ultimate/game/js/expansion-archive-1998-runtime.js
+          cp expansion/historical-coverage.html site/historical-coverage.html
           node --check expansion/exhibition-year-ui.js
           cp expansion/exhibition-year-ui.js site/retro-bowl-ultimate/game/js/expansion-exhibition-year-ui.js
           node --check site/retro-bowl-ultimate/game/js/menu.js
