@@ -1,0 +1,43 @@
+[
+  {
+    "school": "Tennessee",
+    "division": "FBS",
+    "url": "https://utsports.com/sports/football/roster/1998"
+  },
+  {
+    "school": "Montana",
+    "division": "FCS",
+    "url": "https://gogriz.com/sports/football/roster/1998"
+  },
+  {
+    "school": "Harding",
+    "division": "D2",
+    "url": "https://hardingsports.com/sports/football/roster/1998"
+  },
+  {
+    "school": "Michigan",
+    "division": "FBS",
+    "url": "https://mgoblue.com/sports/football/roster/1998"
+  },
+  {
+    "school": "Delaware",
+    "division": "FCS",
+    "url": "https://bluehens.com/sports/football/roster/1998"
+  },
+  {
+    "school": "James Madison",
+    "division": "FCS",
+    "url": "https://jmusports.com/sports/football/roster/1998"
+  },
+  {
+    "school": "North Dakota State",
+    "division": "D2",
+    "url": "https://gobison.com/sports/football/roster/1998"
+  },
+  {
+    "school": "Northwest Missouri State",
+    "division": "D2",
+    "url": "https://bearcatsports.com/sports/football/roster/1998",
+    "note": "Roster page currently empty; do not assume listed players"
+  }
+]

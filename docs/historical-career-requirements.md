@@ -32,3 +32,9 @@ New work proceeds from 1998 through 2026, inclusive. Preserve already working la
 | Georgia | I-A | https://georgiadogs.com/news/2009/2/9/Starting_Line_ups_from_1957 | starters located; complete slot coverage still to verify |
 
 These are only the first three playable selections, not complete coverage of 1998. All remaining historical schools, full dynasty rosters, conference alignment, schedules and class pools remain outstanding.
+
+## Season-by-season release gate
+
+Finish the oldest incomplete year across I-A, I-AA and II before historical notes and dynasty work for that same year. Preserve later already-deployed exhibition data. A 24-player selection is not a complete roster. The 1998 source audit emits published roster lists and a historically classified school inventory; source membership counts are not certified national denominators until cross-checked against NCAA records. No historical franchise unlock until all required schools' full rosters, era data, engine integration and save tests pass.
+
+1998 membership data: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups . Official NCAA archived team and individual statistical rankings for all three divisions are linked from https://www.ncaa.org/championships/statistics-and-records/football/ but the old direct PDF URLs were inaccessible during review. Additional official school pages are recorded in `expansion/historical-1998-sources.json`.

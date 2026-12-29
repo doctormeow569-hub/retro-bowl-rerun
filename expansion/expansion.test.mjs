@@ -87,7 +87,7 @@ test('historical roster imports have complete unique 24-player lineups',()=>{
   assert.equal(x.players.length,24);
   assert.equal(new Set(x.players.map(p=>p.id)).size,24);
  }
- api.select(0,packs[0]);api.select(1,packs[1]);assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
+ api.select(0,packs.find(p=>p.teamUid===141&&p.year===2008));api.select(1,packs.find(p=>p.teamUid===144&&p.year===2019));assert.equal(api.summary(0).year,2008);assert.equal(api.summary(1).year,2019);assert.notEqual(api.signature(),'0:0');api.clear(0);api.clear(1);assert.equal(api.signature(),'0:0');
  assert.ok(packs.some(p=>p.year===2018&&p.teamName==='Clemson'));assert.ok(packs.some(p=>p.year===2020&&p.teamName==='Alabama'));
  const legends=packs.find(p=>p.year==='all-time');assert.equal(api.select(0,legends).year,'all-time');assert.ok(api.validate(legends).players.some(p=>p.name==='Herschel Walker'));api.clear(0);
  const broken=JSON.parse(JSON.stringify(packs[0]));broken.players.pop();assert.throws(()=>api.validate(broken));
@@ -411,7 +411,7 @@ test('Past seasons and all-time teams have 24 distinct portraits with stable ret
   }
   assert.deepEqual(Array.from(validate({...pack,players:[...pack.players].reverse()}).players,face).reverse(),Array.from(players,face));
  }
- const pack=JSON.parse(JSON.stringify(root.RBUHistoricalPacks[0]));
+ const pack=JSON.parse(JSON.stringify(root.RBUHistoricalPacks.find(p=>p.players.every(v=>Number.isInteger(v.portrait)))));
  pack.players[1].portrait=pack.players[0].portrait;
  assert.throws(()=>validate(pack),/repeated portrait/);
  pack.players.forEach(p=>{delete p.portrait;});
