@@ -305,6 +305,80 @@
   }
   panel.hidden=false;panel.style.display='grid';native.style.opacity='0';
  }
+ // Resolve the package from the *current* season, not the original save year.
+ // These original recreations cover package eras, not a different invented
+ // graphic for every calendar year. Unknown networks keep the native package.
+ function coachEra(){
+  try{
+   const R=root.RBC27,m=R?.master?.(),saved=root.RBC27CoachMode?.saved?.();
+   if(!saved||!m||R.online()||root.global?.gmlexhibition||m.rbHS||Number(m.gmlqb_mode)||root.RBC27Career?.signedPlayer?.(m))return null;
+   const side=root.RBC27CoachMode?.side?.()||saved.side;
+   if(side!=='college'&&side!=='nfl')return null;
+   if(!m.gmlco_mode&&!(side==='nfl'&&root.RBC27FranchiseMatch?.active?.()))return null;
+   const start=Number(root.RBC27CoachMode?.historicalYear?.()||2026);
+   const n=Number(side==='nfl'?(root.RBC27ProLeague?.state?.()?.year??m.gmlyear):m.gmlyear);
+   const year=n>=1998?Math.floor(n):start+Math.max(0,Math.floor(n||1)-1);
+   return {side,year};
+  }catch(_){return null;}
+ }
+ function eraPackage(side,year,network){
+  if(!Number.isInteger(year)||year<1998||year>=2025)return null;
+  const net=String(network||'').toLowerCase();
+  if(side==='nfl'&&(net==='fox'||net==='nflfox')){
+   if(year<=2002)return {id:'fox-1998',network:'nflfox',layout:'corner'};
+   if(year<=2005)return {id:'fox-2003',network:'nflfox',layout:'top'};
+   if(year<=2009)return {id:'fox-2006',network:'nflfox',layout:'silver'};
+   if(year<=2011)return {id:'fox-2010',network:'nflfox',layout:'corner'};
+   if(year<=2013)return {id:'fox-2012',network:'nflfox',layout:'top'};
+   if(year<=2016)return {id:'fox-2014',network:'nflfox',layout:'bottom'};
+   return {id:year<=2019?'fox-2017':year<=2022?'fox-2020':'fox-2023',network:'nflfox',layout:'bottom'};
+  }
+  if(side==='college'&&['espn','abc','sec-style','acc-style','cfp'].includes(net)){
+   const network=net==='abc'?'abc':'espn';
+   if(year<=2006)return {id:'espn-pre2007',network,layout:'corner'};
+   if(year<=2009)return {id:'espn-2007',network,layout:'bottom'};
+   if(year<=2014)return {id:'espn-2010',network,layout:'bottom'};
+   if(year<=2017)return {id:'espn-2015',network,layout:'stack'};
+   if(year<=2019)return {id:'espn-2018',network,layout:'bottom'};
+   return {id:year<=2023?'espn-2020':'espn-2024',network,layout:'bottom'};
+  }
+  if(net==='cbs')return {id:year<=2008?'cbs-pre2009':year<=2012?'cbs-2009':year<=2015?'cbs-2013':year<=2020?'cbs-2016':'cbs-2021',network:'cbs',layout:year<=2008?'corner':year<=2012?'top':'bottom'};
+  if(side==='nfl'&&(net==='nbc'||net==='nflnbc')&&year>=2006)return {id:year<=2008?'nbc-2006':year<=2011?'nbc-2009':year<=2014?'nbc-2012':year<=2017?'nbc-2015':year<=2021?'nbc-2018':'nbc-2022',network:'nflnbc',layout:'bottom'};
+  return null;
+ }
+ function currentEraPackage(g){
+  if(selectedStyle!=='native')return null;
+  const era=coachEra();if(!era)return null;
+  const net=String(g?.scorebug||'').toLowerCase();
+  const invalid=era.side==='nfl'&&((net==='nflnbc'&&era.year<2006)||(net==='nfltnf'&&era.year<2022)||(net==='nflnetflix'&&era.year<2024)||(net==='nflespn'&&era.year<2006));
+  const lateCollege=era.side==='college'&&((net==='sec-style'&&era.year<2014)||(net==='acc-style'&&era.year<2019)||(net==='cfp'&&era.year<2014)||(net==='big-ten-style'&&era.year<2007)||(net==='cw'&&era.year<2023));
+  const chosen=invalid?'nflfox':lateCollege?'espn':net;
+  const p=eraPackage(era.side,era.year,chosen);
+  return p?{...p,year:era.year}:null;
+ }
+ function renderEra(g,native,p){
+  const r=root.document.getElementById?.('canvas')?.getBoundingClientRect?.();
+  if(!r?.width||!r.height){restore();return;}
+  const stacked=p.layout==='stack',top=p.layout==='top'||p.layout==='silver',corner=p.layout==='corner';
+  const w=Math.floor(r.width*(stacked?.27:corner?.48:top?.96:.70));
+  const h=Math.max(20,Math.min(43,Math.round(r.height*.065)))*(stacked?3:1);
+  const left=Math.round(r.left+(stacked?r.width-w-8:corner||top?6:(r.width-w)/2));
+  const y=Math.round(r.top+(corner||top?6:r.height-h-8));
+  const key=JSON.stringify([p.id,p.year,left,y,w,h,g.awayScore,g.homeScore,g.clock,g.quarterText,g.down,g.downPossession,team(g.away),team(g.home)]);
+  if(key!==last){
+   const silver=p.layout==='silver'||p.id==='espn-2007'||p.id==='espn-2010'||p.id==='cbs-2009';
+   const dark=silver?'linear-gradient(#65727e,#111a23 48%,#34404b)':'#18202c';
+   const edge=silver?'#bfc7ce':'#727d89',F=Math.max(9,Math.min(17,Math.floor((stacked?h/3:h)*.53)));
+   applyBase('left:'+left+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;grid-template-columns:'+(stacked?'1fr auto':'1fr auto 1fr auto auto auto')+';grid-template-rows:'+(stacked?'repeat(3,1fr)':'100%')+';background:'+(silver?'linear-gradient(#dce0e3,#7b8792,#bec7cf)':'#171c23')+';border:1px solid '+edge+';gap:1px;padding:1px;font-size:'+F+'px;box-shadow:0 2px 4px #0009;');
+   const side=(t,i)=>cell((g.downPossession===i?'▸ ':'')+team(t),{background:color(t),textShadow:'0 1px 2px #000',overflow:'hidden',justifyContent:'flex-start'});
+   const score=n=>cell(String(n),{background:dark,fontSize:'1.2em'});
+   const clock=cell([g.quarterText,g.clock].filter(Boolean).join(' '),{background:dark,fontSize:'.86em'});
+   const down=cell(String(g.down||''),{background:silver?'#dbe1e6':'#313c49',color:silver?'#17202a':'#fff',fontSize:'.8em'});
+   panel.replaceChildren(side(g.away,0),score(g.awayScore),side(g.home,1),score(g.homeScore),clock,down);
+   panel.setAttribute('data-network',p.network);panel.setAttribute('data-layout',p.id);panel.setAttribute('data-season',String(p.year));panel.setAttribute('aria-label',aria(g));last=key;
+  }
+  panel.hidden=false;panel.style.display='grid';native.style.opacity='0';
+ }
  function tick(){
   if(booting()||root.document?.hidden)return;
   try{
@@ -316,6 +390,12 @@
     if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
     if(!panel)panel=create();
     renderHistoricFox(g,native);return;
+   }
+   const era=currentEraPackage(g);
+   if(era){
+    if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
+    if(!panel)panel=create();
+    renderEra(g,native,era);return;
    }
    // Prefer the upstream artwork and its own score-roll animations whenever
    // the original renderer is present. Keep custom styles as fallbacks.
@@ -348,6 +428,6 @@
  }
  function stop(){restore();if(panel)panel.style.display='none';}
  const timer=root.setInterval(()=>{tick();if(panel?.hidden)panel.style.display='none';},200);
- root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},getStyle:()=>historicFox()?'nflfox':selectedStyle,destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
+ root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},eraPackage,coachEra,getStyle:()=>historicFox()?'nflfox':(currentEraPackage(root.RBCScorebug?.inspect?.()?.game)?.network||selectedStyle),destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
  root.addEventListener('pagehide',stop);
 })(window);
