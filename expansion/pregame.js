@@ -401,7 +401,7 @@
   if(booting()||root.document?.hidden)return;
   try{
    const c=R.controller?.(),m=R.master?.();
-   if(!enabled||R.online()||!c||!m||m.gmlgamepractice||root.RBC27CareerStart?.practice?.()){close();seen=null;return;}
+   if(!enabled||R.online()||!c||!m||m.gmlgamepractice||(root.RBC27CareerStart?.practice?.()||root.RBEPracticeMode?.active?.())){close();seen=null;return;}
    if(!Array.isArray(c.gmlteam)||!c.gmlteam[0]||!c.gmlteam[1]||!c.gmlteam_score)return;
    if(c!==seen){seen=c;close();if(Number(c.gmlquarter)===1&&Number(c.gmlteam_score[0])===0&&Number(c.gmlteam_score[1])===0)start(c,m);}
    if(!frames.length)return;
