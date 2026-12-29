@@ -278,8 +278,25 @@
   return !css||(css.display!=='none'&&css.visibility!=='hidden'&&css.opacity!=='0');
  }
 
- function historicFox(){
-  try{return !!root.global?.gmlexhibition&&!root.RBC27?.online?.()&&root.RBC27?.controller?.()?.rbExpansionHistoricMomentId==='nfl-super-bowl-xlii-giants-drive';}catch(_){return false;}
+ // Original network and broadcast date for each curated challenge.
+ // Package IDs describe original game recreations, not licensed assets.
+ const momentPackages=Object.freeze({
+  'nfl-super-bowl-xlii-giants-drive':{id:'fox-2008-super-bowl',network:'nflfox',layout:'silver',year:2007,broadcastYear:2008,label:'SUPER BOWL XLII'},
+  'nfl-minneapolis-miracle':{id:'fox-2017-divisional',network:'nflfox',layout:'bottom',year:2017,broadcastYear:2018,label:'NFC DIVISIONAL'},
+  'college-2006-rose-bowl-texas-usc':{id:'abc-2006-rose-bowl',network:'abc',layout:'corner',year:2005,broadcastYear:2006,label:'ROSE BOWL'},
+  'college-2007-fiesta-boise-oklahoma':{id:'fox-2007-fiesta',network:'fox',layout:'silver',year:2006,broadcastYear:2007,label:'FIESTA BOWL'},
+  'nfl-super-bowl-li-patriots-comeback':{id:'fox-2017-super-bowl',network:'nflfox',layout:'bottom',year:2016,broadcastYear:2017,label:'SUPER BOWL LI'},
+  'nfl-2014-nfc-championship-seahawks-comeback':{id:'fox-2015-nfc-championship',network:'nflfox',layout:'bottom',year:2014,broadcastYear:2015,label:'NFC CHAMPIONSHIP'},
+  'college-2005-bush-push-usc-notre-dame':{id:'nbc-2005-notre-dame',network:'nbc',layout:'top',year:2005,broadcastYear:2005,label:'NOTRE DAME FOOTBALL'},
+  'college-2013-iron-bowl-kick-six':{id:'cbs-2013-iron-bowl',network:'cbs',layout:'top',year:2013,broadcastYear:2013,label:'IRON BOWL'},
+  'college-2007-app-state-michigan':{id:'btn-2007-opening',network:'big-ten-style',layout:'top',year:2007,broadcastYear:2007,label:'BIG TEN FOOTBALL'}
+ });
+ function momentPackage(id){const p=momentPackages[id];return p&&Object.prototype.hasOwnProperty.call(momentPackages,id)?{...p}:null;}
+ function activeMomentPackage(){
+  try{
+   if(!root.global?.gmlexhibition||root.RBC27?.online?.())return null;
+   return momentPackage(root.RBC27?.controller?.()?.rbExpansionHistoricMomentId);
+  }catch(_){return null;}
  }
  // Original pixel-game adaptation of the silver, top-screen FOX 2008 bar.
  // The source of all digits remains the live native scoreboard.
@@ -377,6 +394,13 @@
    const clock=cell([g.quarterText,g.clock].filter(Boolean).join(' '),{background:dark,fontSize:'.86em'});
    const down=cell(String(g.down||''),{background:silver?'#dbe1e6':'#313c49',color:silver?'#17202a':'#fff',fontSize:'.8em'});
    panel.replaceChildren(side(g.away,0),score(g.awayScore),side(g.home,1),score(g.homeScore),clock,down);
+   if(p.label){
+    const names={nflfox:'FOX',fox:'FOX',abc:'ABC',nbc:'NBC',cbs:'CBS','big-ten-style':'BIG TEN NETWORK'};
+    const brand=cell((names[p.network]||p.network.toUpperCase())+' • '+p.label,{fontSize:'.68em',background:dark,color:'#fff',padding:'0 .35em',overflow:'hidden'});
+    panel.style.gridTemplateColumns='auto 1fr auto 1fr auto auto auto';
+    panel.replaceChildren(brand,...Array.from(panel.children));
+    panel.setAttribute('data-broadcast-year',String(p.broadcastYear));
+   }else panel.removeAttribute?.('data-broadcast-year');
    panel.setAttribute('data-network',p.network);panel.setAttribute('data-layout',p.id);panel.setAttribute('data-season',String(p.year));panel.setAttribute('aria-label',aria(g));last=key;
   }
   panel.hidden=false;panel.style.display='grid';native.style.opacity='0';
@@ -392,10 +416,12 @@
    if(selectedStyle==='native'&&renderer?.forced&&typeof renderer.clearForce==='function')renderer.clearForce();
    const info=renderer?.inspect?.(),g=info?.game;
    if(!native||!info?.visible||!g?.away||!g?.home){restore();return;}
-   if(historicFox()){
+   const moment=activeMomentPackage();
+   if(moment){
     if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
     if(!panel)panel=create();
-    renderHistoricFox(g,native);return;
+    if(moment.id==='fox-2008-super-bowl')renderHistoricFox(g,native);else renderEra(g,native,moment);
+    return;
    }
    const era=currentEraPackage(g);
    if(era){
@@ -434,6 +460,6 @@
  }
  function stop(){restore();if(panel)panel.style.display='none';}
  const timer=root.setInterval(()=>{tick();if(panel?.hidden)panel.style.display='none';},200);
- root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},eraPackage,coachEra,getStyle:()=>historicFox()?'nflfox':(currentEraPackage(root.RBCScorebug?.inspect?.()?.game)?.network||selectedStyle),destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
+ root.RBUClassicBroadcast={styles,setStyle(value){stop();return setStyle(value);},eraPackage,coachEra,momentPackage,getStyle:()=>activeMomentPackage()?.network||(currentEraPackage(root.RBCScorebug?.inspect?.()?.game)?.network||selectedStyle),destroy(){root.clearInterval(timer);stop();panel?.remove();delete root.RBUClassicBroadcast;}};
  root.addEventListener('pagehide',stop);
 })(window);
