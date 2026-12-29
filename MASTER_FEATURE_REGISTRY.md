@@ -220,6 +220,21 @@ Updated: 2026-12-29
 - Offline Compatibility: Not Started
 - Development Phases: Not Started
 
+## Practice Mode 2.0
+- Practice Setup Screen: Not Started
+- Practice Types: Not Started
+- Situation Editor: Not Started
+- Practice Pause Menu: Not Started
+- Play Repetition: Not Started
+- No Broadcast Commentary: Not Started
+- Practice Facilities: Not Started
+- Advanced Quarterback Practice: Not Started
+- Defensive Practice: Not Started
+- Playbook Laboratory: Not Started
+- Practice Analytics: Not Started
+- Unlimited Practice Settings: Not Started
+- Coach Mode and Career Mode Integration: Not Started
+
 ## Status Legend
 - Not Started
 - In Development
