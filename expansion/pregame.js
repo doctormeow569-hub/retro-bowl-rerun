@@ -82,6 +82,7 @@
  // Tell a short football story instead of reading every number off a graphic.
  function statStory(n,season,pos,fields,school){
   const v=Object.fromEntries(fields),year=String(season);
+  if((v['PASS YDS']!==undefined&&v['PASS TD']===undefined)||(v['RUSH YDS']!==undefined&&v['RUSH TD']===undefined)||(v['REC YDS']!==undefined&&v['REC TD']===undefined))return n+' recorded '+fields.map(([k,value])=>value+' '+(words[k]||k.toLowerCase())).join(', ')+' in '+year+'.';
   if(v['PASS YDS']!==undefined){
    return 'Keep an eye on '+n+'. In '+year+', he threw for '+Number(v['PASS YDS']).toLocaleString('en-US')+' yards and '+v['PASS TD']+' passing touchdowns'+(v.INT!==undefined?', with '+v.INT+' interceptions':'')+'.'+(v['RUSH YDS']?' And he can hurt you with his legs, too: '+v['RUSH YDS']+' yards and '+v['RUSH TD']+' rushing scores.':' That production is a big reason to watch him in this matchup.');
   }
@@ -102,7 +103,7 @@
   const row=matches.sort((a,b)=>value(b)-value(a))[0],p=names.get(normalize(row[1]));
   const [schoolName,n,season,pos,allFields,source,,priorSchool]=row;
   const preferred=pos==='QB'?['PASS YDS','PASS TD','INT','RUSH YDS','RUSH TD']:pos==='RB'?['RUSH YDS','CARRIES','RUSH TD','REC YDS','REC TD']:['WR','TE','RECEIVER'].includes(pos)?['CATCHES','REC YDS','REC TD']:['DB','DL','LB'].includes(pos)?['TACKLES','SACKS','DEF INT','TFL','PBU']:['GAMES','FG MADE','FG ATT','PUNTS','PUNT AVG'];
-  const ordered=preferred.map(k=>allFields.find(f=>f[0]===k)).filter(Boolean);const fields=(ordered.length?ordered:allFields).slice(0,5);
+  const ordered=preferred.map(k=>allFields.find(f=>f[0]===k)).filter(Boolean);const fields=(seasonStats.includes(row)?allFields:ordered.length?ordered:allFields).slice(0,5);
   return {n,appearance:appearance(p),fields:fields.map(f=>[...f]),position:pos,source,season,studioKey:season===2025&&schoolName==='Georgia'&&n==='Gunner Stockton'?'stockton-2025':season===2025&&schoolName==='Georgia Tech'&&n==='Malachi Hosley'?'hosley-2025':null,context:year==='all-time'?season+' CAREER HIGHLIGHT':season+' REAL SEASON'+(priorSchool?' • '+priorSchool.toUpperCase():''),speech:statStory(n,season,pos,fields,priorSchool||schoolName)+(priorSchool?' Those numbers came at '+priorSchool+'.':'')};
  }
  function selectFeature(players,options={}){
