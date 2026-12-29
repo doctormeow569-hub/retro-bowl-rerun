@@ -408,7 +408,7 @@
  function tick(){
   if(booting()||root.document?.hidden)return;
   try{
-   if(!root.RBC27||root.RBC27.online()||root.RBC27H2HGameplay?.suppressScorebug||root.RBC27CareerStart?.practice?.()){restore();return;}
+   if(!root.RBC27||root.RBC27.online()||root.RBC27H2HGameplay?.suppressScorebug||(root.RBC27CareerStart?.practice?.()||root.RBEPracticeMode?.active?.())){restore();return;}
    const native=root.document.querySelector('canvas#rbc-scorebug');
    const renderer=root.RBCScorebug;
    // Leaving an explicit network must release the old override before
