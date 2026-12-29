@@ -3,7 +3,7 @@
  'use strict';
  if(root.RBUBroadcastSettings)return;
  const KEY='rbu-broadcast-settings-v1';
- const choices=[['native','Automatic / native network'],['abc','ABC College'],['nbc','NBC College'],['espn','ESPN College'],['fox','FOX College'],['cbs','CBS College'],['cw','CW'],['tnt','TNT'],['usa','USA'],['flosports','FloSports'],['swactv','SWAC TV'],['cfp','College Playoff'],['nflespn','NFL Monday Night'],['nflfox','NFL FOX'],['nflnbc','NFL Sunday Night'],['nfltnf','NFL Thursday Night'],['nflnetflix','NFL Holiday Football'],['classic-1990s','1990s-inspired'],['classic-2000s','2000s-inspired'],['classic-2010s','2010s-inspired'],['sec-style','SEC-inspired'],['big-ten-style','Big Ten-inspired'],['acc-style','ACC-inspired']];
+ const choices=[['native','Automatic / season-appropriate network'],['abc','ABC College'],['nbc','NBC College'],['espn','ESPN College'],['fox','FOX College'],['cbs','CBS College'],['cw','CW'],['tnt','TNT'],['usa','USA'],['flosports','FloSports'],['swactv','SWAC TV'],['cfp','College Playoff'],['nflespn','NFL Monday Night'],['nflfox','NFL FOX'],['nflnbc','NFL Sunday Night'],['nfltnf','NFL Thursday Night'],['nflnetflix','NFL Holiday Football'],['classic-1990s','1990s-inspired'],['classic-2000s','2000s-inspired'],['classic-2010s','2010s-inspired'],['sec-style','SEC-inspired'],['big-ten-style','Big Ten-inspired'],['acc-style','ACC-inspired']];
  const defaults={style:'native',presentation:true,analyst:true,crowd:true,crowdVolume:65};
  function validate(v){return {style:choices.some(c=>c[0]===v?.style)?v.style:defaults.style,presentation:typeof v?.presentation==='boolean'?v.presentation:true,analyst:typeof v?.analyst==='boolean'?v.analyst:true,crowd:typeof v?.crowd==='boolean'?v.crowd:true,crowdVolume:Number.isFinite(v?.crowdVolume)?Math.max(0,Math.min(100,Math.round(v.crowdVolume))):defaults.crowdVolume};}
  let state=defaults,dialog=null;
@@ -48,7 +48,7 @@
    const defense=node('select',null,{display:'block',width:'100%',marginTop:'8px',padding:'8px',background:'#141e38',color:'white',border:'1px solid #ddd',font:'inherit'});
    root.RBUPlaybooks.defensive.forEach(item=>{const option=node('option',item.name);option.value=item.id;defense.appendChild(option);});defense.value=root.RBUPlaybooks.get().defense;defense.addEventListener('change',()=>root.RBUPlaybooks.setDefense(defense.value));defenseLabel.appendChild(defense);d.appendChild(defenseLabel);
   }
-  d.appendChild(node('p','Offline broadcast options. CPU styles change real CPU play-call tendencies. Original user controls and sound settings are unchanged.',{fontSize:'11px',lineHeight:'1.6',color:'#ddd'}));
+  d.appendChild(node('p','Automatic follows the active Coach Mode season for supported historical network packages. Select a network or classic style to override it. Historical packages are original approximations. CPU styles change real CPU play-call tendencies.',{fontSize:'11px',lineHeight:'1.6',color:'#ddd'}));
   const actions=node('div',null,{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',marginTop:'14px'});
   const credit=node('a','Upstream credits',{color:'#ddd',fontSize:'11px'});credit.href='upstream-credits.html';credit.target='_blank';credit.rel='noopener noreferrer';
   const source=node('a','Original source',{color:'#ddd',fontSize:'11px'});source.href='https://github.com/jaxsonbunch/retro-bowl-modded';source.target='_blank';source.rel='noopener noreferrer';
