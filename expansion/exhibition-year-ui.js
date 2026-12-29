@@ -5,7 +5,7 @@
  const R=root.RBC27,api=root.RBUHistoricalExhibition;
  if(!R||typeof R.hook!=='function'||!api||root.RBUExhibitionYearUI)return;
  const CURRENT=2026,years=[CURRENT,CURRENT],teamIds=[null,null],methods=['best-season','best-season'],lastKeys=[null,null];
- let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,previewMethod='best-season',showMissing=false,customEdit=false,error='',appliedMomentId=null;
+ let panel=null,bar=null,session=null,picker=null,notice=null,selects=[],wasSetup=false,last='',side=0,preview=CURRENT,previewMethod='best-season',showMissing=false,customEdit=false,error='';
  const css=(e,v)=>Object.assign(e.style,v);
  const node=(tag,text,style)=>{const e=root.document.createElement(tag);if(text!=null)e.textContent=text;if(style)css(e,style);return e;};
  const fixtureId=i=>{try{const raw=root.ds_map_find_value(root.global.gmlexh_fix,i===0?'away_team':'home_team');if(raw==null||raw==='')return -1;const id=Number(raw);return Number.isSafeInteger(id)&&id>=0?id:-1;}catch(_){return -1;}};
@@ -215,22 +215,35 @@
   }
   if(active){
    const pm=pendingMoment();
-   if(pm && appliedMomentId!==pm.id){
-    appliedMomentId=pm.id;
+   if(pm){
+    // Consume each request, including a repeat of the same catalog entry.
+    try{root.sessionStorage?.removeItem?.(MOMENT_KEY);}catch(_){}
+    const previous=[fixtureId(0),fixtureId(1)],previousYears=years.slice();
     try{
-     if(g?.gmlexh_fix){
-      const au=Number.isInteger(pm.teams?.away?.uid)?pm.teams.away.uid:(pm.teams?.away?.club?nflUid(pm.teams.away.club):null);
-      const hu=Number.isInteger(pm.teams?.home?.uid)?pm.teams.home.uid:(pm.teams?.home?.club?nflUid(pm.teams.home.club):null);
-      if(Number.isInteger(au))root.ds_map_set(g.gmlexh_fix,'away_team',au);
-      if(Number.isInteger(hu))root.ds_map_set(g.gmlexh_fix,'home_team',hu);
-     }
+     if(!g?.gmlexh_fix||previous.some(id=>id<0))throw Error('Fixture not ready');
+     const resolve=t=>{
+      const id=t?.kind==='nfl'?nflUid(t.club):null;
+      // College catalog UIDs are provisional and must not select unrelated schools.
+      return Number.isSafeInteger(id)&&id>=0?id:null;
+     };
+     const au=resolve(pm.teams?.away),hu=resolve(pm.teams?.home);
+     if(au===null||hu===null||au===hu)throw Error('Teams require manual selection');
+     root.ds_map_set(g.gmlexh_fix,'away_team',au);
+     root.ds_map_set(g.gmlexh_fix,'home_team',hu);
      sync();
-     const desired=Number.isInteger(pm.year)?pm.year:CURRENT;
-     years[0]=available(0).some(p=>p.year===desired)?desired:CURRENT;
-     years[1]=available(1).some(p=>p.year===desired)?desired:CURRENT;
-     loadSelected();
-     try{root.sessionStorage?.removeItem?.(MOMENT_KEY);}catch(_){}
-    }catch(_){}
+     const desired=pm.year;
+     if(!Number.isInteger(desired)||!available(0).some(p=>p.year===desired)||!available(1).some(p=>p.year===desired))throw Error('Historical roster unavailable');
+     years.fill(desired);
+     const result=loadSelected();
+     if(!result.ok)throw Error(result.reason);
+     root.RBUExhibitionMatchup?.refreshRatings();
+    }catch(_){
+     if(g?.gmlexh_fix&&previous.every(id=>id>=0)){
+      root.ds_map_set(g.gmlexh_fix,'away_team',previous[0]);
+      root.ds_map_set(g.gmlexh_fix,'home_team',previous[1]);
+      sync();years.splice(0,2,...previousYears);loadSelected();
+     }
+    }
    }
    const key=[uid(0),uid(1),...years].join(':');if(key!==last){last=key;refresh();}
   }
