@@ -52,7 +52,7 @@
    if(espnShield){
     const brand=({espn:'ESPN',abc:'ABC','sec-style':'SEC',cfp:'CFP','acc-style':'ACC'})[style];
     const trim=style==='cfp'?'#d6b476':style==='acc-style'?'#7db6ef':'#d9dce1';
-    Object.assign(panel.style,{background:'linear-gradient(90deg,'+collegeColor(g.away)+' 0%,#101116 42%,#101116 58%,'+collegeColor(g.home)+' 100%)',gridTemplateColumns:'1.1fr .72fr 1.22fr .72fr 1.1fr',border:'0',borderBottom:'2px solid '+accent,borderRadius:'8px 8px 4px 4px',boxShadow:'0 3px 8px #0009',fontFamily:'Arial Black, Arial, sans-serif'});
+    Object.assign(panel.style,{background:'linear-gradient(90deg,'+collegeColor(g.away)+' 0%,#101116 42%,'+accent+' 50%,#101116 58%,'+collegeColor(g.home)+' 100%)',gridTemplateColumns:'1.1fr .72fr 1.22fr .72fr 1.1fr',border:'0',borderBottom:'2px solid '+accent,borderRadius:'8px 8px 4px 4px',boxShadow:'0 3px 8px #0009',fontFamily:'Arial Black, Arial, sans-serif'});
     Object.assign(down.style,{background:'linear-gradient(#383b40,#080a0d)',borderRadius:'8px 8px 0 0',fontSize:'.68em',borderBottom:'0',borderLeft:'2px solid '+trim,borderRight:'2px solid '+trim});
     down.textContent=brand+'  '+String(g.down||'').toUpperCase();
     Object.assign(time.style,{flexDirection:'column',gap:'0',background:'linear-gradient(#08090b,#24272d)',borderRadius:'0 0 9px 9px',borderLeft:'2px solid '+trim,borderRight:'2px solid '+trim});
