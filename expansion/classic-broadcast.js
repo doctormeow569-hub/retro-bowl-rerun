@@ -367,7 +367,9 @@
   const key=JSON.stringify([p.id,p.year,left,y,w,h,g.awayScore,g.homeScore,g.clock,g.quarterText,g.down,g.downPossession,team(g.away),team(g.home)]);
   if(key!==last){
    const silver=p.layout==='silver'||p.id==='espn-2007'||p.id==='espn-2010'||p.id==='cbs-2009';
-   const dark=silver?'linear-gradient(#65727e,#111a23 48%,#34404b)':'#18202c';
+   const retro=p.id==='espn-2007'||p.id==='fox-1998';
+   const flat=/-(2017|2018|2020|2021|2022|2023|2024)$/.test(p.id);
+   const dark=retro?'linear-gradient(#50565c,#121519 48%,#32383c)':silver?'linear-gradient(#65727e,#111a23 48%,#34404b)':flat?'#141b25':'linear-gradient(#465361,#18202c 55%)';
    const edge=silver?'#bfc7ce':'#727d89',F=Math.max(9,Math.min(17,Math.floor((stacked?h/3:h)*.53)));
    applyBase('left:'+left+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;grid-template-columns:'+(stacked?'1fr auto':'1fr auto 1fr auto auto auto')+';grid-template-rows:'+(stacked?'repeat(3,1fr)':'100%')+';background:'+(silver?'linear-gradient(#dce0e3,#7b8792,#bec7cf)':'#171c23')+';border:1px solid '+edge+';gap:1px;padding:1px;font-size:'+F+'px;box-shadow:0 2px 4px #0009;');
    const side=(t,i)=>cell((g.downPossession===i?'▸ ':'')+team(t),{background:color(t),textShadow:'0 1px 2px #000',overflow:'hidden',justifyContent:'flex-start'});
@@ -384,7 +386,11 @@
   try{
    if(!root.RBC27||root.RBC27.online()||root.RBC27H2HGameplay?.suppressScorebug||root.RBC27CareerStart?.practice?.()){restore();return;}
    const native=root.document.querySelector('canvas#rbc-scorebug');
-   const info=root.RBCScorebug?.inspect?.(),g=info?.game;
+   const renderer=root.RBCScorebug;
+   // Leaving an explicit network must release the old override before
+   // deriving the historical package from the game's scheduled network.
+   if(selectedStyle==='native'&&renderer?.forced&&typeof renderer.clearForce==='function')renderer.clearForce();
+   const info=renderer?.inspect?.(),g=info?.game;
    if(!native||!info?.visible||!g?.away||!g?.home){restore();return;}
    if(historicFox()){
     if(hidden!==native){restore();hidden=native;previousOpacity=native.style.opacity;}
