@@ -38,3 +38,20 @@ test('patched native dynasty generator persists real opening names without repla
  t.saved[0].name='User changed';assert.equal(root.rb_dynasty_generate_roster({},t,2)[0].name,'User changed');
  assert.equal(root.rb_dynasty_generate_roster({}, {uid:999},1)[0].id,'default');assert.equal(defaultCalls,1);
 });
+
+test('historical Coach Mode save loader retains every supported start era',{skip:!dir},()=>{
+ const native=readFileSync(join(dir,'js','p9a0289798ef882515d346a1879af006db8bb28842b11994b0e8d2028eeef5aef.js'),'utf8');
+ const matches=native.match(/if \(v && SIDES\[v\.side\]\) saved = \{side: v\.side, role: ROLES\[v\.role\] \? v\.role : '', year:[^}]+\};/g);
+ assert.equal(matches?.length,1,'Expected a single patched historical save loader');
+ function restore(v){
+  const ctx={v,SIDES:{nfl:true,college:true},ROLES:{head:true},saved:null};
+  runInNewContext(matches[0],ctx);
+  return ctx.saved;
+ }
+ for(const side of ['nfl','college']){
+  for(let year=1998;year<=2026;year++)assert.equal(restore({side,role:'head',year}).year,year,side+' '+year);
+  for(const year of [undefined,null,1997,2027,'2004',2004.5,NaN])assert.equal(restore({side,role:'head',year}).year,2026);
+ }
+ assert.equal(restore({side:'unknown',year:2004}),null);
+ assert.equal(restore({side:'nfl',role:'invalid',year:2002}).role,'');
+});
