@@ -188,6 +188,37 @@
   }
   paint(start);
  }
+ // Distinct original presentation treatments; visual references are broadcast design galleries.
+ const introPackages={
+  espn:['stadium','#e6e8ed','#11131a','Arial Black, Arial, sans-serif','rise'],
+  abc:['stadium','#e6e8ed','#11131a','Arial Black, Arial, sans-serif','rise'],
+  cfp:['championship','#d5b56d','#17140e','Georgia, Arial, sans-serif','iris'],
+  fox:['split','#f5d148','#101e30','Arial Black, Arial, sans-serif','split'],
+  cbs:['eye','#a9dbff','#10233c','Arial, sans-serif','iris'],
+  nbc:['spotlight','#e9edf5','#121b32','Arial, sans-serif','fade'],
+  cw:['white','#ff5a12','#f4f3ef','Impact, Arial Narrow, sans-serif','wipe'],
+  tnt:['arena','#e9cb8f','#17191e','Arial Black, Arial, sans-serif','split'],
+  nflespn:['stadium','#e6e8ed','#191519','Arial Black, Arial, sans-serif','rise'],
+  nflfox:['split','#eed266','#111a26','Arial Black, Arial, sans-serif','split'],
+  nflnbc:['spotlight','#e6e4f2','#15172e','Arial, sans-serif','fade'],
+  nfltnf:['angle','#8be2f3','#0a2637','Arial, sans-serif','slide'],
+  nflnetflix:['angle','#f4e8e8','#211013','Arial, sans-serif','slide'],
+  'sec-style':['stadium','#ffcf47','#172e53','Arial Black, Arial, sans-serif','rise'],
+  'big-ten-style':['split','#87deff','#102839','Arial Narrow, Arial, sans-serif','split'],
+  'acc-style':['angle','#d7e4ff','#14294b','Arial, sans-serif','slide'],
+  usa:['white','#174b80','#f4f6fa','Arial, sans-serif','wipe'],
+  flosports:['angle','#7cf4c5','#102c2c','Arial, sans-serif','slide'],
+  swactv:['arena','#f9c44e','#311a25','Arial Black, Arial, sans-serif','split']
+ };
+ function introPackage(id){return introPackages[id]||['stadium','#dce5ef','#141724','Arial, sans-serif','rise'];}
+ function packageMotion(type){return ({
+  rise:[{clipPath:'inset(100% 0 0 0)',opacity:0},{clipPath:'inset(0)',opacity:1}],
+  split:[{clipPath:'inset(0 50% 0 50%)',opacity:0},{clipPath:'inset(0)',opacity:1}],
+  iris:[{clipPath:'ellipse(0% 0% at 50% 50%)',opacity:0},{clipPath:'ellipse(80% 80% at 50% 50%)',opacity:1}],
+  fade:[{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],
+  wipe:[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],
+  slide:[{translate:'-5% 0',opacity:0},{translate:'0 0',opacity:1}]
+ })[type];}
  function collegeIntro(f,p){
   const field=root.document.getElementById?.('canvas'),r=field?.getBoundingClientRect?.();
   const w=r?.width>250?r.width:root.innerWidth,h=r?.height>180?r.height:root.innerHeight;
@@ -201,7 +232,18 @@
   layer.style.borderTopColor=p.accent;layer.style.borderBottomColor=primary;
   if(visualFamily==='cinematic'){layer.style.borderTop='3px solid '+p.accent;layer.style.borderBottom='3px solid '+p.accent;}
   else if(visualFamily==='split'){layer.style.borderTop='10px solid '+p.accent;layer.style.borderBottom='10px solid '+(f.colors?.primary||p.bg);}
+  const [layout,trim,base,font,motionType]=introPackage(p.id);
+  layer.setAttribute('data-pregame-package',layout);
+  layer.style.fontFamily=font;
+  if(layout==='white')Object.assign(layer.style,{background:'linear-gradient(180deg,'+base+' 0 76%,#171717 76%)',color:'#171717',borderTop:'8px solid '+trim,borderBottom:'5px solid '+primary});
+  if(layout==='eye')layer.style.background='radial-gradient(ellipse at 50% 50%,#346597 0%,#132d4d 38%,'+base+' 74%)';
+  if(layout==='arena')layer.style.background='repeating-radial-gradient(ellipse at 50% 48%,transparent 0 34px,#ffffff12 35px 37px,transparent 38px 58px),linear-gradient(110deg,'+primary+','+base+' 44%,'+secondary+')';
+  if(layout==='angle')layer.style.background='linear-gradient(118deg,'+primary+' 0 24%,'+base+' 24% 73%,'+secondary+' 73%)';
+  if(layout==='spotlight')layer.style.background='radial-gradient(ellipse at 50% 0%,#ffffff40,transparent 55%),linear-gradient(90deg,'+primary+','+base+' 45% 55%,'+secondary+')';
+  if(layout==='championship')layer.style.background='linear-gradient(135deg,#4b3c22,'+base+' 50%,#544429)';
   const cap=el('div',p.label+'  /  '+f.label,{fontSize:compact?'11px':'clamp(12px,1.6vw,22px)',fontWeight:'800',letterSpacing:'.14em',color:'#dce5ef',paddingBottom:'6px',borderBottom:'1px solid #ffffff55',textShadow:'0 2px 3px #000',fontStyle:visualFamily==='split'?'italic':'normal'});
+  if(layout==='white')Object.assign(cap.style,{background:'#171717',color:trim,padding:'8px 12px',textShadow:'none',letterSpacing:'.04em'});
+  else if(layout==='eye'||layout==='arena')Object.assign(cap.style,{background:base,borderLeft:'6px solid '+trim,padding:'8px 12px'});
   layer.appendChild(cap);
   let stage=el('div',null,{display:'grid',alignItems:'stretch',gap:compact?'6px':'14px',minHeight:'0',flex:'1 1 auto',alignContent:'center'});
   if(f.match){
@@ -212,6 +254,11 @@
     card.appendChild(eyebrow);card.appendChild(el('div',t.name.toUpperCase(),{fontWeight:'900',fontSize:compact?'clamp(19px,4.1vw,30px)':'clamp(30px,5.1vw,76px)',lineHeight:'.97',overflowWrap:'anywhere'}));
     if(t.record)card.appendChild(el('div',t.record,{fontSize:'clamp(13px,2vw,25px)',fontWeight:'800'}));
     if(t.stats?.played&&!f.entrance)card.appendChild(el('div',(t.stats.pointsFor/t.stats.played).toFixed(1)+' PPG  •  '+(t.stats.pointsAgainst/t.stats.played).toFixed(1)+' ALLOWED',{fontSize:'clamp(9px,1.2vw,15px)',fontWeight:'700'}));
+    if(layout==='white')Object.assign(card.style,{background:'#fff',color:'#151515',textShadow:'none',borderTop:'9px solid '+t.color,borderBottom:'4px solid '+t.color});
+    if(layout==='white')eyebrow.style.color='#333';
+    if(layout==='arena')Object.assign(card.style,{borderRadius:'32px 5px',border:'2px solid '+trim,borderTop:'8px solid '+t.color});
+    if(layout==='eye')Object.assign(card.style,{borderRadius:'48% 12px / 20% 12px',border:'2px solid '+trim});
+    if(layout==='angle')card.style.clipPath='polygon(4% 0,100% 0,96% 100%,0 100%)';
     stage.appendChild(card);
    }
    if(f.entrance&&!compact)entranceArt(layer,f.match,p);
@@ -255,12 +302,14 @@
    }
    detail.appendChild(stats);
    if(f.player.position&&!hero)detail.appendChild(el('div',f.player.position,{fontSize:compact?'10px':'15px',letterSpacing:'.18em',fontWeight:'800',color:'#e8edf3'}));
-   if(hero){stage.appendChild(detail);stage.appendChild(portrait);}else{stage.appendChild(portrait);stage.appendChild(detail);}
+   if(layout==='white'){detail.style.background='#fff';detail.style.color='#171717';detail.style.padding='12px';portrait.style.border='4px solid '+primary;}
+   if(layout==='arena')portrait.style.borderRadius='32px 5px';
+   if(hero||layout==='angle'){stage.appendChild(detail);stage.appendChild(portrait);}else{stage.appendChild(portrait);stage.appendChild(detail);}
   }
   layer.appendChild(stage);
   const skip=el('button','SKIP INTRO',{alignSelf:'flex-end',pointerEvents:'auto',background:'#18232d',border:'1px solid #dce5ef',color:'#fff',padding:'6px 12px',fontWeight:'700'});skip.addEventListener('click',close);layer.appendChild(skip);
   if(!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
-   const motion=visualFamily==='cinematic'?[{opacity:0,scale:'.92'},{opacity:1,scale:'1'}]:visualFamily==='split'?[{clipPath:'inset(0 50% 0 50%)',opacity:0},{clipPath:'inset(0)',opacity:1}]:[{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1}];
+   const motion=packageMotion(motionType);
    stage.animate?.(motion,{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'});
    Array.from(stage.children).forEach((child,i)=>child.animate?.([{opacity:0,translate:(i%2?28:-28)+'px 0'},{opacity:1,translate:'0 0'}],{duration:350,delay:i*90,fill:'both'}));
   }
