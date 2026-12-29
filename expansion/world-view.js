@@ -23,47 +23,52 @@
   'small-market':{name:'SMALL-MARKET FRANCHISE',stadium:2,accent:'#37667d'},
   'large-market':{name:'LARGE-MARKET FRANCHISE',stadium:5,accent:'#8a2f3f'}
  };
- const campusBuildings=[
-  ['stadium','FOOTBALL STADIUM','Schedule, game day and stadium operations',2,3,10,7,'collegeRules'],
-  ['ops','FOOTBALL OPERATIONS','Team operations and program management',15,2,5,4,'collegeOps'],
-  ['athletics','ATHLETICS OFFICE','Rules, conferences and program settings',22,2,5,4,'collegeRules'],
-  ['recruiting','RECRUITING CENTER','Recruiting board, visits and commitments',29,2,5,4,'recruit'],
-  ['indoor','INDOOR PRACTICE FACILITY','Practice and preparation',15,8,6,4,'collegeRules'],
-  ['practice','OUTDOOR PRACTICE FIELDS','Practice fields and drills',2,13,10,5,'collegeRules'],
-  ['weight','WEIGHT ROOM','Strength, conditioning and development',23,8,4,4,'collegeOps'],
-  ['medical','MEDICAL CENTER','Recovery and player support',29,8,5,4,'collegeOps'],
-  ['academic','ACADEMIC CENTER','Academic support and eligibility',15,14,5,4,'recruit'],
-  ['dorms','STUDENT DORMITORIES','Student housing',23,14,5,4,'collegeOps'],
-  ['dining','DINING HALL','Team dining and nutrition',30,14,5,3,'collegeOps'],
-  ['alumni','ALUMNI CENTER','Alumni relations and events',29,19,5,3,'collegeRules'],
-  ['union','STUDENT UNION','Student life and campus activity',22,19,5,3,'collegeRules'],
-  ['store','TEAM STORE','Team merchandise and fan activity',2,20,4,3,'collegeRules'],
-  ['museum','TROPHY MUSEUM','Championships, awards and records',15,19,5,3,'collegeRules'],
-  ['media','MEDIA CENTER','News, rankings and broadcasts',8,20,4,3,'collegeRules'],
-  ['tailgate','STUDENT TAILGATING','Game-day student tailgating',2,0,10,2,'recruit'],
-  ['parking','PARKING AREAS','Campus parking and buses',2,11,10,1,'collegeRules'],
-  ['entrance','CAMPUS ENTRANCE','Campus gateway and alumni walk',15,0,19,1,'collegeOps']
+ // Centralized building registry. Every campus/city building is listed here with
+ // its real destination. Buildings without a functional feature have available=false
+ // and are NOT shown on the interactive map until that feature is implemented.
+ const CAMPUS_REGISTRY=[
+  {id:'stadium',name:'FOOTBALL STADIUM',level:'college',route:'collegeStadium',available:true,desc:'Upcoming game, records, weather and game-day options',status:'available',notifications:[],upgrades:false,x:2,y:3,w:10,h:7},
+  {id:'athletics',name:'ATHLETICS OFFICE',level:'college',route:'collegeRules',available:true,desc:'League rules, conferences and program settings',status:'available',notifications:[],upgrades:false,x:22,y:2,w:5,h:4},
+  {id:'recruiting',name:'RECRUITING CENTER',level:'college',route:'recruit',available:true,desc:'Recruiting board, visits and commitments',status:'available',notifications:[],upgrades:false,x:29,y:2,w:5,h:4},
+  {id:'media',name:'MEDIA CENTER',level:'college',route:'collegeMedia',available:true,desc:'Broadcast settings and presentation',status:'available',notifications:[],upgrades:false,x:8,y:20,w:4,h:3},
+  {id:'ops',name:'FOOTBALL OPERATIONS',level:'college',route:null,available:false,desc:'Program management, staff and budgets',status:'planned',notifications:[],upgrades:false,x:15,y:2,w:5,h:4},
+  {id:'indoor',name:'INDOOR PRACTICE FACILITY',level:'college',route:null,available:false,desc:'Practice and preparation',status:'planned',notifications:[],upgrades:false,x:15,y:8,w:6,h:4},
+  {id:'practice',name:'OUTDOOR PRACTICE FIELDS',level:'college',route:null,available:false,desc:'Practice fields and drills',status:'planned',notifications:[],upgrades:false,x:2,y:13,w:10,h:5},
+  {id:'weight',name:'WEIGHT ROOM',level:'college',route:null,available:false,desc:'Strength, conditioning and development',status:'planned',notifications:[],upgrades:false,x:23,y:8,w:4,h:4},
+  {id:'medical',name:'MEDICAL CENTER',level:'college',route:null,available:false,desc:'Recovery and player support',status:'planned',notifications:[],upgrades:false,x:29,y:8,w:5,h:4},
+  {id:'academic',name:'ACADEMIC CENTER',level:'college',route:null,available:false,desc:'Academic support and eligibility',status:'planned',notifications:[],upgrades:false,x:15,y:14,w:5,h:4},
+  {id:'dorms',name:'STUDENT DORMITORIES',level:'college',route:null,available:false,desc:'Student housing',status:'planned',notifications:[],upgrades:false,x:23,y:14,w:5,h:4},
+  {id:'dining',name:'DINING HALL',level:'college',route:null,available:false,desc:'Team dining and nutrition',status:'planned',notifications:[],upgrades:false,x:30,y:14,w:5,h:3},
+  {id:'alumni',name:'ALUMNI CENTER',level:'college',route:null,available:false,desc:'Alumni relations and events',status:'planned',notifications:[],upgrades:false,x:29,y:19,w:5,h:3},
+  {id:'union',name:'STUDENT UNION',level:'college',route:null,available:false,desc:'Student life and campus activity',status:'planned',notifications:[],upgrades:false,x:22,y:19,w:5,h:3},
+  {id:'store',name:'TEAM STORE',level:'college',route:null,available:false,desc:'Team merchandise and fan activity',status:'planned',notifications:[],upgrades:false,x:2,y:20,w:4,h:3},
+  {id:'museum',name:'TROPHY MUSEUM',level:'college',route:null,available:false,desc:'Championships, awards and records',status:'planned',notifications:[],upgrades:false,x:15,y:19,w:5,h:3},
+  {id:'tailgate',name:'STUDENT TAILGATING',level:'college',route:null,available:false,desc:'Game-day student tailgating',status:'planned',notifications:[],upgrades:false,x:2,y:0,w:10,h:2},
+  {id:'parking',name:'PARKING AREAS',level:'college',route:null,available:false,desc:'Campus parking and buses',status:'planned',notifications:[],upgrades:false,x:2,y:11,w:10,h:1},
+  {id:'entrance',name:'CAMPUS ENTRANCE',level:'college',route:null,available:false,desc:'Campus gateway and alumni walk',status:'planned',notifications:[],upgrades:false,x:15,y:0,w:19,h:1}
  ];
- const cityBuildings=[
-  ['stadium','NFL STADIUM','Schedule, game day and stadium operations',2,3,10,7,'nflSchedule'],
-  ['hq','TEAM HEADQUARTERS','Roster and football operations',15,2,5,4,'nflRoster'],
-  ['gm','GENERAL MANAGER OFFICE','Contracts, cap, trades and free agency',22,2,5,4,'nflContracts'],
-  ['owner','OWNERSHIP OFFICE','Franchise setup, finances and staff',29,2,5,4,'nflSetup'],
-  ['training','TRAINING FACILITY','Practice, conditioning and player development',15,8,6,4,'nflDepth'],
-  ['practice','PRACTICE FIELDS','Outdoor practice fields',2,13,10,5,'nflDepth'],
-  ['scouting','SCOUTING HEADQUARTERS','Prospect scouting and draft boards',23,8,4,4,'nflNative'],
-  ['medical','MEDICAL CENTER','Injuries, recovery and roster status',29,8,5,4,'nflRoster'],
-  ['warroom','DRAFT WAR ROOM','Draft board, prospects and draft day',15,14,5,4,'nflNative'],
-  ['store','TEAM STORE','Merchandise and fan support',23,14,5,4,'nflHome'],
-  ['media','SPORTS MEDIA STUDIO','News, rankings and broadcasts',30,14,5,3,'nflStandings'],
-  ['hall','HALL OF FAME MUSEUM','Championships, records and history',29,19,5,3,'nflNative'],
-  ['fan','FAN ENTERTAINMENT DISTRICT','Outdoor fan plaza and viewing area',2,20,10,3,'nflHome'],
-  ['restaurants','RESTAURANTS','Team district dining and fan traffic',22,19,5,3,'nflHome'],
-  ['hotel','HOTELS','Visiting fans and game-day travel',15,19,5,3,'nflSchedule'],
-  ['parking','PARKING FACILITIES','Stadium parking and traffic',2,11,10,1,'nflSchedule'],
-  ['transit','TRANSPORTATION AREA','Team buses and transit access',15,0,19,1,'nflSchedule'],
-  ['plaza','CHAMPIONSHIP PLAZA','Monuments and championship celebrations',2,0,10,2,'nflHome']
+ const CITY_REGISTRY=[
+  {id:'stadium',name:'NFL STADIUM',level:'nfl',route:'nflSchedule',available:true,desc:'Schedule, game day and stadium operations',status:'available',notifications:[],upgrades:true,x:2,y:3,w:10,h:7},
+  {id:'hq',name:'TEAM HEADQUARTERS',level:'nfl',route:'nflRoster',available:true,desc:'Roster and football operations',status:'available',notifications:[],upgrades:true,x:15,y:2,w:5,h:4},
+  {id:'gm',name:'GENERAL MANAGER OFFICE',level:'nfl',route:'nflContracts',available:true,desc:'Contracts, cap, trades and free agency',status:'available',notifications:[],upgrades:true,x:22,y:2,w:5,h:4},
+  {id:'owner',name:'OWNERSHIP OFFICE',level:'nfl',route:'nflSetup',available:true,desc:'Franchise setup, finances and staff',status:'available',notifications:[],upgrades:true,x:29,y:2,w:5,h:4},
+  {id:'training',name:'TRAINING FACILITY',level:'nfl',route:'nflDepth',available:true,desc:'Practice, conditioning and player development',status:'available',notifications:[],upgrades:true,x:15,y:8,w:6,h:4},
+  {id:'practice',name:'PRACTICE FIELDS',level:'nfl',route:'nflDepth',available:true,desc:'Outdoor practice fields',status:'available',notifications:[],upgrades:false,x:2,y:13,w:10,h:5},
+  {id:'scouting',name:'SCOUTING HEADQUARTERS',level:'nfl',route:'nflNative',available:true,desc:'Prospect scouting and draft boards',status:'available',notifications:[],upgrades:false,x:23,y:8,w:4,h:4},
+  {id:'medical',name:'MEDICAL CENTER',level:'nfl',route:'nflRoster',available:true,desc:'Injuries, recovery and roster status',status:'available',notifications:[],upgrades:true,x:29,y:8,w:5,h:4},
+  {id:'warroom',name:'DRAFT WAR ROOM',level:'nfl',route:'nflNative',available:true,desc:'Draft board, prospects and draft day',status:'available',notifications:[],upgrades:false,x:15,y:14,w:5,h:4},
+  {id:'store',name:'TEAM STORE',level:'nfl',route:'nflHome',available:true,desc:'Merchandise and fan support',status:'available',notifications:[],upgrades:false,x:23,y:14,w:5,h:4},
+  {id:'media',name:'SPORTS MEDIA STUDIO',level:'nfl',route:'nflStandings',available:true,desc:'News, rankings and broadcasts',status:'available',notifications:[],upgrades:false,x:30,y:14,w:5,h:3},
+  {id:'hall',name:'HALL OF FAME MUSEUM',level:'nfl',route:'nflNative',available:true,desc:'Championships, records and history',status:'available',notifications:[],upgrades:false,x:29,y:19,w:5,h:3},
+  {id:'fan',name:'FAN ENTERTAINMENT DISTRICT',level:'nfl',route:'nflHome',available:true,desc:'Outdoor fan plaza and viewing area',status:'available',notifications:[],upgrades:false,x:2,y:20,w:10,h:3},
+  {id:'restaurants',name:'RESTAURANTS',level:'nfl',route:'nflHome',available:true,desc:'Team district dining and fan traffic',status:'available',notifications:[],upgrades:false,x:22,y:19,w:5,h:3},
+  {id:'hotel',name:'HOTELS',level:'nfl',route:'nflSchedule',available:true,desc:'Visiting fans and game-day travel',status:'available',notifications:[],upgrades:false,x:15,y:19,w:5,h:3},
+  {id:'parking',name:'PARKING FACILITIES',level:'nfl',route:'nflSchedule',available:true,desc:'Stadium parking and traffic',status:'available',notifications:[],upgrades:false,x:2,y:11,w:10,h:1},
+  {id:'transit',name:'TRANSPORTATION AREA',level:'nfl',route:'nflSchedule',available:true,desc:'Team buses and transit access',status:'available',notifications:[],upgrades:false,x:15,y:0,w:19,h:1},
+  {id:'plaza',name:'CHAMPIONSHIP PLAZA',level:'nfl',route:'nflHome',available:true,desc:'Monuments and championship celebrations',status:'available',notifications:[],upgrades:false,x:2,y:0,w:10,h:2}
  ];
+ const campusBuildings=CAMPUS_REGISTRY.filter(b=>b.available).map(b=>[b.id,b.name,b.desc,b.x,b.y,b.w,b.h,b.route]);
+ const cityBuildings=CITY_REGISTRY.filter(b=>b.available).map(b=>[b.id,b.name,b.desc,b.x,b.y,b.w,b.h,b.route]);
  const ACTIONS={
   nflSchedule:()=>root.RBUNFLFranchise?.open('SCHEDULE'),
   nflRoster:()=>root.RBUNFLFranchise?.open('ROSTER'),
@@ -74,7 +79,8 @@
   nflStandings:()=>root.RBUNFLFranchise?.open('STANDINGS'),
   nflNative:()=>{const ok=root.RBC27ProLeague?.franchise?.();return ok===false?!!root.RBUNFLFranchise?.open('HOME'):true;},
   collegeRules:()=>root.RBUDynastyRules?.open(),
-  collegeOps:()=>root.RBUDynastyRules?.open(),
+  collegeStadium:()=>true,
+  collegeMedia:()=>root.RBUBroadcastSettings?.open?.(),
   recruit:()=>root.RBURecruitingCentral?.open?.()||root.RBC27RecruitScreen?.open('season')
  };
  let saved=null,dialog=null,raf=0,resizeHandler=null,keyHandler=null;
@@ -369,7 +375,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
    }
    if(selected){const b=layout.buildings.find(q=>q.id===selected);if(b){c.strokeStyle=moveMode?'#ffdc8a':'#fff';c.lineWidth=3;c.strokeRect(b.x*TILE-2,b.y*TILE-2,b.w*TILE+4,b.h*TILE+4);}}
    // flags
-   if(prefs.settings.animatedCrowds&&!prefs.settings.reducedMotion){for(const b of layout.buildings.filter(x=>['stadium','ops','athletics','hq','owner'].includes(x.id))){const fx=b.x*TILE+4,fy=b.y*TILE-8;c.fillStyle='#d7deea';c.fillRect(fx,fy,1,9);c.fillStyle='#ffdc8a';c.fillRect(fx+1,fy+Math.round(Math.sin(performance.now()/300+b.x)*1),6,4);}}
+   if(prefs.settings.animatedCrowds&&!prefs.settings.reducedMotion){for(const b of layout.buildings.filter(x=>['stadium','athletics','hq','owner'].includes(x.id))){const fx=b.x*TILE+4,fy=b.y*TILE-8;c.fillStyle='#d7deea';c.fillRect(fx,fy,1,9);c.fillStyle='#ffdc8a';c.fillRect(fx+1,fy+Math.round(Math.sin(performance.now()/300+b.x)*1),6,4);}}
    c.restore();
    // weather and lighting overlays (screen space)
    const phase=dayPhase(timeHour());
@@ -411,7 +417,7 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
     panel.appendChild(h('p','Campus visual level '+(campusPresets[layout.preset]?.stadium||2)+'. Facility football effects stay in native program systems.'));
    }
    const action=def.action,row=h('div',null,'w-row');panel.appendChild(row);
-   const labels={nflSchedule:'OPEN SCHEDULE',nflRoster:'OPEN ROSTER',nflContracts:'OPEN CONTRACTS',nflSetup:'OPEN FRANCHISE SETUP',nflDepth:'OPEN DEPTH CHART',nflHome:'OPEN HOME',nflStandings:'OPEN STANDINGS',nflNative:'OPEN NFL FRANCHISE',collegeRules:'OPEN LEAGUE RULES',collegeOps:'OPEN PROGRAM MENU',recruit:'OPEN RECRUITING'};
+   const labels={nflSchedule:'OPEN SCHEDULE',nflRoster:'OPEN ROSTER',nflContracts:'OPEN CONTRACTS',nflSetup:'OPEN FRANCHISE SETUP',nflDepth:'OPEN DEPTH CHART',nflHome:'OPEN HOME',nflStandings:'OPEN STANDINGS',nflNative:'OPEN NFL FRANCHISE',collegeRules:'OPEN LEAGUE RULES',collegeStadium:'OPEN GAME DAY',collegeMedia:'OPEN BROADCAST SETTINGS',recruit:'OPEN RECRUITING'};
    const act=h('button',labels[action]||'OPEN MANAGEMENT','primary');act.type='button';act.onclick=()=>{if(action==='recruit'&&!root.RBURecruitingCentral?.open&&!root.RBC27RecruitScreen?.open){msg.textContent='Recruiting opens in the native college season screen.';return;}if(!openAction(action))msg.textContent='Open this from the active franchise season.';};row.appendChild(act);
    if(moveMode){
     const rot=h('button','ROTATE');rot.type='button';rot.onclick=()=>{const before=JSON.parse(JSON.stringify(get().layouts[m]));const r=rotateBuilding(m,b.id);if(r.ok){undo.push(before);redo.length=0;layout=get().layouts[m];render();showPanel(b);msg.textContent='Building rotated.';}else msg.textContent=r.reason;};row.appendChild(rot);
@@ -497,5 +503,6 @@ dialog.rbu-world{--gold:#ffdc8a;--line:#edf1fa;position:fixed;inset:0;width:100%
   }
   return true;
  }
- root['RBEWorldView']={get,settings,settingsSpec:settingSpec,defaultSettings,open,close,canOpen,mode,viewEnabled,presets:presetOptions,presetNames:()=>({campus:Object.keys(campusPresets),city:Object.keys(cityPresets)}),buildings:()=>({campus:campusBuildings.map(b=>({id:b[0],name:b[1],desc:b[2],action:b[7]})),city:cityBuildings.map(b=>({id:b[0],name:b[1],desc:b[2],action:b[7]}))}),layout,presetLayout,moveBuilding,rotateBuilding,setPreset,resetLayout,canPlace,actionFor,openAction,facilityIndex,facilityInfo,upgradeFacility,actions:Object.keys(ACTIONS),grid:{w:GRID_W,h:GRID_H,tile:TILE}};
+ root['RBEWorldView']={get,settings,settingsSpec:settingSpec,defaultSettings,open,close,canOpen,mode,viewEnabled,presets:presetOptions,presetNames:()=>({campus:Object.keys(campusPresets),city:Object.keys(cityPresets)}),buildings:()=>({campus:campusBuildings.map(b=>({id:b[0],name:b[1],desc:b[2],action:b[7]})),city:cityBuildings.map(b=>({id:b[0],name:b[1],desc:b[2],action:b[7]}))}),registry:()=>({campus:CAMPUS_REGISTRY.map(b=>({...b})),city:CITY_REGISTRY.map(b=>({...b}))}),notificationsFor:(m,id)=>[],layout,presetLayout,moveBuilding,rotateBuilding,setPreset,resetLayout,canPlace,actionFor,openAction,facilityIndex,facilityInfo,upgradeFacility,actions:Object.keys(ACTIONS),grid:{w:GRID_W,h:GRID_H,tile:TILE}};
+ root['RBBuildingRegistry']={campus:CAMPUS_REGISTRY.map(b=>({...b})),city:CITY_REGISTRY.map(b=>({...b})),all:()=>CAMPUS_REGISTRY.concat(CITY_REGISTRY).map(b=>({...b}))};
 })(window);

@@ -1,3 +1,11 @@
+## Campus View navigation fix and centralized building registry
+
+- Removed generic fallback routes that sent unrelated campus buildings to League Rules.
+- Campus View now shows only buildings with working destinations: Football Stadium (game day), Athletics Office (league rules), Recruiting Center (recruiting) and Media Center (broadcast settings).
+- Added a centralized building registry (`CAMPUS_REGISTRY`, `CITY_REGISTRY`, exported as `RBBuildingRegistry`) listing all planned campus and NFL city buildings with ID, name, level, route, availability, status, notifications and upgrade support.
+- Buildings without an implemented feature are hidden from the interactive map until that feature is ready.
+- Updated world-view tests for the new interactive building set.
+
 ## Silent broadcast event recording when commentary audio is disabled
 
 - `stat-commentary.js` `nativeCall` now accepts an `audioOn` flag. When audio is off, it still records the play to the broadcast event feed and returns without speaking.

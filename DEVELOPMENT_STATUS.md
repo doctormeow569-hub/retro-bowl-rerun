@@ -22,6 +22,12 @@ Updated: 2026-12-29
 - Browser automation: unavailable. No E2E, visual, mobile or Chromebook test completed.
 - Manual full-game, franchise, career and historical-rule playthroughs: not done in this audit.
 
+## Latest batch
+
+- Campus View navigation fix: removed generic fallback routes to League Rules; only functional buildings remain interactive.
+- Added centralized building registry with availability/status/notifications/upgrade fields.
+- World-view tests pass (5 tests).
+
 ## Deployed feature state
 
 - Native engine: preserved. Upstream commit is pinned and checked in the build workflow.
