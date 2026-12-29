@@ -289,7 +289,12 @@
   'nfl-2014-nfc-championship-seahawks-comeback':{id:'fox-2015-nfc-championship',network:'nflfox',layout:'bottom',year:2014,broadcastYear:2015,label:'NFC CHAMPIONSHIP'},
   'college-2005-bush-push-usc-notre-dame':{id:'nbc-2005-notre-dame',network:'nbc',layout:'top',year:2005,broadcastYear:2005,label:'NOTRE DAME FOOTBALL'},
   'college-2013-iron-bowl-kick-six':{id:'cbs-2013-iron-bowl',network:'cbs',layout:'top',year:2013,broadcastYear:2013,label:'IRON BOWL'},
-  'college-2007-app-state-michigan':{id:'btn-2007-opening',network:'big-ten-style',layout:'top',year:2007,broadcastYear:2007,label:'BIG TEN FOOTBALL'}
+  'college-2007-app-state-michigan':{id:'btn-2007-opening',network:'big-ten-style',layout:'top',year:2007,broadcastYear:2007,label:'BIG TEN FOOTBALL'},
+  'nfl-super-bowl-xlii-helmet-catch':{id:'fox-2008-helmet-catch',network:'nflfox',layout:'silver',year:2007,broadcastYear:2008,label:'SUPER BOWL XLII'},
+  'nfl-super-bowl-xlix-malcolm-butler':{id:'nbc-2015-super-bowl',network:'nbc',layout:'top',year:2014,broadcastYear:2015,label:'SUPER BOWL XLIX'},
+  'nfl-2021-afc-divisional-13-seconds':{id:'cbs-2022-afc-divisional',network:'cbs',layout:'top',year:2021,broadcastYear:2022,label:'AFC DIVISIONAL'},
+  'college-2018-rose-bowl-georgia-oklahoma':{id:'espn-2018-rose-bowl',network:'espn',layout:'top',year:2017,broadcastYear:2018,label:'ROSE BOWL'},
+  'college-2018-cfp-national-championship':{id:'espn-2018-cfp-championship',network:'espn',layout:'top',year:2017,broadcastYear:2018,label:'CFP NATIONAL CHAMPIONSHIP'}
  });
  function momentPackage(id){const p=momentPackages[id];return p&&Object.prototype.hasOwnProperty.call(momentPackages,id)?{...p}:null;}
  function activeMomentPackage(){

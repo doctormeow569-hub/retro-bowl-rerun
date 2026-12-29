@@ -124,9 +124,9 @@ test('every curated Historic Moment has a dated broadcast package and live score
  const root={innerWidth:960,innerHeight:540,global:{gmlexhibition:true},RBC27:{online:()=>false,controller:()=>c},RBCScorebug:{inspect:()=>({visible:true,game:g})},document:{body,querySelector:()=>native,createElement:el,getElementById:id=>id==='canvas'?canvas:null},setInterval:f=>{ticks.push(f);return 1},addEventListener(){}};
  for(const file of ['historical-moments.js','classic-broadcast.js'])runInNewContext(readFileSync(new URL('./'+file,import.meta.url),'utf8'),{window:root});
  const api=root.RBUClassicBroadcast, catalog=root.RBUHistoricalMoments.listCatalog();
- assert.equal(catalog.length,9);
+ assert.equal(catalog.length,14);
  const layouts=new Set();
- const expected=['nflfox','nflfox','abc','fox','nflfox','nflfox','nbc','cbs','big-ten-style'];
+ const expected=['nflfox','nflfox','abc','fox','nflfox','nflfox','nbc','cbs','big-ten-style','nflfox','nbc','cbs','espn','espn'];
  for(const [i,sc] of catalog.entries()){
   const p=api.momentPackage(sc.id);
   assert.ok(p,sc.id);assert.equal(p.year,sc.year);assert.equal(p.network,expected[i]);assert.ok(p.broadcastYear>=sc.year);layouts.add(p.id);
