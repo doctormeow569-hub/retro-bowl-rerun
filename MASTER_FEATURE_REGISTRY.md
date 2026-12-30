@@ -221,12 +221,12 @@ Updated: 2026-12-29
 - Development Phases: Not Started
 
 ## Practice Mode 2.0
-- Practice Setup Screen: Not Started
-- Practice Types: Not Started
-- Situation Editor: Not Started
-- Practice Pause Menu: Not Started
-- Play Repetition: Not Started
-- No Broadcast Commentary: Not Started
+- Practice Setup Screen: In Progress
+- Practice Types: In Progress
+- Situation Editor: In Progress
+- Practice Pause Menu: In Progress
+- Play Repetition: In Progress
+- No Broadcast Commentary: In Progress
 - Practice Facilities: Not Started
 - Advanced Quarterback Practice: Not Started
 - Defensive Practice: Not Started

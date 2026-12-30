@@ -112,7 +112,7 @@
  function tick(){
   if(booting())return;
   try{
-   if(root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()){stopAmbient();return;}
+   if(root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.() || root.RBEPracticeMode?.active?.() || root.sessionStorage?.getItem?.('rbe_practice_mode') === '1'){stopAmbient();return;}
    const c=root.RBC27?.controller?.();
    if(!c||typeof c!=='object'){controller=null;previousScores=null;previousBallState=-1;stopAmbient();return;}
    if(controller!==c){controller=c;previousScores=Array.isArray(c.gmlteam_score)?c.gmlteam_score.slice():null;previousBallState=-1;}

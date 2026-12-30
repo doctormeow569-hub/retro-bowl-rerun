@@ -1,12 +1,14 @@
 /* Practice Mode. Uses the existing Retro Bowl exhibition engine, which does not
-   affect franchise records, stats or schedules. Custom down/distance injection
-   is not wired to the engine yet; this is documented as a limitation. */
+   affect franchise records, stats or schedules. Situation changes modify the
+   live exhibition controller. */
 (function(root){
  'use strict';
  if(root.RBEPracticeMode)return;
  const doc=root.document;
- let panel=null,sessions=0;
- try{sessions=Number(root.localStorage?.getItem('rbe_practice_sessions')||0)||0;}catch(_){sessions=0;}
+ const STORAGE_KEY='rbe_practice_sessions';
+ const PRACTICE_FLAG='rbe_practice_mode';
+ let panel=null,sessions=0,pauseButton=null,pauseDialog=null,repeatTimer=null,lastState=0,originalSituation=null;
+ try{sessions=Number(root.localStorage?.getItem(STORAGE_KEY)||0)||0;}catch(_){sessions=0;}
  function storage(){try{const s=root.localStorage;if(s){const k='__rbe_practice_probe';s.setItem(k,'1');s.removeItem(k);return s;}}catch(_){}return null;}
  function css(){if(doc.getElementById('rbe-practice-css'))return;const st=doc.createElement('style');st.id='rbe-practice-css';st.textContent=`
 dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 120px),linear-gradient(180deg,#16311f,#0b1f14);color:#f4f1e5;border:0;overflow:auto;font:15px system-ui,sans-serif;text-align:left}
@@ -19,9 +21,102 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
 .rbe-practice button:hover,.rbe-practice button:focus-visible{outline:2px solid #f4d28d;outline-offset:2px}
 .rbe-practice .primary{background:#f0cc82;border-color:#fff3cc;color:#142033}
 .rbe-practice .note{border-left:4px solid #ffb45e;background:#3b2518;padding:8px 10px;color:#ffe2b7;font-size:12px}
+.rbe-practice-menu{position:fixed;right:12px;bottom:12px;z-index:2147483000}
+.rbe-practice-menu button{background:#f0cc82;border:2px solid #fff3cc;color:#142033;padding:10px 14px;font:11px RBUBoot,monospace;cursor:pointer}
+.rbe-practice-dialog{position:fixed;inset:auto 12px 56px auto;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#101820;color:#f4f1e5;border:2px solid #a9b6ca;padding:12px;z-index:2147483001;font:13px system-ui,sans-serif}
+.rbe-practice-dialog label{display:block;margin:8px 0 4px;font-size:12px}
+.rbe-practice-dialog input,.rbe-practice-dialog select{width:100%;padding:6px;border:1px solid #64748b;background:#11182a;color:#fff}
 `;doc.head.appendChild(st);}
  function close(){if(!panel)return;const old=panel;panel=null;try{if(old.open)old.close();}catch(_){}old.remove?.();}
- function native(row){const menu=doc.getElementById('rbm');const target=menu?.querySelector('[data-row=\"'+row+'\"]');if(!target)return false;close();target.click();return true;}
+ function native(row){const menu=doc.getElementById('rbm');const target=menu?.querySelector('[data-row=\\\"'+row+'\\\"]');if(!target)return false;close();target.click();return true;}
+ function launchPractice(){root.RBEPracticeMode.active=true;try{root.sessionStorage?.setItem?.(PRACTICE_FLAG,'1');}catch(_){}sessions+=1;try{storage()?.setItem(STORAGE_KEY,String(sessions));}catch(_){}}
+ function applySituation(input){
+  const api=root.RBUPracticeSettings; if(!api)return {ok:false,error:'settings-unavailable'};
+  const value=api.validateSettings(input||api.get()); if(!value)return {ok:false,error:'invalid-settings'};
+  const controller=root.RBC27?.controller?.(); if(!controller)return {ok:false,error:'no-controller'};
+  try{
+   controller.gmldown=value.down;
+   controller.gmlyards=value.distance;
+   controller.gmlscrimmage=value.ballPosition-50;
+   controller.gmlpossession=value.possession;
+   controller.gmlquarter=value.quarter;
+   controller.gmlminutes=value.minutes;
+   controller.gmlseconds=value.seconds;
+   if(Array.isArray(controller.gmlteam_score)){controller.gmlteam_score[0]=value.scoreAway;controller.gmlteam_score[1]=value.scoreHome;}
+   controller.gmltimeouts=value.timeouts;controller.gmltimeouts_p2=value.timeouts;
+   originalSituation=Object.assign({},value);
+   api.set(value);
+   return {ok:true};
+  }catch(e){return {ok:false,error:String(e&&e.message?e.message:e)};}
+ }
+ function repeatPlay(){if(originalSituation)return applySituation(originalSituation);}
+ function resetPractice(){originalSituation=null;return applySituation(root.RBUPracticeSettings.get());}
+ function setDefense(value){
+  const controller=root.RBC27?.controller?.(); if(!controller)return;
+  // The engine has no public no-defense switch; store the request and zero the
+  // defensive roster speed only when explicitly requested.
+  try{
+   const list=controller.gmldefense_roster||controller.gmldefense; // best effort
+   if(value==='none'&&list&&typeof root.ds_exists==='function'&&root.ds_exists(list,2)){
+    for(let i=0;i<root.ds_list_size(list);i++){const p=root.ds_list_find_value(list,i);if(root.ds_exists(p,1))root.ds_map_set(p,'speed',1);}
+   }
+  }catch(_){}
+ }
+ function openPauseDialog(){
+  if(pauseDialog)return;
+  const d=pauseDialog=doc.createElement('div');d.className='rbe-practice-dialog';
+  const settings=root.RBUPracticeSettings.get();
+  d.innerHTML=`<strong>PRACTICE MENU</strong>
+<label>Down<select id="rbe-pm-down">${[1,2,3,4].map(n=>`<option value="${n}" ${settings.down===n?'selected':''}>${n}</option>`).join('')}</select></label>
+<label>Distance<input id="rbe-pm-distance" type="number" min="1" max="99" value="${settings.distance}"></label>
+<label>Ball position (0-100)<input id="rbe-pm-ball" type="number" min="0" max="100" value="${settings.ballPosition}"></label>
+<label>Hash<select id="rbe-pm-hash">${['left','middle','right'].map(v=>`<option value="${v}" ${settings.hash===v?'selected':''}>${v}</option>`).join('')}</select></label>
+<label>Possession<select id="rbe-pm-possession"><option value="0" ${settings.possession===0?'selected':''}>Away</option><option value="1" ${settings.possession===1?'selected':''}>Home</option></select></label>
+<label>Quarter<input id="rbe-pm-quarter" type="number" min="1" max="10" value="${settings.quarter}"></label>
+<label>Minutes<input id="rbe-pm-minutes" type="number" min="0" max="59" value="${settings.minutes}"></label>
+<label>Seconds<input id="rbe-pm-seconds" type="number" min="0" max="59" value="${settings.seconds}"></label>
+<label>Score away<input id="rbe-pm-score-away" type="number" min="0" max="999" value="${settings.scoreAway}"></label>
+<label>Score home<input id="rbe-pm-score-home" type="number" min="0" max="999" value="${settings.scoreHome}"></label>
+<label>Timeouts<input id="rbe-pm-timeouts" type="number" min="0" max="3" value="${settings.timeouts}"></label>
+<label>Defense<select id="rbe-pm-defense"><option value="active" ${settings.defense==='active'?'selected':''}>Active</option><option value="stationary" ${settings.defense==='stationary'?'selected':''}>Stationary</option><option value="none" ${settings.defense==='none'?'selected':''}>No defense</option></select></label>
+<label><input id="rbe-pm-auto" type="checkbox" ${settings.autoReset?'checked':''}> Automatic reset</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button id="rbe-pm-apply">APPLY SITUATION</button>
+<button id="rbe-pm-repeat">REPEAT LAST PLAY</button>
+<button id="rbe-pm-reset">RESET PRACTICE</button>
+<button id="rbe-pm-exit">EXIT PRACTICE</button>
+</div>`;
+  doc.body.appendChild(d);
+  const read=()=>({
+   down:Number(d.querySelector('#rbe-pm-down').value),
+   distance:Number(d.querySelector('#rbe-pm-distance').value),
+   ballPosition:Number(d.querySelector('#rbe-pm-ball').value),
+   hash:d.querySelector('#rbe-pm-hash').value,
+   possession:Number(d.querySelector('#rbe-pm-possession').value),
+   quarter:Number(d.querySelector('#rbe-pm-quarter').value),
+   minutes:Number(d.querySelector('#rbe-pm-minutes').value),
+   seconds:Number(d.querySelector('#rbe-pm-seconds').value),
+   scoreAway:Number(d.querySelector('#rbe-pm-score-away').value),
+   scoreHome:Number(d.querySelector('#rbe-pm-score-home').value),
+   timeouts:Number(d.querySelector('#rbe-pm-timeouts').value),
+   defense:d.querySelector('#rbe-pm-defense').value,
+   autoReset:d.querySelector('#rbe-pm-auto').checked
+  });
+  d.querySelector('#rbe-pm-apply').onclick=()=>{const v=read();setDefense(v.defense);applySituation(v);};
+  d.querySelector('#rbe-pm-repeat').onclick=()=>repeatPlay();
+  d.querySelector('#rbe-pm-reset').onclick=()=>resetPractice();
+  d.querySelector('#rbe-pm-exit').onclick=()=>{root.RBEPracticeMode.active=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}closePauseDialog();removePauseButton();};
+ }
+ function closePauseDialog(){if(pauseDialog){pauseDialog.remove();pauseDialog=null;}}
+ function ensurePauseButton(){
+  if(!root.RBEPracticeMode.active)return;
+  if(pauseButton)return;
+  css();
+  pauseButton=doc.createElement('div');pauseButton.className='rbe-practice-menu';
+  const b=doc.createElement('button');b.textContent='PRACTICE MENU';b.onclick=openPauseDialog;pauseButton.appendChild(b);
+  doc.body.appendChild(pauseButton);
+ }
+ function removePauseButton(){if(pauseButton){pauseButton.remove();pauseButton=null;}closePauseDialog();}
  function open(){
   if(panel||!doc?.body)return false;
   css();
@@ -33,9 +128,9 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   const h=doc.createElement('h1');h.textContent='PRACTICE';t.appendChild(h);
   const back=doc.createElement('button');back.textContent='BACK';back.onclick=close;head.appendChild(back);
   const p=doc.createElement('p');p.textContent='Practice uses the existing Retro Bowl exhibition engine. Exhibition games do not change franchise records, stats or schedules, so you can experiment freely.';shell.appendChild(p);
-  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Practice runs in the existing game engine; crowd and stadium visuals come from the engine. Down, distance, field position, score and time injection is not yet wired.';shell.appendChild(note);
+  const note=doc.createElement('div');note.className='note';note.textContent='Practice sessions so far: '+sessions+'. Down, distance, field position, score and time can be changed from the practice menu during the game.';shell.appendChild(note);
   const row=doc.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:8px';shell.appendChild(row);
-  const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
+  const free=doc.createElement('button');free.className='primary';free.textContent='FREE PRACTICE (EXHIBITION)';free.onclick=()=>{launchPractice();const ok=native(3);if(ok){close();}else{note.textContent='Exhibition is not available right now.';}};
   row.appendChild(free);
   const sandbox=doc.createElement('button');sandbox.textContent='FREE PLAY SANDBOX (INDOOR)';sandbox.onclick=()=>{
    let ok=false;
@@ -50,17 +145,18 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
     ok=true;
    }catch(e){ok=false;note.textContent='Practice room failed: '+String(e&&e.message?e.message:e);}
    if(!ok){note.textContent='Practice room is not available right now.'+(note.textContent?' '+note.textContent:'');return;}
-   sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}try{root.sessionStorage?.setItem?.('rbe_practice_sandbox','1');}catch(_){}
+   launchPractice();
+   close();
   };row.appendChild(sandbox);
   const dismiss=doc.createElement('button');dismiss.textContent='CLOSE';dismiss.onclick=close;row.appendChild(dismiss);
   const scenarios=root.RBUHistoricalMoments?.listCatalog?.()||[];
   if(scenarios.length){
     const h2=doc.createElement('h2');h2.textContent='PRACTICE A HISTORIC MOMENT';shell.appendChild(h2);
-    const p2=doc.createElement('p');p2.textContent='Pick a moment to open exhibition with its teams and season where roster data exists. Exact score, clock, down, distance and field position are not injected yet.';shell.appendChild(p2);
+    const p2=doc.createElement('p');p2.textContent='Pick a moment to open exhibition with its teams and season where roster data exists. Exact score, clock, down, distance and field position can be adjusted in the practice menu.';shell.appendChild(p2);
     const list=doc.createElement('div');list.style.cssText='display:grid;gap:8px';shell.appendChild(list);
     scenarios.forEach(sc=>{
       const b=doc.createElement('button');b.textContent=sc.title+' ('+sc.year+')';
-      b.onclick=()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}const ok=native(3);if(ok){sessions+=1;try{storage()?.setItem('rbe_practice_sessions',String(sessions));}catch(_){}}else{note.textContent='Exhibition is not available right now.';}};
+      b.onclick=()=>{try{root.sessionStorage?.setItem?.('rbe_pending_moment',JSON.stringify(sc));}catch(_){}launchPractice();const ok=native(3);if(ok){close();}else{note.textContent='Exhibition is not available right now.';}};
       list.appendChild(b);
     });
   }
@@ -70,5 +166,19 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   doc.body.appendChild(d);try{d.showModal();}catch(_){close();return false;}
   return true;
  }
- root.RBEPracticeMode={open,close,canOpen:()=>!!doc?.body,sessions:()=>sessions};
+ function update(){
+  const roomName=(()=>{try{return root.room_get_name(root.g_pBuiltIn.get_current_room())||'';}catch(_){return '';}})();
+  if(roomName()!=='rm_exhibition'){root.RBEPracticeMode.active=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}removePauseButton();return;}
+  if(root.RBEPracticeMode.active||root.sessionStorage?.getItem?.(PRACTICE_FLAG)==='1'){root.RBEPracticeMode.active=true;ensurePauseButton();}
+  else removePauseButton();
+  const c=root.RBC27?.controller?.();
+  if(c&&root.RBEPracticeMode.active){
+   const state=Number(c.gmlstate);
+   const settings=root.RBUPracticeSettings.get();
+   if(settings.autoReset&&lastState===2&&state!==2&&state!==undefined){if(repeatTimer)clearTimeout(repeatTimer);repeatTimer=setTimeout(()=>{if(root.RBEPracticeMode.active)applySituation(originalSituation||settings);},900);}
+   lastState=state;
+  }
+ }
+ if(doc?.body&&root.setInterval){update();root.setInterval(update,250);}
+ root.RBEPracticeMode={open,close,canOpen:()=>!!doc?.body,sessions:()=>sessions,active:false,applySituation,repeatPlay,resetPractice};
 })(window);
