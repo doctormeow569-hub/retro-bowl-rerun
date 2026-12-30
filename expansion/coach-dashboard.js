@@ -33,9 +33,9 @@
  function tools(side){
   if(!side)return [];
   const items=[
-   {id:'rules',label:'LEAGUE RULES',short:'RULES',available:()=>root.RBUDynastyRules?.canOpen?.(),open:()=>root.RBUDynastyRules?.open()},
-   side==='college'?{id:'recruiting',label:'RECRUITING CENTRAL',short:'RECRUITING',available:()=>root.RBURecruitingCentral?.canOpen?.(),open:()=>root.RBURecruitingCentral?.open()}:{id:'franchise',label:'NFL FRANCHISE',short:'FRANCHISE',available:()=>root.RBUNFLFranchise?.canOpen?.(),open:()=>root.RBUNFLFranchise?.open()},
-   {id:'world',label:side==='college'?'CAMPUS VIEW':'CITY VIEW',short:side==='college'?'CAMPUS':'CITY',available:()=>root.RBEWorldView?.canOpen?.(),open:()=>root.RBEWorldView?.open()}
+   {id:'rules',label:'RULES',short:'RULES',available:()=>root.RBUDynastyRules?.canOpen?.(),open:()=>root.RBUDynastyRules?.open()},
+   side==='college'?{id:'recruiting',label:'RECRUITING',short:'RECRUITING',available:()=>root.RBURecruitingCentral?.canOpen?.(),open:()=>root.RBURecruitingCentral?.open()}:{id:'franchise',label:'FRANCHISE',short:'FRANCHISE',available:()=>root.RBUNFLFranchise?.canOpen?.(),open:()=>root.RBUNFLFranchise?.open()},
+   {id:'world',label:side==='college'?'CAMPUS':'CITY',short:side==='college'?'CAMPUS':'CITY',available:()=>root.RBEWorldView?.canOpen?.(),open:()=>root.RBEWorldView?.open()}
   ];
   return items.filter(x=>{try{return !!x.available();}catch(_){return false;}});
  }
@@ -44,9 +44,9 @@
   const css=doc.createElement('style');css.id='rbe-coach-dashboard-css';css.textContent=`
 #rbe-coach-dashboard{position:fixed;z-index:30;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,12px);transform:translateX(-50%);pointer-events:none;box-sizing:border-box;font-family:RBUBoot,monospace}
 #rbe-coach-dashboard[hidden]{display:none!important}
-#rbe-coach-dashboard button{pointer-events:auto;flex:0 1 auto;min-width:0;max-width:33%;min-height:0;height:100%;box-sizing:border-box;padding:0 clamp(5px,1vw,14px);font:var(--coach-font,11px) RBUBoot,monospace!important;line-height:1.15;white-space:nowrap;border:2px solid #f3eefc;border-radius:0!important;background:#19152de8;color:#fff;box-shadow:inset 2px 2px #74688d,inset -2px -2px #080916,0 2px #090916;cursor:pointer;touch-action:manipulation}
-#rbe-coach-dashboard button:hover,#rbe-coach-dashboard button:focus-visible{background:#493461;color:#ffdc8a;outline:2px solid #ffdc8a;outline-offset:1px}
-#rbe-coach-dashboard button:active{transform:translateY(1px)}
+#rbe-coach-dashboard button{pointer-events:auto;flex:0 1 auto;min-width:0;max-width:33%;min-height:0;height:100%;box-sizing:border-box;padding:0 clamp(6px,1vw,16px);font:var(--coach-font,11px) RBUBoot,monospace!important;line-height:1.15;white-space:nowrap;border:2px solid #ffffff;border-radius:0!important;background:#1f2a44;color:#ffffff;box-shadow:inset 2px 2px #7f8ea8,inset -2px -2px #0a0f1c,2px 2px 0 #555555;cursor:pointer;touch-action:manipulation;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+#rbe-coach-dashboard button:hover,#rbe-coach-dashboard button:focus-visible{background:#2f3f66;color:#ffdc8a;outline:2px solid #ffffff;outline-offset:1px;transform:translateY(-1px)}
+#rbe-coach-dashboard button:active{transform:translateY(1px);box-shadow:inset 2px 2px #0a0f1c,inset -2px -2px #7f8ea8,1px 1px 0 #555555}
 #rbe-coach-dashboard .coach-short{display:none}
 #rbe-coach-dashboard .coach-status{position:absolute;top:100%;padding:5px;background:#17152e;color:#ffdc8a;font-size:10px;white-space:normal;text-align:center;pointer-events:none}
 #rbe-coach-dashboard .coach-status:empty{display:none}
