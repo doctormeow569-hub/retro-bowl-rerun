@@ -1,3 +1,9 @@
+## Historical NFL data import (fbgm)
+
+- Added `expansion/import-nfl-fbgm.py` to selectively import NFL seasons 2002-2026 from the JenZiMiBruh/nfl-history-fbgm reference: per-team 24-player rosters with ratings derived from career overall ratings, plus team uniform colors and logo eras.
+- Output is split into per-season files (`nfl-fbgm-rosters-YYYY.js/.json`) and a combined index (`expansion-nfl-fbgm-roster-index.js`); `expansion/imported-rosters.js` now reads the fbgm index and preserves provided ratings.
+- Build workflow runs the importer, syntax-checks the index, and injects it into the game page.
+
 ## Historic Moments catalog expansion
 
 - Added 5 iconic moments to the catalog: Super Bowl XLII Helmet Catch, Super Bowl XLIX Malcolm Butler interception, 2021 AFC Divisional 13 Seconds, 2018 Rose Bowl Georgia comeback versus Oklahoma, and 2018 CFP National Championship Georgia versus Alabama. The catalog now has 14 entries.
