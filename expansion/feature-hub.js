@@ -32,6 +32,8 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
 .rbe-feature-hub .fh-stat{font:clamp(14px,2vw,19px) RBUBoot,monospace;color:#f4d28d;line-height:1.5}
 .rbe-feature-hub label{display:grid;gap:6px;font-weight:600;color:#dce5f3}
 .rbe-feature-hub select,.rbe-feature-hub textarea,.rbe-feature-hub input{width:100%;max-width:100%;padding:10px;background:#0d1b2d;color:#fff;border:1px solid #a9b6ca;font:inherit;min-height:40px;border-radius:0}
+.rbe-feature-hub .fh-logo{width:96px;height:96px;object-fit:contain;background:#fff;padding:6px;align-self:center}
+.rbe-feature-hub .fh-monogram{width:96px;height:96px;display:flex;align-items:center;justify-content:center;align-self:center;font:28px RBUBoot,monospace;color:#fff}
 .rbe-feature-hub .fh-footer{margin-top:auto;padding-top:14px;border-top:1px solid #687c9b}
 #rbe-moment-preview{position:fixed;z-index:35;left:50%;top:3px;transform:translateX(-50%);max-width:90%;background:#132842;color:white;border:2px solid #f1cb78;font:11px RBUBoot,monospace;padding:6px 10px;text-align:center;line-height:1.4;display:flex;align-items:center;gap:8px}
 #rbe-moment-preview button{background:#253b5b;color:#fff;border:1px solid #ccc;padding:5px;cursor:pointer}
@@ -63,10 +65,43 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   ['CONTINUE','Return to your coaching or player saves using the save-slot menus.','YOUR SAVES',0],
   ['GAME SETTINGS','Adjust broadcast, commentary, weather, difficulty and other presentation controls. Mode-specific features appear in their own dashboards.','OPTIONS',5]
  ];
+ // Kansas AVCTL II (2026) real school logos, hotlinked from official/
+ // school-affiliated sources and verified reachable 2026-12-29. Maize
+ // South, Salina South and Valley Center moved to AVCTL I; they are
+ // included because they were requested. If a logo fails to load, a
+ // colored monogram fallback is shown instead.
+ const KANSAS_SCHOOLS=[
+  ['Andover','Trojans','AVCTL II','#1b3a8f','A','https://ahs.usd385.org/uploaded/faculty/Missing_photo/AHS.png'],
+  ['Andover Central','Jaguars','AVCTL II','#111111','AC','https://d2uxtb165k2tu5.cloudfront.net/attachments/1500a78c-235c-4440-86ce-e7ed2f942f45/AndoverCentral-KS-Large.png'],
+  ['Arkansas City','Bulldogs','AVCTL II','#4b2e83','ARK','https://production-gofan-assets.s3.amazonaws.com/uploads/school/logo/KS25097/bulldog%20final.png'],
+  ['Eisenhower','Tigers','AVCTL II','#5b8db8','E','https://cmsv2-assets.apptegy.net/uploads/15114/logo/16363/Eisenhower_High_School-Logo.png'],
+  ['Goddard','Lions','AVCTL II','#1d4e9e','G','https://goddardsportszone.com/wp-content/uploads/2026/08/Goddard-Lions-Logo-400x240.png'],
+  ['Newton','Railers','AVCTL II','#000000','N','https://d2uxtb165k2tu5.cloudfront.net/attachments/eb970255-e318-43cb-8ebb-09d173a09267/newton-ks-Large.png'],
+  ['Salina Central','Mustangs','AVCTL II','#a6192e','SC','https://d2uxtb165k2tu5.cloudfront.net/attachments/70fe3bec-b6d3-45e9-b996-ac275eb18d83/salinacentral-ks-large.png'],
+  ['Maize South','Mavericks','AVCTL I','#111111','MS','https://d2uxtb165k2tu5.cloudfront.net/attachments/dff8cced-5c7e-4538-bc53-5bef2b499099/maizesouth-ks-large.png'],
+  ['Salina South','Cougars','AVCTL I','#00573f','SS','https://d2uxtb165k2tu5.cloudfront.net/attachments/bd497d86-e57e-48e9-a06f-e539532678a7/SalinaSouth-KS-Large.png'],
+  ['Valley Center','Hornets','AVCTL I','#5e2590','VC','https://production-gofan-assets.s3.amazonaws.com/uploads/school/logo/KS25218/Hornet%20Logo.PNG']
+ ];
+ function kansas(){
+  const s=screen('KANSAS HIGH SCHOOLS','AVCTL II / REAL LOGOS');if(!s)return false;
+  add(s,'p','Real school logos for the AVCTL II schools, plus Maize South, Salina South and Valley Center from AVCTL I. Logos load from official school sources; a colored monogram shows if one cannot load.');
+  const g=add(s,'div',null,'fh-grid');
+  for(const [name,mascot,div,color,mono,logo] of KANSAS_SCHOOLS){
+   const c=card(g,name+' '+mascot,null,div);
+   const fallback=()=>{const m=add(c,'div',mono,'fh-monogram');m.style.background=color;m.setAttribute('aria-label',name+' monogram fallback');};
+   if(logo&&!logo.startsWith('__')){
+    const img=add(c,'img',null,'fh-logo');img.src=logo;img.alt=name+' '+mascot+' logo';img.loading='lazy';img.referrerPolicy='no-referrer';
+    img.onerror=()=>{img.remove?.();fallback();};
+   }else fallback();
+  }
+  return true;
+ }
  function guide(){
   const s=screen('EXPLORE THE GAME','RETRO BOWL RERUN');if(!s)return false;
   add(s,'p','Choose a mode. The coach dashboard has dedicated shortcuts to league rules, recruiting or NFL franchise tools, and the optional campus or city.');
   const g=add(s,'div',null,'fh-grid');for(const [name,desc,tag,row] of features){const c=card(g,name,desc,tag);btn(c,row==='moments'?'BROWSE MOMENTS':name==='PRACTICE MODE'?'OPEN PRACTICE':name==='TROPHY ROOM'?'OPEN TROPHY ROOM':'OPEN '+name,()=>{if(row==='moments'){close();history();}else if(name==='PRACTICE MODE'){close();root.RBEPracticeMode?.open?.();}else if(name==='TROPHY ROOM'){close();root.RBUTrophyRoom?.open?.();}else native(row);},true);}
+  const kc=card(g,'KANSAS HIGH SCHOOLS','Real logos for the AVCTL II schools — Andover, Andover Central, Arkansas City, Eisenhower, Goddard, Newton and Salina Central — plus Maize South, Salina South and Valley Center.','AVCTL II / KANSAS');
+  btn(kc,'VIEW KANSAS LOGOS',()=>{close();kansas();},true);
   return true;
  }
  function history(){
@@ -159,6 +194,6 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
    }
   }else if(previewBar){previewBar.remove();previewBar=null;if(!root.global?.gmlexhibition)preview=null;}
  }
- root.RBEFeatureHub={guide,history,setup,overview,update,close};
+ root.RBEFeatureHub={guide,history,kansas,kansasSchools:KANSAS_SCHOOLS,setup,overview,update,close};
  if(doc?.body&&root.setInterval){update();const timer=root.setInterval(update,250);root.addEventListener?.('pagehide',()=>{root.clearInterval?.(timer);close();});}
 })(window);

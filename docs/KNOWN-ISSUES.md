@@ -4,7 +4,6 @@ Updated: 2026-12-29
 
 ## P2 — Moderate
 
-- **Broadcast event feed needs narrator audio on.** Full event recording is called from `stat-commentary.js` `nativeCall`, which native commentary only calls after its narrator enabled check. The feed can miss events when narrator audio is off. The event observer still runs separately. Fix: add a silent record-only path from the native commentary patch.
 - **Unsupported browser speech blocks spoken calls.** If the browser has no speech synthesis and no registered audio clip, calls cannot be spoken. The event feed still records commentary-backed events after the audit fix. Native recorded announcer audio may still play through native code.
 
 ## P3 — Minor and verification gaps
@@ -26,3 +25,4 @@ Updated: 2026-12-29
 ## Fixed in this batch
 
 - Event feed dropped events when `speechSynthesis` was absent. Fixed in `stat-commentary.js` and covered by a new test in `broadcast-event-data.test.mjs`.
+- Broadcast event feed needed narrator audio on. Fixed 2026-12-29: silent event recording runs when commentary audio is off (native commentary patch records before the audio gate); regression test covers the silent path. Browser verification still open.

@@ -7,4 +7,5 @@ const anchor='  var ROWS = [';
 if(s.split(anchor).length!==2)throw Error('Settings row anchor changed');
 s=s.replace(anchor,anchor+'\n    {slot: "BroadcastPackage", name: "BROADCAST", value: function () { return "SETUP"; }, click: function () { root.RBUBroadcastSettings?.open(); }, x: LEFT_X, y: DAY_Y[4], when: function () { return !!root.RBUBroadcastSettings; }},');
 s=s.replace(anchor,anchor+'\n    {slot: "CareerSettings", name: "CAREER\\nSETTINGS", value: function () { return "SETUP"; }, click: function () { root.RBUCareerSettings?.open(); }, x: RIGHT_X, y: DAY_Y[4], when: function () { return playerCareer() && !root.RBC27?.online?.() && !!root.RBUCareerSettings; }},');
+s=s.replace(anchor,anchor+'\n    {slot: "ReduceLag", name: "REDUCE\\nLAG", value: function () { return root.RBUReduceLag?.enabled() ? "ON" : "OFF"; }, click: function () { root.RBUReduceLag?.toggle(); }, x: 85, y: 80, page: 0, when: function () { return !!root.RBUReduceLag; }},');
 writeFileSync(path,s);
