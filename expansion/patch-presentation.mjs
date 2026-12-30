@@ -19,7 +19,7 @@ function patchSplash(s){
  replace('content="RB ULTIMATE"','content="RETRO BOWL RERUN"');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=crisp4">\n</head>');
- return s;
+ return s+'\n<!-- Retro Bowl Rerun by Doctor Meow, based on Retro Bowl Expansion by Drippz_11 -->\n';
 }
 function patchMenu(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Menu anchor missing: "+old);s=s.replace(old,value)};
@@ -32,7 +32,7 @@ function patchMenu(s){
  replace('inApp ? 214 : 191','181');
  replace('(inApp ? "" : UI.button("<b>GET THE APP</b>", { cls: "rbm-small", attrs: { "data-app": "open", style: place([22, 218, 124, 28]) } }))','UI.button("<b>DISCORD</b>", { cls: "rbm-small", attrs: { "data-app": "community", style: place([22, 218, 124, 28]) } })');
  replace("function appScreen(view) {","function appScreen(view) {\n    if (view === \"community\") {\n      const invites = COMMUNITY_INVITES;\n      const esc = value => String(value).replace(/[&<>\"']/g, c => ({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c]));\n      return '<h1 style=\"' + UI.at(0, 10, 480) + '\">COMMUNITY DISCORDS</h1>' +\n        '<p style=\"' + UI.at(0, 34, 480) + '\">CHOOSE A SERVER</p>' +\n        invites.map((item, i) => '<a class=\"rbc-ui-btn rbm-community\" href=\"' + esc(item.url) + '\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"' + UI.at(22 + (i % 2) * 224, 62 + Math.floor(i / 2) * 70, 212, 58) + '\"><b>' + esc(item.label.toUpperCase()) + '</b><small>JOIN SERVER</small></a>').join(\"\") +\n        btn(\"BACK\", [22, 220, 90, 30], { \"data-app\": \"close\" });\n    }".replace("COMMUNITY_INVITES",JSON.stringify(communityInvites)));
- return s;
+ return s+"\n// Retro Bowl Rerun by Doctor Meow, based on Retro Bowl Expansion by Drippz_11\n";
 }
 function patchNotice(s,links){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Notice anchor missing: "+old);s=s.replace(old,value)};
