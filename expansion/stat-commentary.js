@@ -224,7 +224,7 @@
  }
  function nativeCall(keys,c,b,holder,S,stopAudio,pri=2,audioOn=true){
   if(root.RBUPregame?.active?.()&&speakingMode==='pregame')return true;
-  if(!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.())return false;
+  if(!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.() || root.RBEPracticeMode?.active?.() || root.sessionStorage?.getItem?.('rbe_practice_mode') === '1')return false;
   const selectedProfile=activeNetwork();if(speaking&&speakingProfile&&speakingProfile!==selectedProfile)interrupt(true);
   // Do not let incidental chatter interrupt a scoring or turnover call.
   if(speaking&&speechPriority>pri)return true;
@@ -316,7 +316,7 @@
  function observe(c,b,S,audioOn){
   if(root.RBUPregame?.active?.())return;
   if(!enabled)return;
-  if(!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.()){
+  if(!audioOn||!c||!b||root.document?.hidden||root.RBC27?.online?.()||root.RBC27CareerStart?.practice?.() || root.RBEPracticeMode?.active?.() || root.sessionStorage?.getItem?.('rbe_practice_mode') === '1'){
    interrupt();if(!c||c!==current){reset(null);}return;
   }
   if(c!==current||!totals)reset(c);
