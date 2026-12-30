@@ -45,3 +45,8 @@ Run relevant tests, merge through a pull request, wait for the Pages build, veri
 
 - Expanded Historic Moments catalog from 9 to 14 entries with Helmet Catch, Malcolm Butler, 13 Seconds, Georgia comeback vs Oklahoma, and Georgia vs Alabama national championship.
 - Updated host.html and CHANGELOG.md for the new catalog size.
+
+## Historical NFL data import (fbgm)
+
+- Added selective fbgm import for NFL seasons 2002-2026: per-team 24-player rosters with derived ratings, team uniform colors and logo eras.
+- Per-season files plus combined index; integrated into imported roster packs.
