@@ -64,7 +64,7 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   ['GAME SETTINGS','Adjust broadcast, commentary, weather, difficulty and other presentation controls. Mode-specific features appear in their own dashboards.','OPTIONS',5]
  ];
  function guide(){
-  const s=screen('EXPLORE THE GAME','RETRO BOWL EXPANSION');if(!s)return false;
+  const s=screen('EXPLORE THE GAME','RETRO BOWL RERUN');if(!s)return false;
   add(s,'p','Choose a mode. The coach dashboard has dedicated shortcuts to league rules, recruiting or NFL franchise tools, and the optional campus or city.');
   const g=add(s,'div',null,'fh-grid');for(const [name,desc,tag,row] of features){const c=card(g,name,desc,tag);btn(c,row==='moments'?'BROWSE MOMENTS':name==='PRACTICE MODE'?'OPEN PRACTICE':name==='TROPHY ROOM'?'OPEN TROPHY ROOM':'OPEN '+name,()=>{if(row==='moments'){close();history();}else if(name==='PRACTICE MODE'){close();root.RBEPracticeMode?.open?.();}else if(name==='TROPHY ROOM'){close();root.RBUTrophyRoom?.open?.();}else native(row);},true);}
   return true;

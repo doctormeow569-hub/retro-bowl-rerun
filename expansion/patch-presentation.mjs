@@ -5,26 +5,26 @@ const communityInvites=await resolveInvites();
 function patchSplash(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Splash anchor missing: "+old);s=s.replace(old,value)};
  replace('href="taz-network.png"','href="icons/expansion-mark.svg"');
- replace('aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM"','aria-label="Retro Bowl Expansion loading"');
+ replace('aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM"','aria-label="Retro Bowl Rerun loading"');
  replace('src="taz-network.png"','src="icons/expansion-mark.svg"');
  replace('<h2>TAZ NETWORK</h2>','');
  replace('boot.querySelector(".rbu-card").style.display = "none";','boot.classList.add("rbu-resume");');
  replace('var min = seen ? 300 : 2200;','var min = seen ? 650 : 2200;');
 
  replace('<p class="rbu-sub">PRESENTS</p>','<p class="rbu-sub">EVERY LEVEL. EVERY ERA.</p>');
- replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">BY DRIPPZ_11</p>');
+ replace('<p class="rbu-by">BY JAXSON BUNCH</p>','<p class="rbu-by">BY DOCTOR MEOW</p>');
  replace('<p class="rbu-by">ORIGINAL MOD BY TFM</p>','');
- replace('<h1>RETRO BOWL ULTIMATE</h1>','<h1>RETRO BOWL EXPANSION</h1>');
- replace('<title>Retro Bowl Ultimate</title>','<title>Retro Bowl Expansion</title>');
- replace('content="RB ULTIMATE"','content="RETRO BOWL EXPANSION"');
+ replace('<h1>RETRO BOWL ULTIMATE</h1>','<h1>RETRO BOWL RERUN</h1>');
+ replace('<title>Retro Bowl Ultimate</title>','<title>Retro Bowl Rerun</title>');
+ replace('content="RB ULTIMATE"','content="RETRO BOWL RERUN"');
  s=s.replaceAll('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('</head>','<link rel="stylesheet" href="expansion-menu.css?v=crisp4">\n</head>');
  return s;
 }
 function patchMenu(s){
  const replace=(old,value)=>{if(!s.includes(old))throw Error("Menu anchor missing: "+old);s=s.replace(old,value)};
- replace('>RETRO BOWL ULTIMATE</h1>','>RETRO BOWL EXPANSION</h1>');
- replace('>BY JAXSON BUNCH</p>','>BY DRIPPZ_11</p>');
+ replace('>RETRO BOWL ULTIMATE</h1>','>RETRO BOWL RERUN</h1>');
+ replace('>BY JAXSON BUNCH</p>','>BY DOCTOR MEOW</p>');
  replace('>TAZ NETWORK</span>','>THE GRIDIRON</span>');
  replace('icons/menu-logo.png','icons/expansion-mark.svg');
  replace('ORIGINAL MOD<br>BY TFM','INSPIRED BY TFM<br>&amp; THEOKLAHOMAMAN');
@@ -113,7 +113,7 @@ writeFileSync(join(base,'expansion-menu.css'),readFileSync(join(base,'expansion-
 // Match the mobile rotation gate to the expansion's galaxy theme.
 const portraitIndex=join(base,'index.html');
 let portraitHtml=readFileSync(portraitIndex,'utf8');
-portraitHtml=portraitHtml.replaceAll('Rotate your phone to landscape to play Retro Bowl Ultimate.','Rotate your phone to landscape to play Retro Bowl Expansion.').replace('Turn your phone sideways to play. If the screen will not turn, switch off Rotation Lock in Control Center.','Rotate your phone to landscape to play Retro Bowl Expansion.');
+portraitHtml=portraitHtml.replaceAll('Rotate your phone to landscape to play Retro Bowl Ultimate.','Rotate your phone to landscape to play Retro Bowl Rerun.').replace('Turn your phone sideways to play. If the screen will not turn, switch off Rotation Lock in Control Center.','Rotate your phone to landscape to play Retro Bowl Rerun.');
 writeFileSync(portraitIndex,portraitHtml);
 const portraitCSS=join(base,'expansion-menu.css');
 writeFileSync(portraitCSS,readFileSync(portraitCSS,'utf8')+'\n#rbc27-landscape-only{background:radial-gradient(ellipse at 20% 20%,#7439b788,transparent 55%),radial-gradient(ellipse at 80% 75%,#2265ac88,transparent 55%),radial-gradient(circle at 19% 31%,white 0 1px,transparent 1.8px),radial-gradient(circle at 72% 61%,#deebff 0 1px,transparent 1.7px),linear-gradient(145deg,#050817,#24113d 54%,#060d23)!important;background-size:auto,auto,73px 67px,113px 97px,auto!important;text-shadow:0 2px 6px #050817;box-sizing:border-box;}');

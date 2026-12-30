@@ -15,7 +15,7 @@ html=html.replace(/(\b(?:src|href)=")((?:js\/[^"?#]+\.js|(?:menu|host|texture-gu
 for(const file of ['stat-commentary','exhibition-matchup','exhibition-year-ui']){
  if(!html.includes('js/expansion-'+file+'.js?v='))throw Error('Missing expansion script: '+file);
 }
-const marker='<p class="rbu-by">BY DRIPPZ_11</p>';
+const marker='<p class="rbu-by">BY DOCTOR MEOW</p>';
 if(!html.includes(marker))throw Error('Missing release branding');
 html=html.replace(marker,marker+'<p class="rbu-msg">V'+release+' · BUILD '+version.slice(0,8).toUpperCase()+'</p>');
 writeFileSync(gameIndex,html);
@@ -27,4 +27,4 @@ const build='<strong data-build></strong>';
 if(!host.includes(build))throw Error('Missing build marker in update notes');
 host=host.replace(build,'<strong data-build>'+version.slice(0,8).toUpperCase()+'</strong>');
 writeFileSync(hostIndex,host);
-writeFileSync(join(site,'release.json'),JSON.stringify({version,game:'Retro Bowl Expansion',release,update:'Exhibition Game'})+'\n');
+writeFileSync(join(site,'release.json'),JSON.stringify({version,game:'Retro Bowl Rerun',release,update:'Exhibition Game'})+'\n');
