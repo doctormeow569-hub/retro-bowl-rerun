@@ -7,7 +7,7 @@
  const doc=root.document;
  const STORAGE_KEY='rbe_practice_sessions';
  const PRACTICE_FLAG='rbe_practice_mode';
- let panel=null,sessions=0,pauseButton=null,pauseDialog=null,repeatTimer=null,lastState=0,originalSituation=null;
+ let panel=null,sessions=0,pauseButton=null,pauseDialog=null,repeatTimer=null,lastState=0,originalSituation=null,sandboxJob=null,practiceActive=false;
  try{sessions=Number(root.localStorage?.getItem(STORAGE_KEY)||0)||0;}catch(_){sessions=0;}
  function storage(){try{const s=root.localStorage;if(s){const k='__rbe_practice_probe';s.setItem(k,'1');s.removeItem(k);return s;}}catch(_){}return null;}
  function css(){if(doc.getElementById('rbe-practice-css'))return;const st=doc.createElement('style');st.id='rbe-practice-css';st.textContent=`
@@ -29,7 +29,49 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
 `;doc.head.appendChild(st);}
  function close(){if(!panel)return;const old=panel;panel=null;try{if(old.open)old.close();}catch(_){}old.remove?.();}
  function native(row){const menu=doc.getElementById('rbm');const target=menu?.querySelector('[data-row=\\\"'+row+'\\\"]');if(!target)return false;close();target.click();return true;}
- function launchPractice(){root.RBEPracticeMode.active=true;try{root.sessionStorage?.setItem?.(PRACTICE_FLAG,'1');}catch(_){}sessions+=1;try{storage()?.setItem(STORAGE_KEY,String(sessions));}catch(_){}}
+
+ function fixture(){const g=root.global;return g?.gmlexhibition&&g.rbCollegeExhibition?(g.rbCollegeExhibitionSnapshot||g.gmlexh_fix):null;}
+ function sandboxActive(){try{return !!fixture()&&!root.RBC27?.online?.()&&!!root.RBC27?.controller?.()?.rbExpansionSandbox;}catch(_){return false;}}
+ function active(){return sandboxActive()||practiceActive||(root.sessionStorage?.getItem?.(PRACTICE_FLAG)==='1');}
+ function venueActive(){return active()||!!(sandboxJob?.phase==='launching'&&sandboxJob.fixture===fixture());}
+ function launchSandbox(){
+  if(fixture()||root.RBC27?.online?.())return false;
+  root.RBUExhibitionYearUI?.cancelMoment?.();
+  sandboxJob={phase:'setup',deadline:Date.now()+15000};
+  if(!native(3)){sandboxJob=null;return false;}
+  return true;
+ }
+ function tickSandbox(){
+  const job=sandboxJob;if(!job)return;
+  if(Date.now()>job.deadline){sandboxJob=null;return;}
+  if(job.phase!=='setup'){if(job.fixture!==fixture())sandboxJob=null;return;}
+  try{
+   const R=root.RBC27,g=root.global,m=R?.master?.(),fix=fixture();
+   if(!fix||!m||R.online()||root.room_get_name(root.g_pBuiltIn.get_current_room())!=='rm_exhibition')return;
+   const ids=['away_team','home_team'].map(k=>Number(root.ds_map_find_value(g.gmlexh_fix,k)));
+   if(ids.some(id=>!Number.isSafeInteger(id)||id<0)||ids[0]===ids[1])return;
+   if(typeof root.gml_Script_btn_click_Exhibition_Play!=='function'||typeof root.gml_Script_s_set_up_uniforms_exhibition!=='function')throw Error('Native Play unavailable');
+   root.gml_Script_s_set_up_uniforms_exhibition(m,m);
+   if(!m.gmlteam||ids.some((id,i)=>Number(root.ds_map_find_value(m.gmlteam[i],'uid'))!==id))return;
+   const roster=root.RBUExhibitionYearUI?.loadSelected?.();
+   if(!roster?.ok)return;
+   m.gmlplayerteamindex=0;
+   job.fixture=fix;job.ids=ids;job.phase='launching';
+   root.gml_Script_btn_click_Exhibition_Play(m,m);
+  }catch(e){sandboxJob=null;}
+ }
+ function beginSandbox(c){
+  const job=sandboxJob;
+  if(job?.phase!=='launching'||job.fixture!==fixture()||root.RBC27?.online?.())return false;
+  if(!c?.gmlteam||!job.ids.every((id,i)=>Number(root.ds_map_find_value(c.gmlteam[i],'uid'))===id)){sandboxJob=null;return false;}
+  sandboxJob=null;
+  c.rbExpansionSandbox=true;
+  c.gmlpossession=0;c.gmldown=1;c.gmlyards=10;c.gmlscrimmage=-25;
+  c.gmlbtn_kickoff=-1;c.gmlcomm_txt='';c.gmlstate=2;
+  sessions++;try{storage()?.setItem(STORAGE_KEY,String(sessions));}catch(_){}
+  return true;
+ }
+ function launchPractice(){practiceActive=true;try{root.sessionStorage?.setItem?.(PRACTICE_FLAG,'1');}catch(_){}sessions+=1;try{storage()?.setItem(STORAGE_KEY,String(sessions));}catch(_){}}
  function applySituation(input){
   const api=root.RBUPracticeSettings; if(!api)return {ok:false,error:'settings-unavailable'};
   const value=api.validateSettings(input||api.get()); if(!value)return {ok:false,error:'invalid-settings'};
@@ -105,7 +147,7 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
   d.querySelector('#rbe-pm-apply').onclick=()=>{const v=read();setDefense(v.defense);applySituation(v);};
   d.querySelector('#rbe-pm-repeat').onclick=()=>repeatPlay();
   d.querySelector('#rbe-pm-reset').onclick=()=>resetPractice();
-  d.querySelector('#rbe-pm-exit').onclick=()=>{root.RBEPracticeMode.active=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}closePauseDialog();removePauseButton();};
+  d.querySelector('#rbe-pm-exit').onclick=()=>{practiceActive=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}closePauseDialog();removePauseButton();};
  }
  function closePauseDialog(){if(pauseDialog){pauseDialog.remove();pauseDialog=null;}}
  function ensurePauseButton(){
@@ -168,8 +210,8 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
  }
  function update(){
   const roomName=(()=>{try{return root.room_get_name(root.g_pBuiltIn.get_current_room())||'';}catch(_){return '';}})();
-  if(roomName()!=='rm_exhibition'){root.RBEPracticeMode.active=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}removePauseButton();return;}
-  if(root.RBEPracticeMode.active||root.sessionStorage?.getItem?.(PRACTICE_FLAG)==='1'){root.RBEPracticeMode.active=true;ensurePauseButton();}
+  if(roomName!=='rm_exhibition'){practiceActive=false;try{root.sessionStorage?.removeItem?.(PRACTICE_FLAG);}catch(_){}removePauseButton();return;}
+  if(practiceActive||sandboxActive()||root.sessionStorage?.getItem?.(PRACTICE_FLAG)==='1'){practiceActive=true;ensurePauseButton();}
   else removePauseButton();
   const c=root.RBC27?.controller?.();
   if(c&&root.RBEPracticeMode.active){
@@ -179,6 +221,6 @@ dialog.rbe-practice{position:fixed;inset:0;margin:0;width:100%;height:100%;max-w
    lastState=state;
   }
  }
- if(doc?.body&&root.setInterval){update();root.setInterval(update,250);}
- root.RBEPracticeMode={open,close,canOpen:()=>!!doc?.body,sessions:()=>sessions,active:false,applySituation,repeatPlay,resetPractice};
+ if(typeof root.setInterval==='function'){root.setInterval(tickSandbox,200);if(doc?.body){update();root.setInterval(update,250);}}
+ root.RBEPracticeMode={open,close,canOpen:()=>!!doc?.body,sessions:()=>sessions,active,venueActive,launchSandbox,beginSandbox,applySituation,repeatPlay,resetPractice,activeState:()=>practiceActive};
 })(window);
