@@ -3,10 +3,10 @@
  const slots=['QB','RB','WR','WR','WR','TE','OL','OL','OL','OL','OL','DL','DL','DL','DL','OLB','OLB','MLB','DB','DB','S','S','K','P'];
  const ratings={QB:[6,5,7,7],RB:[7,6,7,7],WR:[7,5,7,7],TE:[6,7,6,7],OL:[4,8,6,7],DL:[5,8,6,7],OLB:[6,7,6,7],MLB:[6,7,6,7],DB:[7,5,7,7],S:[7,6,7,7],K:[4,6,6,6],P:[4,6,6,6]};
  const cache=new Map();
- function normPlayer(entry,i){
+ function normPlayer(entry,i,source){
   let id,first,last,age,prov;
   if(Array.isArray(entry)){id=entry[0];first=entry[1];last=entry[2];age=entry[3];prov=entry[4];}
-  else if(entry&&typeof entry==='object'){id=entry.id;first=entry.first;last=entry.last;age=entry.age;prov=entry.ratings||entry.rating;}
+  else if(entry&&typeof entry==='object'){id=entry.id;first=entry.first;last=entry.last;age=entry.age;prov=entry.ratings||entry.rating;if(!source)source=entry.source;}
   const pos=slots[i];
   let speed,strength,skill,stamina;
   if(prov&&typeof prov==='object'){speed=prov.speed;strength=prov.strength;skill=prov.skill;stamina=prov.stamina;}
@@ -15,7 +15,8 @@
   strength=Math.max(1,Math.min(10,Number(strength)||ratings[pos][1]));
   skill=Math.max(1,Math.min(10,Number(skill)||ratings[pos][2]));
   stamina=Math.max(1,Math.min(10,Number(stamina)||ratings[pos][3]));
-  return {id,pos,first,last,age,origin:'historical',source:entry?.source||undefined,ratings:{speed,strength,skill,stamina}};
+  if(!source)source='https://github.com/JenZiMiBruh/nfl-history-fbgm';
+  return {id,pos,first,last,age,origin:'historical',source,ratings:{speed,strength,skill,stamina}};
  }
  function available(uid){
   if(uid==null)return [];uid=Number(uid);if(!Number.isSafeInteger(uid))return [];
@@ -50,7 +51,7 @@
     const source = isFbgm ? 'https://github.com/JenZiMiBruh/nfl-history-fbgm' : (kind==='cfbd'?'https://github.com/sportsdataverse/cfbfastR-data/blob/46a492118e895fa9bd9540cb6233bf85cdfac41f/rosters/csv/cfb_rosters_'+year+'.csv':kind==='ncaa-history'?'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_rosters/ncaa_mfb_rosters_'+year+'.csv.gz':'https://github.com/Dharit13/NCAA_2025-26-Season-Dataset/tree/00548eb1acc3e7d0d459830b05a1e67d8a2c04c4/by_sport/football');
     packs.push({version:1,year,teamUid:uid,teamName:name,coverage:'historical',imported:true,source,
      ratingsMethod: isFbgm ? 'NFL historical roster from JenZiMiBruh/nfl-history-fbgm; ratings derived from career overall ratings.' : 'Source roster selection, not verified starters. Approximate ages; position-based gameplay ratings.',
-     players:players.map((entry,i)=>normPlayer(entry,i))});
+     players:players.map((entry,i)=>normPlayer(entry,i,source))});
    }
   }
   cache.set(uid,packs);return packs;
