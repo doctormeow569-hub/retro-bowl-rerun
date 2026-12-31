@@ -96,12 +96,30 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   }
   return true;
  }
+ // Doctor Meow's Panthers, 2026: started 3-5, finished December 9-6 as
+ // NFC South champions (clinched Dec 20, 45-20 over Cincinnati), first
+ // winning season since 2017, first-ever win at Pittsburgh Dec 27 (16-6).
+ const PANTHERS_RUN=[
+  ['3-5','THE SEASON IS OVER?','That was the talk in November. Fire everybody, pack it up, wait for the draft.'],
+  ['45-20','DIVISION CLINCHED','Dec 20 vs Cincinnati: Bryce Young 340 yards and 4 TDs, Tetairoa McMillan 171 yards and 2 TDs. Second straight NFC South title.'],
+  ['16-6','FIRST WIN IN PITTSBURGH','Dec 27: five interceptions, Jalen Coker TD, Chuba Hubbard 124 rushing yards. Mike lost.'],
+  ['9-6','KEEP POUNDING','First winning season since 2017, NFC No. 3 seed heading into the final stretch, home playoff game loading.']
+ ];
+ function panthers(){
+  const s=screen('KEEP POUNDING','CAROLINA PANTHERS / 2026');if(!s)return false;
+  add(s,'p','Doctor Meow called it on December 4: Panthers win the NFC South. From 3-5 and written off to division champions — the whole run, in four cards.');
+  const g=add(s,'div',null,'fh-grid');
+  for(const [score,title,desc] of PANTHERS_RUN){const c=card(g,title,desc,'PANTHERS 2026');add(c,'div',score,'fh-stat');}
+  return true;
+ }
  function guide(){
   const s=screen('EXPLORE THE GAME','RETRO BOWL RERUN');if(!s)return false;
   add(s,'p','Choose a mode. The coach dashboard has dedicated shortcuts to league rules, recruiting or NFL franchise tools, and the optional campus or city.');
   const g=add(s,'div',null,'fh-grid');for(const [name,desc,tag,row] of features){const c=card(g,name,desc,tag);btn(c,row==='moments'?'BROWSE MOMENTS':name==='PRACTICE MODE'?'OPEN PRACTICE':name==='TROPHY ROOM'?'OPEN TROPHY ROOM':'OPEN '+name,()=>{if(row==='moments'){close();history();}else if(name==='PRACTICE MODE'){close();root.RBEPracticeMode?.open?.();}else if(name==='TROPHY ROOM'){close();root.RBUTrophyRoom?.open?.();}else native(row);},true);}
   const kc=card(g,'KANSAS HIGH SCHOOLS','Real logos for the AVCTL II schools — Andover, Andover Central, Arkansas City, Eisenhower, Goddard, Newton and Salina Central — plus Maize South, Salina South and Valley Center.','AVCTL II / KANSAS');
   btn(kc,'VIEW KANSAS LOGOS',()=>{close();kansas();},true);
+  const pc=card(g,'KEEP POUNDING','The 2026 Carolina Panthers run: 3-5 and written off to 9-6 NFC South champions. Doctor Meow called the division on December 4.','PANTHERS / 2026');
+  btn(pc,'RELIVE THE RUN',()=>{close();panthers();},true);
   return true;
  }
  function history(){
@@ -194,6 +212,6 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
    }
   }else if(previewBar){previewBar.remove();previewBar=null;if(!root.global?.gmlexhibition)preview=null;}
  }
- root.RBEFeatureHub={guide,history,kansas,kansasSchools:KANSAS_SCHOOLS,setup,overview,update,close};
+ root.RBEFeatureHub={guide,history,kansas,kansasSchools:KANSAS_SCHOOLS,panthers,panthersRun:PANTHERS_RUN,setup,overview,update,close};
  if(doc?.body&&root.setInterval){update();const timer=root.setInterval(update,250);root.addEventListener?.('pagehide',()=>{root.clearInterval?.(timer);close();});}
 })(window);
