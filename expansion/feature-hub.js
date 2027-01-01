@@ -112,6 +112,24 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   for(const [score,title,desc] of PANTHERS_RUN){const c=card(g,title,desc,'PANTHERS 2026');add(c,'div',score,'fh-stat');}
   return true;
  }
+ // Doctor Meow's Shockers, 2026: beat Kentucky 73-71 in overtime at
+ // Rupp Arena on Nov 27 (revenge for the 35-1 Play Angry heartbreak),
+ // lost 80-79 at home to Jacksonville State on Dec 21 for a first home
+ // loss at 11-3, then opened conference play on New Year's Eve at Koch
+ // Arena vs North Texas with Doctor Meow in the building.
+ const SHOCKERS_RUN=[
+  ['73-71','REVENGE AT RUPP','Nov 27: Wichita State beat Kentucky in overtime at Rupp Arena — first win over Kentucky after the 2014 and 2017 tournament losses. At least we got our revenge.'],
+  ['80-79','THE ONE THAT GOT AWAY','Dec 21 vs Jacksonville State: first home loss of the season, 11-3 heading into the break, with William Berg and Emmanuel Okorafor missing.'],
+  ['17.7 / 12.2','BERG WATCH','William Berg leads the Shockers in points and rebounds. The ankle kept him out since Dec 11 — his return is the whole story.'],
+  ['DEC 31','NEW YEAR\'S EVE AT KOCH','Conference opener vs North Texas (9-5), 7 PM CT on ESPNU. Doctor Meow in the building. Play Angry.']
+ ];
+ function shockers(){
+  const s=screen('PLAY ANGRY','WICHITA STATE SHOCKERS / 2026');if(!s)return false;
+  add(s,'p','From revenge at Rupp to New Year\'s Eve at Koch Arena — the Shockers season so far, in four cards.');
+  const g=add(s,'div',null,'fh-grid');
+  for(const [score,title,desc] of SHOCKERS_RUN){const c=card(g,title,desc,'SHOCKERS 2026');add(c,'div',score,'fh-stat');}
+  return true;
+ }
  function guide(){
   const s=screen('EXPLORE THE GAME','RETRO BOWL RERUN');if(!s)return false;
   add(s,'p','Choose a mode. The coach dashboard has dedicated shortcuts to league rules, recruiting or NFL franchise tools, and the optional campus or city.');
@@ -120,6 +138,8 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
   btn(kc,'VIEW KANSAS LOGOS',()=>{close();kansas();},true);
   const pc=card(g,'KEEP POUNDING','The 2026 Carolina Panthers run: 3-5 and written off to 9-6 NFC South champions. Doctor Meow called the division on December 4.','PANTHERS / 2026');
   btn(pc,'RELIVE THE RUN',()=>{close();panthers();},true);
+  const sc=card(g,'PLAY ANGRY','The 2026 Wichita State Shockers: revenge at Rupp, Berg Watch, and New Year\'s Eve at Koch Arena vs North Texas.','SHOCKERS / 2026');
+  btn(sc,'ENTER KOCH ARENA',()=>{close();shockers();},true);
   return true;
  }
  function history(){
@@ -212,6 +232,6 @@ dialog.rbe-feature-hub{position:fixed;inset:0;margin:0;width:100%;height:100%;ma
    }
   }else if(previewBar){previewBar.remove();previewBar=null;if(!root.global?.gmlexhibition)preview=null;}
  }
- root.RBEFeatureHub={guide,history,kansas,kansasSchools:KANSAS_SCHOOLS,panthers,panthersRun:PANTHERS_RUN,setup,overview,update,close};
+ root.RBEFeatureHub={guide,history,kansas,kansasSchools:KANSAS_SCHOOLS,panthers,panthersRun:PANTHERS_RUN,shockers,shockersRun:SHOCKERS_RUN,setup,overview,update,close};
  if(doc?.body&&root.setInterval){update();const timer=root.setInterval(update,250);root.addEventListener?.('pagehide',()=>{root.clearInterval?.(timer);close();});}
 })(window);

@@ -33,6 +33,15 @@ test('feature guide and historical catalog browse without pretending exact momen
  const filter=body.find(e=>e.attrs['aria-label']==='Filter historical moments');filter.value='college';filter.onchange();assert.equal(body.find(e=>e.textContent==='The Minneapolis Miracle'),null);assert.ok(body.find(e=>e.textContent?.includes('Rose Bowl')));
  hub.close();assert.equal(body.children.length,0);
 });
+test('Play Angry Shockers card opens from the feature guide',()=>{
+ const {hub,body}=setup();assert.equal(hub.shockersRun.length,4);
+ assert.equal(hub.guide(),true);assert.ok(body.find(e=>e.textContent==='PLAY ANGRY'));
+ body.find(e=>e.textContent==='ENTER KOCH ARENA').click();
+ assert.ok(body.find(e=>e.textContent==='REVENGE AT RUPP'));
+ assert.ok(body.find(e=>e.textContent==='73-71'));
+ assert.ok(body.find(e=>typeof e.textContent==='string'&&e.textContent.includes('New Year')));
+ hub.close();assert.equal(body.children.length,0);
+});
 test('production workflow ships and tests feature hub',()=>{
  const pages=readFileSync(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');
  assert.match(pages,/cp expansion\/feature-hub.js/);assert.match(pages,/js\/expansion-feature-hub.js/);assert.match(pages,/node --test expansion\/feature-hub.test.mjs/);
